@@ -20,7 +20,7 @@ Pipeline:
      `.inst` (with the disassembly kept as a comment)
 
 Usage:
-  armdis.py --base 0x08000000 --image fw.bin --out fw.S [--symbols syms.txt]
+  armdis.py --base 0x08000000 --image fw.bin --out fw.S [--symbols syms.txt ...]
             [--ram 0x20000000:0x20020000] ...
 
 symbols file (optional, one per line, '#' comments):
@@ -889,7 +889,8 @@ def main():
     ap.add_argument("--vectors", type=int, default=98, help="number of vector table entries")
     ap.add_argument("--vector-names", choices=["stm32f40x", "none"], default="stm32f40x")
     ap.add_argument("--entry", action="append", type=lambda x: int(x, 0), default=[])
-    ap.add_argument("--symbols")
+    ap.add_argument("--symbols", action="append", default=[],
+                    help="symbols file(s); earlier files take precedence")
     ap.add_argument("--section", default=".text")
     ap.add_argument("--ram", action="append", default=[])
     ap.add_argument("--out", required=True)
@@ -897,7 +898,19 @@ def main():
 
     raw = open(args.image, "rb").read()[args.skip:]
     img = Image(raw, args.base)
-    syms, forced = load_symbols(args.symbols)
+    syms, forced = {}, {}
+    for path in args.symbols:
+        s2, f2 = load_symbols(path)
+        for k, v in s2.items():
+            syms.setdefault(k, v)
+        for k, v in f2.items():
+            forced.setdefault(k, v)
+    # a name may only be used once
+    seen = set()
+    for k in sorted(syms):
+        if syms[k] in seen:
+            syms[k] = f"{syms[k]}_{k:08x}"
+        seen.add(syms[k])
     if args.vector_names == "stm32f40x":
         for a, n in vector_symbols(img, args.vectors, STM32F40X_VECTORS).items():
             syms.setdefault(a, n)

@@ -280,7 +280,7 @@ loc_08000296:
 	movs r0, r4                             @ 0800029a
 	movs r1, r5                             @ 0800029c
 	bl sub_08004cf4                         @ 0800029e
-	bl sub_08004f1c                         @ 080002a2
+	bl exit                                 @ 080002a2
 	nop                                     @ 080002a6
 	.balign 4
 	.global dat_080002a8
@@ -324,22 +324,22 @@ sub_080002d0:
 	bl sub_08002ba4                         @ 080002d2
 	mov.w r0, #0x1000                       @ 080002d6
 	movs r1, #0                             @ 080002da
-	bl sub_08003dd4                         @ 080002dc
+	bl RCC_AHB1PeriphClockCmd               @ 080002dc
 	movs r0, #1                             @ 080002e0
 	movs r1, #0                             @ 080002e2
-	bl sub_08003dd4                         @ 080002e4
+	bl RCC_AHB1PeriphClockCmd               @ 080002e4
 	movs r0, #2                             @ 080002e8
 	movs r1, #0                             @ 080002ea
-	bl sub_08003dd4                         @ 080002ec
+	bl RCC_AHB1PeriphClockCmd               @ 080002ec
 	movs r0, #4                             @ 080002f0
 	movs r1, #0                             @ 080002f2
-	bl sub_08003dd4                         @ 080002f4
+	bl RCC_AHB1PeriphClockCmd               @ 080002f4
 	movs r0, #8                             @ 080002f8
 	movs r1, #0                             @ 080002fa
-	bl sub_08003dd4                         @ 080002fc
+	bl RCC_AHB1PeriphClockCmd               @ 080002fc
 	movs r0, #0x10                          @ 08000300
 	movs r1, #0                             @ 08000302
-	bl sub_08003dd4                         @ 08000304
+	bl RCC_AHB1PeriphClockCmd               @ 08000304
 	ldr r0, dat_08000324                    @ 08000308
 	ldr r1, dat_08000328                    @ 0800030a
 	ldr r2, dat_0800032c                    @ 0800030c
@@ -3178,7 +3178,7 @@ sub_08001730:
 	stm.w r3, {r1, r7}                      @ 08001750
 	str r6, [r3, #8]                        @ 08001754
 	str r5, [r3, #0x10]                     @ 08001756
-	bl sub_080044b0                         @ 08001758
+	bl SDIO_SendCommand                     @ 08001758
 	ldr r2, dat_08001888                    @ 0800175c
 loc_0800175e:
 	ldr r3, [r2, #0x34]                     @ 0800175e
@@ -3206,7 +3206,7 @@ loc_0800177c:
 	add sp, #0xc                            @ 0800178a
 	pop {r4, r5, r6, r7, pc}                @ 0800178c
 loc_0800178e:
-	bl sub_080044ec                         @ 0800178e
+	bl SDIO_GetCommandResponse              @ 0800178e
 	str r0, [sp, #4]                        @ 08001792
 	ldr r3, [sp, #4]                        @ 08001794
 	cmp r3, #0xd                            @ 08001796
@@ -3220,7 +3220,7 @@ loc_080017a0:
 	movw r2, #0x5ff                         @ 080017a2
 	str r2, [r3, #0x38]                     @ 080017a6
 	mov r0, r5                              @ 080017a8
-	bl sub_080044f8                         @ 080017aa
+	bl SDIO_GetResponse                     @ 080017aa
 	str r0, [sp]                            @ 080017ae
 	ldr r3, [sp]                            @ 080017b0
 	ldr r0, dat_0800188c                    @ 080017b2
@@ -3381,7 +3381,7 @@ loc_080018aa:
 	pop {r3, r4, r5, pc}                    @ 080018b6
 loc_080018b8:
 	mov r5, r0                              @ 080018b8
-	bl sub_080044ec                         @ 080018ba
+	bl SDIO_GetCommandResponse              @ 080018ba
 	cmp r0, r5                              @ 080018be
 	beq loc_080018c6                        @ 080018c0
 loc_080018c2:
@@ -3392,7 +3392,7 @@ loc_080018c6:
 	movw r2, #0x5ff                         @ 080018c8
 	str r2, [r3, #0x38]                     @ 080018cc
 	mov r0, r4                              @ 080018ce
-	bl sub_080044f8                         @ 080018d0
+	bl SDIO_GetResponse                     @ 080018d0
 	ldr r3, dat_0800197c                    @ 080018d4
 	ands r3, r0                             @ 080018d6
 	cbz r3, loc_080018e6                    @ 080018d8
@@ -3520,7 +3520,7 @@ sub_08001980:
 	str r3, [sp]                            @ 080019a8
 	str r3, [sp, #4]                        @ 080019aa
 	str r7, [r4, #0x10]                     @ 080019ac
-	bl sub_080044b0                         @ 080019ae
+	bl SDIO_SendCommand                     @ 080019ae
 	mov r0, r5                              @ 080019b2
 	bl sub_08001890                         @ 080019b4
 	cbz r0, loc_080019c0                    @ 080019b8
@@ -3537,7 +3537,7 @@ loc_080019c0:
 	movs r5, #0x37                          @ 080019ce
 	stm.w r4, {r3, r5}                      @ 080019d0
 	str r7, [r4, #0x10]                     @ 080019d4
-	bl sub_080044b0                         @ 080019d6
+	bl SDIO_SendCommand                     @ 080019d6
 	mov r0, r5                              @ 080019da
 	bl sub_08001890                         @ 080019dc
 	mov r5, r0                              @ 080019e0
@@ -3556,14 +3556,14 @@ loc_080019c0:
 	str r1, [r3, #0xc]                      @ 08001a04
 	str r2, [r3, #0x14]                     @ 08001a06
 	mov.w sb, #0x33                         @ 08001a08
-	bl sub_08004510                         @ 08001a0c
+	bl SDIO_DataConfig                      @ 08001a0c
 	mov r0, r4                              @ 08001a10
 	str r5, [r4]                            @ 08001a12
 	str.w r8, [r4, #8]                      @ 08001a14
 	str r5, [r4, #0xc]                      @ 08001a18
 	str r7, [r4, #0x10]                     @ 08001a1a
 	str.w sb, [r4, #4]                      @ 08001a1c
-	bl sub_080044b0                         @ 08001a20
+	bl SDIO_SendCommand                     @ 08001a20
 	mov r0, sb                              @ 08001a24
 	bl sub_08001890                         @ 08001a26
 	cmp r0, #0                              @ 08001a2a
@@ -3572,7 +3572,7 @@ loc_080019c0:
 	ldr r5, dat_08001ab8                    @ 08001a30
 	b loc_08001a3a                          @ 08001a32
 loc_08001a34:
-	bl sub_0800460c                         @ 08001a34
+	bl SDIO_GetFlagStatus                   @ 08001a34
 	cbnz r0, loc_08001a5c                   @ 08001a38
 loc_08001a3a:
 	ldr r2, [r5, #0x34]                     @ 08001a3a
@@ -3583,26 +3583,26 @@ loc_08001a3a:
 	cmp r3, #0                              @ 08001a48
 	beq loc_08001a34                        @ 08001a4a
 	movs r0, #8                             @ 08001a4c
-	bl sub_0800460c                         @ 08001a4e
+	bl SDIO_GetFlagStatus                   @ 08001a4e
 	cbz r0, loc_08001a66                    @ 08001a52
 	movs r3, #8                             @ 08001a54
 	str r3, [r4, #0x38]                     @ 08001a56
 	movs r0, #4                             @ 08001a58
 	b loc_080019ba                          @ 08001a5a
 loc_08001a5c:
-	bl sub_0800455c                         @ 08001a5c
+	bl SDIO_ReadData                        @ 08001a5c
 	str r0, [r7], #4                        @ 08001a60
 	b loc_08001a3a                          @ 08001a64
 loc_08001a66:
 	movs r0, #2                             @ 08001a66
-	bl sub_0800460c                         @ 08001a68
+	bl SDIO_GetFlagStatus                   @ 08001a68
 	cbz r0, loc_08001a74                    @ 08001a6c
 	movs r0, #2                             @ 08001a6e
 	str r0, [r4, #0x38]                     @ 08001a70
 	b loc_080019ba                          @ 08001a72
 loc_08001a74:
 	movs r0, #0x20                          @ 08001a74
-	bl sub_0800460c                         @ 08001a76
+	bl SDIO_GetFlagStatus                   @ 08001a76
 	cbz r0, loc_08001a84                    @ 08001a7a
 	movs r3, #0x20                          @ 08001a7c
 	str r3, [r4, #0x38]                     @ 08001a7e
@@ -3610,7 +3610,7 @@ loc_08001a74:
 	b loc_080019ba                          @ 08001a82
 loc_08001a84:
 	mov.w r0, #0x200                        @ 08001a84
-	bl sub_0800460c                         @ 08001a88
+	bl SDIO_GetFlagStatus                   @ 08001a88
 	cbz r0, loc_08001a98                    @ 08001a8c
 	mov.w r3, #0x200                        @ 08001a8e
 	str r3, [r4, #0x38]                     @ 08001a92
@@ -3650,7 +3650,7 @@ sub_08001abc:
 	mov r0, r3                              @ 08001ac4
 	str r3, [sp]                            @ 08001ac6
 	str r3, [sp, #4]                        @ 08001ac8
-	bl sub_080044f8                         @ 08001aca
+	bl SDIO_GetResponse                     @ 08001aca
 	lsls r1, r0, #6                         @ 08001ace
 	bpl loc_08001ad8                        @ 08001ad0
 	movs r0, #0xe                           @ 08001ad2
@@ -3684,7 +3684,7 @@ loc_08001af0:
 	mov.w r6, #0x400                        @ 08001b04
 	stm.w r4, {r3, r5, r7}                  @ 08001b08
 	str r6, [r4, #0x10]                     @ 08001b0c
-	bl sub_080044b0                         @ 08001b0e
+	bl SDIO_SendCommand                     @ 08001b0e
 	mov r0, r5                              @ 08001b12
 	bl sub_08001890                         @ 08001b14
 	mov r3, r0                              @ 08001b18
@@ -3700,7 +3700,7 @@ loc_08001b20:
 	str r3, [r4, #0xc]                      @ 08001b28
 	str r6, [r4, #0x10]                     @ 08001b2a
 	stm.w r4, {r2, r5}                      @ 08001b2c
-	bl sub_080044b0                         @ 08001b30
+	bl SDIO_SendCommand                     @ 08001b30
 	mov r0, r5                              @ 08001b34
 	bl sub_08001890                         @ 08001b36
 	b loc_08001ad4                          @ 08001b3a
@@ -3716,7 +3716,7 @@ loc_08001b3c:
 	mov.w r6, #0x400                        @ 08001b4c
 	stm.w r4, {r3, r5, r7}                  @ 08001b50
 	str r6, [r4, #0x10]                     @ 08001b54
-	bl sub_080044b0                         @ 08001b56
+	bl SDIO_SendCommand                     @ 08001b56
 	mov r0, r5                              @ 08001b5a
 	bl sub_08001890                         @ 08001b5c
 	mov r3, r0                              @ 08001b60
@@ -3729,7 +3729,7 @@ loc_08001b3c:
 	str r3, [r4, #0xc]                      @ 08001b6e
 	str r6, [r4, #0x10]                     @ 08001b70
 	str r5, [r4, #4]                        @ 08001b72
-	bl sub_080044b0                         @ 08001b74
+	bl SDIO_SendCommand                     @ 08001b74
 	mov r0, r5                              @ 08001b78
 	bl sub_08001890                         @ 08001b7a
 	b loc_08001ad4                          @ 08001b7e
@@ -3761,12 +3761,12 @@ sub_08001b88:
 	str r7, [r3, #8]                        @ 08001ba4
 	str r5, [r3, #0xc]                      @ 08001ba6
 	str r1, [r3, #0x10]                     @ 08001ba8
-	bl sub_080044b0                         @ 08001baa
+	bl SDIO_SendCommand                     @ 08001baa
 	mov r0, r4                              @ 08001bae
 	bl sub_08001890                         @ 08001bb0
 	mov r4, r0                              @ 08001bb4
 	cbnz r0, loc_08001bbe                   @ 08001bb6
-	bl sub_080044f8                         @ 08001bb8
+	bl SDIO_GetResponse                     @ 08001bb8
 	str r0, [r6]                            @ 08001bbc
 loc_08001bbe:
 	mov r0, r4                              @ 08001bbe
@@ -3814,7 +3814,7 @@ loc_08001bf4:
 	movs r2, #1                             @ 08001bf8
 	mov.w r1, #0x18400000                   @ 08001bfa
 	str r2, [r3, #4]                        @ 08001bfe
-	b sub_08003a48                          @ 08001c00
+	b DMA_ClearFlag                         @ 08001c00
 	.balign 4
 	.global dat_08001c04
 dat_08001c04:
@@ -3844,9 +3844,9 @@ sub_08001c10:
 	str r4, [r3, #0xc]                      @ 08001c28
 	str r4, [r3, #0x10]                     @ 08001c2a
 	strb.w r4, [sp, #7]                     @ 08001c2c
-	bl sub_08004444                         @ 08001c30
+	bl SDIO_Init                            @ 08001c30
 	movs r0, #3                             @ 08001c34
-	bl sub_08004494                         @ 08001c36
+	bl SDIO_SetPowerState                   @ 08001c36
 	movs r0, #1                             @ 08001c3a
 	bl sub_08004488                         @ 08001c3c
 	mov.w r3, #0x400                        @ 08001c40
@@ -3857,14 +3857,14 @@ sub_08001c10:
 	str r4, [r5, #0xc]                      @ 08001c4c
 	str r3, [r5, #0x10]                     @ 08001c4e
 	mov.w r4, #0x10000                      @ 08001c50
-	bl sub_080044b0                         @ 08001c54
+	bl SDIO_SendCommand                     @ 08001c54
 	b loc_08001c60                          @ 08001c58
 loc_08001c5a:
 	subs r4, #1                             @ 08001c5a
 	beq loc_08001dd4                        @ 08001c5c
 loc_08001c60:
 	movs r0, #0x80                          @ 08001c60
-	bl sub_0800460c                         @ 08001c62
+	bl SDIO_GetFlagStatus                   @ 08001c62
 	cmp r0, #0                              @ 08001c66
 	beq loc_08001c5a                        @ 08001c68
 	ldr r3, dat_08001e1c                    @ 08001c6a
@@ -3892,7 +3892,7 @@ loc_08001c8e:
 	str r4, [r5, #0xc]                      @ 08001ca0
 	str r6, [r5]                            @ 08001ca2
 	str r3, [r5, #0x10]                     @ 08001ca4
-	bl sub_080044b0                         @ 08001ca6
+	bl SDIO_SendCommand                     @ 08001ca6
 	ldr r1, dat_08001e1c                    @ 08001caa
 	ldr r2, [r1, #0x34]                     @ 08001cac
 	tst.w r2, #0x45                         @ 08001cae
@@ -3933,7 +3933,7 @@ loc_08001cec:
 	str r1, [r5, #8]                        @ 08001cfc
 	str r2, [r5, #0x10]                     @ 08001cfe
 	str r4, [r5, #4]                        @ 08001d00
-	bl sub_080044b0                         @ 08001d02
+	bl SDIO_SendCommand                     @ 08001d02
 	mov r0, r4                              @ 08001d06
 	bl sub_08001890                         @ 08001d08
 	strb.w r0, [sp, #7]                     @ 08001d0c
@@ -3954,7 +3954,7 @@ loc_08001d20:
 	str.w sb, [r5, #4]                      @ 08001d34
 	str.w fp, [r5, #8]                      @ 08001d38
 	str.w sl, [r5, #0x10]                   @ 08001d3c
-	bl sub_080044b0                         @ 08001d40
+	bl SDIO_SendCommand                     @ 08001d40
 	mov r0, sb                              @ 08001d44
 	bl sub_08001890                         @ 08001d46
 	strb.w r0, [sp, #7]                     @ 08001d4a
@@ -3971,7 +3971,7 @@ loc_08001d20:
 	str.w sl, [r6, #0x10]                   @ 08001d6e
 	str r3, [r6]                            @ 08001d72
 	str r2, [r6, #4]                        @ 08001d74
-	bl sub_080044b0                         @ 08001d76
+	bl SDIO_SendCommand                     @ 08001d76
 loc_08001d7a:
 	ldr r3, [r4, #0x34]                     @ 08001d7a
 	tst.w r3, #0x45                         @ 08001d7c
@@ -3987,7 +3987,7 @@ loc_08001d8e:
 	and r0, r3, #0xff                       @ 08001d96
 	cmp r3, #0                              @ 08001d9a
 	bne loc_08001c82                        @ 08001d9c
-	bl sub_080044f8                         @ 08001da0
+	bl SDIO_GetResponse                     @ 08001da0
 	cmp r0, #0                              @ 08001da4
 	add.w r7, r7, #1                        @ 08001da6
 	movw r3, #0xffff                        @ 08001daa
@@ -4025,7 +4025,7 @@ loc_08001dd8:
 	str r4, [r5]                            @ 08001de8
 	str r4, [r5, #0xc]                      @ 08001dea
 	str r6, [r5, #4]                        @ 08001dec
-	bl sub_080044b0                         @ 08001dee
+	bl SDIO_SendCommand                     @ 08001dee
 	mov r0, r6                              @ 08001df2
 	bl sub_08001890                         @ 08001df4
 	mov r8, r4                              @ 08001df8
@@ -4060,7 +4060,7 @@ dat_08001e20:
 sub_08001e24:
 	push {r3, lr}                           @ 08001e24
 	movs r0, #0                             @ 08001e26
-	bl sub_08004494                         @ 08001e28
+	bl SDIO_SetPowerState                   @ 08001e28
 	movs r0, #0                             @ 08001e2c
 	pop {r3, pc}                            @ 08001e2e
 
@@ -4069,7 +4069,7 @@ sub_08001e24:
 	.type sub_08001e30, %function
 sub_08001e30:
 	push {r3, r4, r5, r6, r7, lr}           @ 08001e30
-	bl sub_080044a0                         @ 08001e32
+	bl SDIO_GetPowerState                   @ 08001e32
 	cbnz r0, loc_08001e3e                   @ 08001e36
 	movs r3, #0x25                          @ 08001e38
 loc_08001e3a:
@@ -4091,21 +4091,21 @@ loc_08001e3e:
 	str r1, [r5, #8]                        @ 08001e58
 	str r2, [r5, #0x10]                     @ 08001e5a
 	str r4, [r5, #4]                        @ 08001e5c
-	bl sub_080044b0                         @ 08001e5e
+	bl SDIO_SendCommand                     @ 08001e5e
 	bl sub_08001700                         @ 08001e62
 	mov r3, r0                              @ 08001e66
 	cmp r0, #0                              @ 08001e68
 	bne loc_08001e3a                        @ 08001e6a
-	bl sub_080044f8                         @ 08001e6c
+	bl SDIO_GetResponse                     @ 08001e6c
 	str r0, [r6, #0xc]                      @ 08001e70
 	movs r0, #4                             @ 08001e72
-	bl sub_080044f8                         @ 08001e74
+	bl SDIO_GetResponse                     @ 08001e74
 	str r0, [r6, #0x10]                     @ 08001e78
 	movs r0, #8                             @ 08001e7a
-	bl sub_080044f8                         @ 08001e7c
+	bl SDIO_GetResponse                     @ 08001e7c
 	str r0, [r6, #0x14]                     @ 08001e80
 	movs r0, #0xc                           @ 08001e82
-	bl sub_080044f8                         @ 08001e84
+	bl SDIO_GetResponse                     @ 08001e84
 	ldr r2, [r6, #8]                        @ 08001e88
 	str r0, [r6, #0x18]                     @ 08001e8a
 	cmp r2, r4                              @ 08001e8c
@@ -4128,7 +4128,7 @@ loc_08001e96:
 	str r2, [r5, #0x10]                     @ 08001eb2
 	str r3, [r6]                            @ 08001eb4
 	str r7, [r5, #4]                        @ 08001eb6
-	bl sub_080044b0                         @ 08001eb8
+	bl SDIO_SendCommand                     @ 08001eb8
 	bl sub_08001700                         @ 08001ebc
 	ldr r5, dat_08001f70                    @ 08001ec0
 	mov r4, r0                              @ 08001ec2
@@ -4150,7 +4150,7 @@ loc_08001ed0:
 	str r3, [r5, #0xc]                      @ 08001ee0
 	str r4, [r5, #4]                        @ 08001ee2
 	str r1, [r5, #8]                        @ 08001ee4
-	bl sub_080044b0                         @ 08001ee6
+	bl SDIO_SendCommand                     @ 08001ee6
 	ldr r2, dat_08001f78                    @ 08001eea
 loc_08001eec:
 	ldr r3, [r2, #0x34]                     @ 08001eec
@@ -4164,16 +4164,16 @@ loc_08001eec:
 	movs r3, #3                             @ 08001efe
 	b loc_08001e3a                          @ 08001f00
 loc_08001f02:
-	bl sub_080044f8                         @ 08001f02
+	bl SDIO_GetResponse                     @ 08001f02
 	str r0, [r5, #0x1c]                     @ 08001f06
 	movs r0, #4                             @ 08001f08
-	bl sub_080044f8                         @ 08001f0a
+	bl SDIO_GetResponse                     @ 08001f0a
 	str r0, [r5, #0x20]                     @ 08001f0e
 	movs r0, #8                             @ 08001f10
-	bl sub_080044f8                         @ 08001f12
+	bl SDIO_GetResponse                     @ 08001f12
 	str r0, [r5, #0x24]                     @ 08001f16
 	movs r0, #0xc                           @ 08001f18
-	bl sub_080044f8                         @ 08001f1a
+	bl SDIO_GetResponse                     @ 08001f1a
 	mov r3, r4                              @ 08001f1e
 	str r0, [r5, #0x28]                     @ 08001f20
 	b loc_08001e3a                          @ 08001f22
@@ -4185,7 +4185,7 @@ loc_08001f24:
 	str r3, [r2, #0x38]                     @ 08001f2e
 	b loc_08001e3a                          @ 08001f30
 loc_08001f32:
-	bl sub_080044ec                         @ 08001f32
+	bl SDIO_GetCommandResponse              @ 08001f32
 	cmp r0, #3                              @ 08001f36
 	beq loc_08001f3e                        @ 08001f38
 loc_08001f3a:
@@ -4196,7 +4196,7 @@ loc_08001f3e:
 	movw r2, #0x5ff                         @ 08001f40
 	mov r0, r4                              @ 08001f44
 	str r2, [r3, #0x38]                     @ 08001f46
-	bl sub_080044f8                         @ 08001f48
+	bl SDIO_GetResponse                     @ 08001f48
 	tst.w r0, #0xe000                       @ 08001f4c
 	beq loc_08001f5a                        @ 08001f50
 	lsls r1, r0, #0x12                      @ 08001f52
@@ -4520,7 +4520,7 @@ loc_08002282:
 	str r5, [r3, #0xc]                      @ 0800229a
 	str r4, [r3, #0x10]                     @ 0800229c
 	strb r2, [r3, #0x14]                    @ 0800229e
-	bl sub_08004444                         @ 080022a0
+	bl SDIO_Init                            @ 080022a0
 	mov r0, r4                              @ 080022a4
 	pop {r3, r4, r5, pc}                    @ 080022a6
 loc_080022a8:
@@ -4533,7 +4533,7 @@ loc_080022a8:
 	str r4, [r3, #0xc]                      @ 080022b4
 	str r4, [r3, #0x10]                     @ 080022b6
 	strb r2, [r3, #0x14]                    @ 080022b8
-	bl sub_08004444                         @ 080022ba
+	bl SDIO_Init                            @ 080022ba
 	mov r0, r4                              @ 080022be
 	pop {r3, r4, r5, pc}                    @ 080022c0
 	.balign 4
@@ -4560,7 +4560,7 @@ sub_080022cc:
 	str r1, [r3, #0xc]                      @ 080022e0
 	str r2, [r3, #0x10]                     @ 080022e2
 	str r4, [r3, #4]                        @ 080022e4
-	bl sub_080044b0                         @ 080022e6
+	bl SDIO_SendCommand                     @ 080022e6
 	mov r0, r4                              @ 080022ea
 	pop.w {r3, r4, r5, lr}                  @ 080022ec
 	b sub_08001890                          @ 080022f0
@@ -4577,7 +4577,7 @@ sub_080022f8:
 	sub sp, #8                              @ 080022fa
 	movs r3, #0                             @ 080022fc
 	strb.w r3, [sp, #7]                     @ 080022fe
-	bl sub_08004428                         @ 08002302
+	bl SDIO_DeInit                          @ 08002302
 	bl sub_08001c10                         @ 08002306
 	strb.w r0, [sp, #7]                     @ 0800230a
 	ldrb.w r3, [sp, #7]                     @ 0800230e
@@ -4604,7 +4604,7 @@ loc_0800231e:
 	str r2, [r3, #8]                        @ 08002340
 	str r2, [r3, #0xc]                      @ 08002342
 	str r2, [r3, #0x10]                     @ 08002344
-	bl sub_08004444                         @ 08002346
+	bl SDIO_Init                            @ 08002346
 	mov r0, r4                              @ 0800234a
 	bl sub_08001f7c                         @ 0800234c
 	strb.w r0, [sp, #7]                     @ 08002350
@@ -4772,7 +4772,7 @@ sub_0800244c:
 	str r2, [r3]                            @ 08002460
 	str r2, [r3, #0xc]                      @ 08002462
 	str r4, [r3, #4]                        @ 08002464
-	bl sub_080044b0                         @ 08002466
+	bl SDIO_SendCommand                     @ 08002466
 	mov r0, r4                              @ 0800246a
 	pop.w {r3, r4, r5, lr}                  @ 0800246c
 	b sub_08001890                          @ 08002470
@@ -5008,7 +5008,7 @@ loc_080025fe:
 	adds r4, #2                             @ 08002612
 	udiv r4, lr, r4                         @ 08002614
 	str r4, [sp, #0x14]                     @ 08002618
-	bl sub_080044f8                         @ 0800261a
+	bl SDIO_GetResponse                     @ 0800261a
 	add r1, sp, #4                          @ 0800261e
 	tst.w r0, #0x2000000                    @ 08002620
 	ldm r1, {r1, r2, r3}                    @ 08002624
@@ -5033,7 +5033,7 @@ loc_0800263a:
 	str r5, [r4, #4]                        @ 0800264a
 	str r1, [r4, #8]                        @ 0800264c
 	str r2, [r4, #0x10]                     @ 0800264e
-	bl sub_080044b0                         @ 08002650
+	bl SDIO_SendCommand                     @ 08002650
 	mov r0, r5                              @ 08002654
 	bl sub_08001890                         @ 08002656
 	cmp r0, #0                              @ 0800265a
@@ -5093,7 +5093,7 @@ loc_080026bc:
 	str r5, [r4, #4]                        @ 080026d2
 	str.w r8, [r4, #8]                      @ 080026d4
 	str r6, [r4, #0x10]                     @ 080026d8
-	bl sub_080044b0                         @ 080026da
+	bl SDIO_SendCommand                     @ 080026da
 	mov r0, r5                              @ 080026de
 	bl sub_08001890                         @ 080026e0
 	ldr r2, [sp, #4]                        @ 080026e4
@@ -5107,7 +5107,7 @@ loc_080026bc:
 	str r3, [r4, #0xc]                      @ 080026f6
 	str r6, [r4, #0x10]                     @ 080026f8
 	str r5, [r4, #4]                        @ 080026fa
-	bl sub_080044b0                         @ 080026fc
+	bl SDIO_SendCommand                     @ 080026fc
 	mov r0, r5                              @ 08002700
 	bl sub_08001890                         @ 08002702
 	cmp r0, #0                              @ 08002706
@@ -5153,7 +5153,7 @@ sub_08002734:
 	push.w {r3, r4, r5, r6, r7, r8, sb, lr} @ 08002734
 	mov r6, r0                              @ 08002738
 	movs r0, #0                             @ 0800273a
-	bl sub_080044f8                         @ 0800273c
+	bl SDIO_GetResponse                     @ 0800273c
 	ands r3, r0, #0x2000000                 @ 08002740
 	beq loc_0800274c                        @ 08002744
 	movs r0, #0xe                           @ 08002746
@@ -5169,7 +5169,7 @@ loc_0800274c:
 	str r7, [r5, #8]                        @ 0800275c
 	str r4, [r5, #4]                        @ 0800275e
 	str.w r8, [r5, #0x10]                   @ 08002760
-	bl sub_080044b0                         @ 08002764
+	bl SDIO_SendCommand                     @ 08002764
 	mov r0, r4                              @ 08002768
 	bl sub_08001890                         @ 0800276a
 	cbz r0, loc_08002774                    @ 0800276e
@@ -5185,7 +5185,7 @@ loc_08002774:
 	movs r4, #0x37                          @ 08002780
 	stm.w r5, {r3, r4}                      @ 08002782
 	str.w r8, [r5, #0x10]                   @ 08002786
-	bl sub_080044b0                         @ 0800278a
+	bl SDIO_SendCommand                     @ 0800278a
 	mov r0, r4                              @ 0800278e
 	bl sub_08001890                         @ 08002790
 	mov r4, r0                              @ 08002794
@@ -5204,14 +5204,14 @@ loc_08002774:
 	str r1, [r3, #0xc]                      @ 080027b6
 	str r2, [r3, #0x14]                     @ 080027b8
 	mov.w sb, #0xd                          @ 080027ba
-	bl sub_08004510                         @ 080027be
+	bl SDIO_DataConfig                      @ 080027be
 	mov r0, r5                              @ 080027c2
 	str r4, [r5]                            @ 080027c4
 	str r7, [r5, #8]                        @ 080027c6
 	str r4, [r5, #0xc]                      @ 080027c8
 	str.w r8, [r5, #0x10]                   @ 080027ca
 	str.w sb, [r5, #4]                      @ 080027ce
-	bl sub_080044b0                         @ 080027d2
+	bl SDIO_SendCommand                     @ 080027d2
 	mov r0, sb                              @ 080027d6
 	bl sub_08001890                         @ 080027d8
 	cmp r0, #0                              @ 080027dc
@@ -5220,7 +5220,7 @@ loc_08002774:
 	b loc_080027ee                          @ 080027e2
 loc_080027e4:
 	mov.w r0, #0x8000                       @ 080027e4
-	bl sub_0800460c                         @ 080027e8
+	bl SDIO_GetFlagStatus                   @ 080027e8
 	cbnz r0, loc_0800280e                   @ 080027ec
 loc_080027ee:
 	ldr r2, [r5, #0x34]                     @ 080027ee
@@ -5230,7 +5230,7 @@ loc_080027ee:
 	cmp r3, #0                              @ 080027f8
 	beq loc_080027e4                        @ 080027fa
 	movs r0, #8                             @ 080027fc
-	bl sub_0800460c                         @ 080027fe
+	bl SDIO_GetFlagStatus                   @ 080027fe
 	cbz r0, loc_08002824                    @ 08002802
 	movs r3, #8                             @ 08002804
 	str r3, [r4, #0x38]                     @ 08002806
@@ -5240,7 +5240,7 @@ loc_0800280e:
 	subs r4, r6, #4                         @ 0800280e
 	add.w r7, r6, #0x1c                     @ 08002810
 loc_08002814:
-	bl sub_0800455c                         @ 08002814
+	bl SDIO_ReadData                        @ 08002814
 	str r0, [r4, #4]!                       @ 08002818
 	cmp r7, r4                              @ 0800281c
 	bne loc_08002814                        @ 0800281e
@@ -5248,14 +5248,14 @@ loc_08002814:
 	b loc_080027ee                          @ 08002822
 loc_08002824:
 	movs r0, #2                             @ 08002824
-	bl sub_0800460c                         @ 08002826
+	bl SDIO_GetFlagStatus                   @ 08002826
 	cbz r0, loc_08002834                    @ 0800282a
 	movs r0, #2                             @ 0800282c
 	str r0, [r4, #0x38]                     @ 0800282e
 	pop.w {r3, r4, r5, r6, r7, r8, sb, pc}  @ 08002830
 loc_08002834:
 	movs r0, #0x20                          @ 08002834
-	bl sub_0800460c                         @ 08002836
+	bl SDIO_GetFlagStatus                   @ 08002836
 	cbz r0, loc_08002846                    @ 0800283a
 	movs r3, #0x20                          @ 0800283c
 	str r3, [r4, #0x38]                     @ 0800283e
@@ -5263,7 +5263,7 @@ loc_08002834:
 	pop.w {r3, r4, r5, r6, r7, r8, sb, pc}  @ 08002842
 loc_08002846:
 	mov.w r0, #0x200                        @ 08002846
-	bl sub_0800460c                         @ 0800284a
+	bl SDIO_GetFlagStatus                   @ 0800284a
 	cbz r0, loc_0800285c                    @ 0800284e
 	mov.w r3, #0x200                        @ 08002850
 	str r3, [r4, #0x38]                     @ 08002854
@@ -5274,12 +5274,12 @@ loc_0800285c:
 	b loc_0800286e                          @ 08002860
 loc_08002862:
 	cbz r4, loc_0800287a                    @ 08002862
-	bl sub_0800455c                         @ 08002864
+	bl SDIO_ReadData                        @ 08002864
 	str r0, [r6], #4                        @ 08002868
 	subs r4, #1                             @ 0800286c
 loc_0800286e:
 	mov.w r0, #0x200000                     @ 0800286e
-	bl sub_0800460c                         @ 08002872
+	bl SDIO_GetFlagStatus                   @ 08002872
 	cmp r0, #0                              @ 08002876
 	bne loc_08002862                        @ 08002878
 loc_0800287a:
@@ -5371,22 +5371,22 @@ dat_08002934:
 loc_08002938:
 	push {r4, lr}                           @ 08002938
 	mov.w r0, #0x100                        @ 0800293a
-	bl sub_0800462c                         @ 0800293e
+	bl SDIO_GetITStatus                     @ 0800293e
 	cbnz r0, loc_08002996                   @ 08002942
 	movs r0, #2                             @ 08002944
-	bl sub_0800462c                         @ 08002946
+	bl SDIO_GetITStatus                     @ 08002946
 	cbnz r0, loc_08002974                   @ 0800294a
 	movs r0, #8                             @ 0800294c
-	bl sub_0800462c                         @ 0800294e
+	bl SDIO_GetITStatus                     @ 0800294e
 	cbnz r0, loc_080029bc                   @ 08002952
 	movs r0, #0x20                          @ 08002954
-	bl sub_0800462c                         @ 08002956
+	bl SDIO_GetITStatus                     @ 08002956
 	cbnz r0, loc_080029ac                   @ 0800295a
 	movs r0, #0x10                          @ 0800295c
-	bl sub_0800462c                         @ 0800295e
+	bl SDIO_GetITStatus                     @ 0800295e
 	cbnz r0, loc_080029cc                   @ 08002962
 	mov.w r0, #0x200                        @ 08002964
-	bl sub_0800462c                         @ 08002968
+	bl SDIO_GetITStatus                     @ 08002968
 	cmp r0, #0                              @ 0800296c
 	bne loc_080029dc                        @ 0800296e
 	ldr r4, dat_080029f0                    @ 08002970
@@ -5394,7 +5394,7 @@ loc_08002938:
 loc_08002974:
 	movs r0, #2                             @ 08002974
 	ldr r4, dat_080029f0                    @ 08002976
-	bl sub_08004640                         @ 08002978
+	bl SDIO_ClearITPendingBit               @ 08002978
 	movs r3, #2                             @ 0800297c
 	strb.w r3, [r4, #0x34]                  @ 0800297e
 loc_08002982:
@@ -5410,35 +5410,35 @@ loc_08002996:
 	movs r3, #0                             @ 08002998
 	mov.w r0, #0x100                        @ 0800299a
 	strb.w r3, [r4, #0x34]                  @ 0800299e
-	bl sub_08004640                         @ 080029a2
+	bl SDIO_ClearITPendingBit               @ 080029a2
 	movs r3, #1                             @ 080029a6
 	str r3, [r4, #0x30]                     @ 080029a8
 	b loc_08002982                          @ 080029aa
 loc_080029ac:
 	movs r0, #0x20                          @ 080029ac
 	ldr r4, dat_080029f0                    @ 080029ae
-	bl sub_08004640                         @ 080029b0
+	bl SDIO_ClearITPendingBit               @ 080029b0
 	movs r3, #6                             @ 080029b4
 	strb.w r3, [r4, #0x34]                  @ 080029b6
 	b loc_08002982                          @ 080029ba
 loc_080029bc:
 	movs r0, #8                             @ 080029bc
 	ldr r4, dat_080029f0                    @ 080029be
-	bl sub_08004640                         @ 080029c0
+	bl SDIO_ClearITPendingBit               @ 080029c0
 	movs r3, #4                             @ 080029c4
 	strb.w r3, [r4, #0x34]                  @ 080029c6
 	b loc_08002982                          @ 080029ca
 loc_080029cc:
 	movs r0, #0x10                          @ 080029cc
 	ldr r4, dat_080029f0                    @ 080029ce
-	bl sub_08004640                         @ 080029d0
+	bl SDIO_ClearITPendingBit               @ 080029d0
 	movs r3, #5                             @ 080029d4
 	strb.w r3, [r4, #0x34]                  @ 080029d6
 	b loc_08002982                          @ 080029da
 loc_080029dc:
 	mov.w r0, #0x200                        @ 080029dc
 	ldr r4, dat_080029f0                    @ 080029e0
-	bl sub_08004640                         @ 080029e2
+	bl SDIO_ClearITPendingBit               @ 080029e2
 	movs r3, #7                             @ 080029e6
 	strb.w r3, [r4, #0x34]                  @ 080029e8
 	b loc_08002982                          @ 080029ec
@@ -5471,7 +5471,7 @@ loc_08002a08:
 	movs r2, #1                             @ 08002a0c
 	mov.w r1, #0x18400000                   @ 08002a0e
 	str r2, [r3, #4]                        @ 08002a12
-	b sub_08003a48                          @ 08002a14
+	b DMA_ClearFlag                         @ 08002a14
 	.balign 4
 	.global dat_08002a18
 dat_08002a18:
@@ -5543,7 +5543,7 @@ loc_08002a7c:
 	str r6, [r7]                            @ 08002a8a
 	str r6, [r7, #8]                        @ 08002a8c
 	str.w r8, [r7, #0x10]                   @ 08002a8e
-	bl sub_080044b0                         @ 08002a92
+	bl SDIO_SendCommand                     @ 08002a92
 	mov r0, r4                              @ 08002a96
 	bl sub_08001890                         @ 08002a98
 	mov r4, r0                              @ 08002a9c
@@ -5561,7 +5561,7 @@ loc_08002a7c:
 	str r2, [r3, #0x14]                     @ 08002abc
 	str r6, [r3, #4]                        @ 08002abe
 	str r4, [r3, #0x10]                     @ 08002ac0
-	bl sub_08004510                         @ 08002ac2
+	bl SDIO_DataConfig                      @ 08002ac2
 	ldr r3, dat_08002ba0                    @ 08002ac6
 	str r6, [r7, #8]                        @ 08002ac8
 	mov.w sb, #6                            @ 08002aca
@@ -5569,7 +5569,7 @@ loc_08002a7c:
 	str r4, [r7, #0xc]                      @ 08002ad0
 	str.w r8, [r7, #0x10]                   @ 08002ad2
 	stm.w r7, {r3, sb}                      @ 08002ad6
-	bl sub_080044b0                         @ 08002ada
+	bl SDIO_SendCommand                     @ 08002ada
 	mov r0, sb                              @ 08002ade
 	bl sub_08001890                         @ 08002ae0
 	cmp r0, #0                              @ 08002ae4
@@ -5578,7 +5578,7 @@ loc_08002a7c:
 	b loc_08002af6                          @ 08002aea
 loc_08002aec:
 	mov.w r0, #0x8000                       @ 08002aec
-	bl sub_0800460c                         @ 08002af0
+	bl SDIO_GetFlagStatus                   @ 08002af0
 	cbnz r0, loc_08002b14                   @ 08002af4
 loc_08002af6:
 	ldr r2, [r5, #0x34]                     @ 08002af6
@@ -5588,7 +5588,7 @@ loc_08002af6:
 	cmp r3, #0                              @ 08002b00
 	beq loc_08002aec                        @ 08002b02
 	movs r0, #8                             @ 08002b04
-	bl sub_0800460c                         @ 08002b06
+	bl SDIO_GetFlagStatus                   @ 08002b06
 	cbz r0, loc_08002b2a                    @ 08002b0a
 	movs r3, #8                             @ 08002b0c
 	str r3, [r6, #0x38]                     @ 08002b0e
@@ -5598,7 +5598,7 @@ loc_08002b14:
 	subs r6, r4, #4                         @ 08002b14
 	add.w r7, r4, #0x1c                     @ 08002b16
 loc_08002b1a:
-	bl sub_0800455c                         @ 08002b1a
+	bl SDIO_ReadData                        @ 08002b1a
 	str r0, [r6, #4]!                       @ 08002b1e
 	cmp r7, r6                              @ 08002b22
 	bne loc_08002b1a                        @ 08002b24
@@ -5606,14 +5606,14 @@ loc_08002b1a:
 	b loc_08002af6                          @ 08002b28
 loc_08002b2a:
 	movs r0, #2                             @ 08002b2a
-	bl sub_0800460c                         @ 08002b2c
+	bl SDIO_GetFlagStatus                   @ 08002b2c
 	cbz r0, loc_08002b38                    @ 08002b30
 	movs r0, #2                             @ 08002b32
 	str r0, [r6, #0x38]                     @ 08002b34
 	b loc_08002a76                          @ 08002b36
 loc_08002b38:
 	movs r0, #0x20                          @ 08002b38
-	bl sub_0800460c                         @ 08002b3a
+	bl SDIO_GetFlagStatus                   @ 08002b3a
 	cbz r0, loc_08002b48                    @ 08002b3e
 	movs r3, #0x20                          @ 08002b40
 	str r3, [r6, #0x38]                     @ 08002b42
@@ -5621,7 +5621,7 @@ loc_08002b38:
 	b loc_08002a76                          @ 08002b46
 loc_08002b48:
 	mov.w r0, #0x200                        @ 08002b48
-	bl sub_0800460c                         @ 08002b4c
+	bl SDIO_GetFlagStatus                   @ 08002b4c
 	cbz r0, loc_08002b5c                    @ 08002b50
 	mov.w r3, #0x200                        @ 08002b52
 	str r3, [r6, #0x38]                     @ 08002b56
@@ -5632,12 +5632,12 @@ loc_08002b5c:
 	b loc_08002b6e                          @ 08002b60
 loc_08002b62:
 	cbz r5, loc_08002b7a                    @ 08002b62
-	bl sub_0800455c                         @ 08002b64
+	bl SDIO_ReadData                        @ 08002b64
 	str r0, [r4], #4                        @ 08002b68
 	subs r5, #1                             @ 08002b6c
 loc_08002b6e:
 	mov.w r0, #0x200000                     @ 08002b6e
-	bl sub_0800460c                         @ 08002b72
+	bl SDIO_GetFlagStatus                   @ 08002b72
 	cmp r0, #0                              @ 08002b76
 	bne loc_08002b62                        @ 08002b78
 loc_08002b7a:
@@ -5674,8 +5674,8 @@ sub_08002ba4:
 	movs r0, #0                             @ 08002ba8
 	bl sub_08004488                         @ 08002baa
 	movs r0, #0                             @ 08002bae
-	bl sub_08004494                         @ 08002bb0
-	bl sub_08004428                         @ 08002bb4
+	bl SDIO_SetPowerState                   @ 08002bb0
+	bl SDIO_DeInit                          @ 08002bb4
 	ldr r2, dat_08002c0c                    @ 08002bb8
 	ldr r4, dat_08002c10                    @ 08002bba
 	ldr r3, [r2, #0x44]                     @ 08002bbc
@@ -5693,7 +5693,7 @@ sub_08002ba4:
 	strb.w r5, [r4, #0x51]                  @ 08002bdc
 	strb.w r7, [r4, #0x52]                  @ 08002be0
 	strb.w r6, [r4, #0x53]                  @ 08002be4
-	bl sub_08004764                         @ 08002be8
+	bl GPIO_Init                            @ 08002be8
 	movs r3, #4                             @ 08002bec
 	mov r1, r8                              @ 08002bee
 	strb.w r5, [r4, #0x50]                  @ 08002bf0
@@ -5703,7 +5703,7 @@ sub_08002ba4:
 	str r3, [r4, #0x4c]                     @ 08002c00
 	ldr r0, dat_08002c18                    @ 08002c02
 	pop.w {r4, r5, r6, r7, r8, lr}          @ 08002c04
-	b sub_08004764                          @ 08002c08
+	b GPIO_Init                             @ 08002c08
 	.balign 4
 	.global dat_08002c0c
 dat_08002c0c:
@@ -5735,24 +5735,24 @@ sub_08002c20:
 	mov r0, r5                              @ 08002c2c
 	movs r1, #8                             @ 08002c2e
 	movs r2, #0xc                           @ 08002c30
-	bl sub_08004898                         @ 08002c32
+	bl GPIO_PinAFConfig                     @ 08002c32
 	mov r0, r5                              @ 08002c36
 	movs r1, #9                             @ 08002c38
 	movs r2, #0xc                           @ 08002c3a
-	bl sub_08004898                         @ 08002c3c
+	bl GPIO_PinAFConfig                     @ 08002c3c
 	mov r0, r5                              @ 08002c40
 	movs r1, #0xa                           @ 08002c42
 	movs r2, #0xc                           @ 08002c44
-	bl sub_08004898                         @ 08002c46
+	bl GPIO_PinAFConfig                     @ 08002c46
 	mov r0, r5                              @ 08002c4a
 	movs r1, #0xb                           @ 08002c4c
 	movs r2, #0xc                           @ 08002c4e
-	bl sub_08004898                         @ 08002c50
+	bl GPIO_PinAFConfig                     @ 08002c50
 	movs r1, #0xc                           @ 08002c54
 	mov r2, r1                              @ 08002c56
 	mov r0, r5                              @ 08002c58
 	add.w sl, r4, #0x4c                     @ 08002c5a
-	bl sub_08004898                         @ 08002c5e
+	bl GPIO_PinAFConfig                     @ 08002c5e
 	movs r6, #2                             @ 08002c62
 	mov.w r3, #0x1f00                       @ 08002c64
 	mov r0, r5                              @ 08002c68
@@ -5765,11 +5765,11 @@ sub_08002c20:
 	strb.w r8, [r4, #0x51]                  @ 08002c7a
 	strb.w r7, [r4, #0x52]                  @ 08002c7e
 	strb.w r5, [r4, #0x53]                  @ 08002c82
-	bl sub_08004764                         @ 08002c86
+	bl GPIO_Init                            @ 08002c86
 	movs r2, #0xc                           @ 08002c8a
 	mov r1, r6                              @ 08002c8c
 	mov r0, sb                              @ 08002c8e
-	bl sub_08004898                         @ 08002c90
+	bl GPIO_PinAFConfig                     @ 08002c90
 	movs r3, #4                             @ 08002c94
 	mov r1, sl                              @ 08002c96
 	mov r0, sb                              @ 08002c98
@@ -5778,7 +5778,7 @@ sub_08002c20:
 	strb.w r8, [r4, #0x51]                  @ 08002ca0
 	strb.w r7, [r4, #0x52]                  @ 08002ca4
 	strb.w r5, [r4, #0x53]                  @ 08002ca8
-	bl sub_08004764                         @ 08002cac
+	bl GPIO_Init                            @ 08002cac
 	ldr r3, dat_08002cd0                    @ 08002cb0
 	ldr r2, [r3, #0x44]                     @ 08002cb2
 	orr r2, r2, #0x800                      @ 08002cb4
@@ -5816,19 +5816,19 @@ sub_08002cd8:
 	str r2, [r3, #0x4c]                     @ 08002cec
 	strb.w r4, [r3, #0x50]                  @ 08002cee
 	strb.w r5, [r3, #0x53]                  @ 08002cf2
-	bl sub_08004764                         @ 08002cf6
+	bl GPIO_Init                            @ 08002cf6
 	movs r3, #0x31                          @ 08002cfa
 	add r0, sp, #4                          @ 08002cfc
 	strb.w r3, [sp, #4]                     @ 08002cfe
 	strb.w r4, [sp, #5]                     @ 08002d02
 	strb.w r4, [sp, #6]                     @ 08002d06
 	strb.w r5, [sp, #7]                     @ 08002d0a
-	bl sub_080036fc                         @ 08002d0e
+	bl NVIC_Init                            @ 08002d0e
 	movs r3, #0x3b                          @ 08002d12
 	add r0, sp, #4                          @ 08002d14
 	strb.w r3, [sp, #4]                     @ 08002d16
 	strb.w r4, [sp, #5]                     @ 08002d1a
-	bl sub_080036fc                         @ 08002d1e
+	bl NVIC_Init                            @ 08002d1e
 	bl sub_08002ba4                         @ 08002d22
 	bl sub_08002c20                         @ 08002d26
 	bl sub_080022f8                         @ 08002d2a
@@ -5868,12 +5868,12 @@ sub_08002d58:
 	mov r6, r0                              @ 08002d64
 	mov.w r1, #0x1f400000                   @ 08002d66
 	mov r0, r4                              @ 08002d6a
-	bl sub_08003a48                         @ 08002d6c
+	bl DMA_ClearFlag                        @ 08002d6c
 	mov r0, r4                              @ 08002d70
 	movs r1, #0                             @ 08002d72
-	bl sub_08003974                         @ 08002d74
+	bl DMA_Cmd                              @ 08002d74
 	mov r0, r4                              @ 08002d78
-	bl sub_080037b0                         @ 08002d7a
+	bl DMA_DeInit                           @ 08002d7a
 	str r6, [sp, #0xc]                      @ 08002d7e
 	movs r6, #4                             @ 08002d80
 	movs r3, #0                             @ 08002d82
@@ -5900,17 +5900,17 @@ sub_08002d58:
 	str r5, [sp, #0x34]                     @ 08002dc4
 	str r7, [sp, #0x2c]                     @ 08002dc6
 	str r6, [sp, #0x30]                     @ 08002dc8
-	bl sub_080038e0                         @ 08002dca
+	bl DMA_Init                             @ 08002dca
 	mov r2, r5                              @ 08002dce
 	mov r0, r4                              @ 08002dd0
 	movs r1, #0x10                          @ 08002dd2
-	bl sub_08003a7c                         @ 08002dd4
+	bl DMA_ITConfig                         @ 08002dd4
 	mov r0, r4                              @ 08002dd8
 	movs r1, #0x20                          @ 08002dda
-	bl sub_0800399c                         @ 08002ddc
+	bl DMA_FlowControllerConfig             @ 08002ddc
 	mov r0, r4                              @ 08002de0
 	mov r1, r5                              @ 08002de2
-	bl sub_08003974                         @ 08002de4
+	bl DMA_Cmd                              @ 08002de4
 	add sp, #0x40                           @ 08002de8
 	pop.w {r4, r5, r6, r7, r8, sb, sl, pc}  @ 08002dea
 	.balign 4
@@ -5959,7 +5959,7 @@ loc_08002e32:
 	str r6, [r4, #4]                        @ 08002e46
 	str.w sb, [r4, #8]                      @ 08002e48
 	str.w r8, [r4, #0x10]                   @ 08002e4c
-	bl sub_080044b0                         @ 08002e50
+	bl SDIO_SendCommand                     @ 08002e50
 	mov r0, r6                              @ 08002e54
 	bl sub_08001890                         @ 08002e56
 	mov r3, r0                              @ 08002e5a
@@ -5973,7 +5973,7 @@ loc_08002e62:
 	str.w sb, [r4, #8]                      @ 08002e6a
 	str.w r8, [r4, #0x10]                   @ 08002e6e
 	str r6, [r4, #4]                        @ 08002e72
-	bl sub_080044b0                         @ 08002e74
+	bl SDIO_SendCommand                     @ 08002e74
 	mov r0, r6                              @ 08002e78
 	bl sub_08001890                         @ 08002e7a
 	mov r4, r0                              @ 08002e7e
@@ -5996,7 +5996,7 @@ loc_08002e92:
 	str r6, [r3]                            @ 08002ea4
 	str r1, [r3, #8]                        @ 08002ea6
 	str r2, [r3, #0x14]                     @ 08002ea8
-	bl sub_08004510                         @ 08002eaa
+	bl SDIO_DataConfig                      @ 08002eaa
 	mov r0, r4                              @ 08002eae
 	pop.w {r3, r4, r5, r6, r7, r8, sb, pc}  @ 08002eb0
 	.balign 4
@@ -6053,7 +6053,7 @@ loc_08002f0c:
 	str.w fp, [r4, #4]                      @ 08002f20
 	str r5, [r4, #8]                        @ 08002f24
 	str r7, [r4, #0x10]                     @ 08002f26
-	bl sub_080044b0                         @ 08002f28
+	bl SDIO_SendCommand                     @ 08002f28
 	mov r0, fp                              @ 08002f2c
 	bl sub_08001890                         @ 08002f2e
 	mov r3, r0                              @ 08002f32
@@ -6071,7 +6071,7 @@ loc_08002f3c:
 	str r5, [r4, #8]                        @ 08002f4e
 	str r7, [r4, #0x10]                     @ 08002f50
 	str.w sl, [r4, #4]                      @ 08002f52
-	bl sub_080044b0                         @ 08002f56
+	bl SDIO_SendCommand                     @ 08002f56
 	mov r0, sl                              @ 08002f5a
 	bl sub_08001890                         @ 08002f5c
 	mov r3, r0                              @ 08002f60
@@ -6085,7 +6085,7 @@ loc_08002f3c:
 	str r5, [r4, #8]                        @ 08002f72
 	str r7, [r4, #0x10]                     @ 08002f74
 	str.w sl, [r4, #4]                      @ 08002f76
-	bl sub_080044b0                         @ 08002f7a
+	bl SDIO_SendCommand                     @ 08002f7a
 	mov r0, sl                              @ 08002f7e
 	bl sub_08001890                         @ 08002f80
 	mov r3, r0                              @ 08002f84
@@ -6098,7 +6098,7 @@ loc_08002f3c:
 	str r5, [r4, #8]                        @ 08002f96
 	str r7, [r4, #0x10]                     @ 08002f98
 	str.w sl, [r4, #4]                      @ 08002f9a
-	bl sub_080044b0                         @ 08002f9e
+	bl SDIO_SendCommand                     @ 08002f9e
 	mov r0, sl                              @ 08002fa2
 	bl sub_08001890                         @ 08002fa4
 	mov r4, r0                              @ 08002fa8
@@ -6123,7 +6123,7 @@ loc_08002fbe:
 	str r6, [r3]                            @ 08002fd6
 	str r1, [r3, #8]                        @ 08002fd8
 	str r2, [r3, #0x14]                     @ 08002fda
-	bl sub_08004510                         @ 08002fdc
+	bl SDIO_DataConfig                      @ 08002fdc
 	mov r0, r4                              @ 08002fe0
 	pop.w {r4, r5, r6, r7, sb, sl, fp, pc}  @ 08002fe2
 	.balign 4
@@ -6242,7 +6242,7 @@ loc_080030b6:
 	str.w sl, [r4, #4]                      @ 080030cc
 	str.w sb, [r4, #8]                      @ 080030d0
 	str.w r8, [r4, #0x10]                   @ 080030d4
-	bl sub_080044b0                         @ 080030d8
+	bl SDIO_SendCommand                     @ 080030d8
 	mov r0, sl                              @ 080030dc
 	bl sub_08001890                         @ 080030de
 	mov r3, r0                              @ 080030e2
@@ -6262,7 +6262,7 @@ loc_080030ee:
 	str.w sb, [r4, #8]                      @ 08003100
 	str.w r8, [r4, #0x10]                   @ 08003104
 	str.w fp, [r4, #4]                      @ 08003108
-	bl sub_080044b0                         @ 0800310c
+	bl SDIO_SendCommand                     @ 0800310c
 	mov r0, fp                              @ 08003110
 	bl sub_08001890                         @ 08003112
 	mov r3, r0                              @ 08003116
@@ -6276,7 +6276,7 @@ loc_080030ee:
 	str.w sb, [r4, #8]                      @ 08003128
 	str.w r8, [r4, #0x10]                   @ 0800312c
 	str.w fp, [r4, #4]                      @ 08003130
-	bl sub_080044b0                         @ 08003134
+	bl SDIO_SendCommand                     @ 08003134
 	mov r0, fp                              @ 08003138
 	bl sub_08001890                         @ 0800313a
 	mov r3, r0                              @ 0800313e
@@ -6290,7 +6290,7 @@ loc_080030ee:
 	str.w sb, [r4, #8]                      @ 0800314e
 	str.w r8, [r4, #0x10]                   @ 08003152
 	str r7, [r4, #4]                        @ 08003156
-	bl sub_080044b0                         @ 08003158
+	bl SDIO_SendCommand                     @ 08003158
 	mov r0, r7                              @ 0800315c
 	bl sub_08001890                         @ 0800315e
 	mov r4, r0                              @ 08003162
@@ -6309,7 +6309,7 @@ loc_080030ee:
 	str r5, [r3, #4]                        @ 08003180
 	str r4, [r3, #0x10]                     @ 08003182
 	str r6, [r3, #0x14]                     @ 08003184
-	bl sub_08004510                         @ 08003186
+	bl SDIO_DataConfig                      @ 08003186
 	ldr r2, dat_080031b0                    @ 0800318a
 	ldr r3, [r2, #0x3c]                     @ 0800318c
 	orr r3, r3, #0x328                      @ 0800318e
@@ -6350,12 +6350,12 @@ sub_080031c0:
 	mov r6, r0                              @ 080031cc
 	mov.w r1, #0x1f400000                   @ 080031ce
 	mov r0, r4                              @ 080031d2
-	bl sub_08003a48                         @ 080031d4
+	bl DMA_ClearFlag                        @ 080031d4
 	mov r0, r4                              @ 080031d8
 	movs r1, #0                             @ 080031da
-	bl sub_08003974                         @ 080031dc
+	bl DMA_Cmd                              @ 080031dc
 	mov r0, r4                              @ 080031e0
-	bl sub_080037b0                         @ 080031e2
+	bl DMA_DeInit                           @ 080031e2
 	mov.w lr, #4                            @ 080031e6
 	mov.w r1, #0x8000000                    @ 080031ea
 	movs r3, #0                             @ 080031ee
@@ -6384,17 +6384,17 @@ sub_080031c0:
 	str.w r8, [sp, #0x24]                   @ 08003234
 	str r7, [sp, #0x34]                     @ 08003238
 	str r6, [sp, #0x38]                     @ 0800323a
-	bl sub_080038e0                         @ 0800323c
+	bl DMA_Init                             @ 0800323c
 	mov r2, r5                              @ 08003240
 	mov r0, r4                              @ 08003242
 	movs r1, #0x10                          @ 08003244
-	bl sub_08003a7c                         @ 08003246
+	bl DMA_ITConfig                         @ 08003246
 	mov r0, r4                              @ 0800324a
 	movs r1, #0x20                          @ 0800324c
-	bl sub_0800399c                         @ 0800324e
+	bl DMA_FlowControllerConfig             @ 0800324e
 	mov r0, r4                              @ 08003252
 	mov r1, r5                              @ 08003254
-	bl sub_08003974                         @ 08003256
+	bl DMA_Cmd                              @ 08003256
 	add sp, #0x44                           @ 0800325a
 	pop.w {r4, r5, r6, r7, r8, sb, sl, fp, pc}@ 0800325c
 	.balign 4
@@ -6445,7 +6445,7 @@ loc_080032a6:
 	str r5, [r4]                            @ 080032ba
 	str.w sb, [r4, #8]                      @ 080032bc
 	str.w r8, [r4, #0x10]                   @ 080032c0
-	bl sub_080044b0                         @ 080032c4
+	bl SDIO_SendCommand                     @ 080032c4
 	mov r0, r6                              @ 080032c8
 	bl sub_08001890                         @ 080032ca
 	mov r6, r0                              @ 080032ce
@@ -6465,14 +6465,14 @@ loc_080032d6:
 	str r1, [r3, #0xc]                      @ 080032f2
 	str r2, [r3, #0x14]                     @ 080032f4
 	movs r5, #0x11                          @ 080032f6
-	bl sub_08004510                         @ 080032f8
+	bl SDIO_DataConfig                      @ 080032f8
 	mov r0, r4                              @ 080032fc
 	str r7, [r4]                            @ 080032fe
 	str.w sb, [r4, #8]                      @ 08003300
 	str r6, [r4, #0xc]                      @ 08003304
 	str.w r8, [r4, #0x10]                   @ 08003306
 	str r5, [r4, #4]                        @ 0800330a
-	bl sub_080044b0                         @ 0800330c
+	bl SDIO_SendCommand                     @ 0800330c
 	mov r0, r5                              @ 08003310
 	pop.w {r3, r4, r5, r6, r7, r8, sb, lr}  @ 08003312
 	b sub_08001890                          @ 08003316
@@ -6535,7 +6535,7 @@ loc_0800337c:
 	str r5, [r4]                            @ 08003394
 	str.w sb, [r4, #8]                      @ 08003396
 	str.w r8, [r4, #0x10]                   @ 0800339a
-	bl sub_080044b0                         @ 0800339e
+	bl SDIO_SendCommand                     @ 0800339e
 	mov r0, sl                              @ 080033a2
 	bl sub_08001890                         @ 080033a4
 	mov sl, r0                              @ 080033a8
@@ -6556,14 +6556,14 @@ loc_080033b0:
 	movs r5, #0x12                          @ 080033ce
 	str r1, [r3, #0xc]                      @ 080033d0
 	str r2, [r3, #0x14]                     @ 080033d2
-	bl sub_08004510                         @ 080033d4
+	bl SDIO_DataConfig                      @ 080033d4
 	mov r0, r4                              @ 080033d8
 	str r6, [r4]                            @ 080033da
 	str.w sb, [r4, #8]                      @ 080033dc
 	str.w sl, [r4, #0xc]                    @ 080033e0
 	str.w r8, [r4, #0x10]                   @ 080033e4
 	str r5, [r4, #4]                        @ 080033e8
-	bl sub_080044b0                         @ 080033ea
+	bl SDIO_SendCommand                     @ 080033ea
 	mov r0, r5                              @ 080033ee
 	pop.w {r4, r5, r6, r7, r8, sb, sl, lr}  @ 080033f0
 	b sub_08001890                          @ 080033f4
@@ -6698,7 +6698,7 @@ sub_080034a0:
 	str r6, [r4]                            @ 080034f0
 	str.w fp, [r4, #8]                      @ 080034f2
 	str.w sl, [r4, #0x10]                   @ 080034f6
-	bl sub_080044b0                         @ 080034fa
+	bl SDIO_SendCommand                     @ 080034fa
 	mov r0, r5                              @ 080034fe
 	bl sub_08001890                         @ 08003500
 	mov r5, r0                              @ 08003504
@@ -6724,14 +6724,14 @@ loc_08003510:
 	str.w lr, [r3, #8]                      @ 08003532
 	str r1, [r3, #0xc]                      @ 08003536
 	mov.w sb, #0x12                         @ 08003538
-	bl sub_08004510                         @ 0800353c
+	bl SDIO_DataConfig                      @ 0800353c
 	mov r0, r4                              @ 08003540
 	str r5, [r4, #0xc]                      @ 08003542
 	str.w r8, [r4]                          @ 08003544
 	str.w fp, [r4, #8]                      @ 08003548
 	str.w sl, [r4, #0x10]                   @ 0800354c
 	str.w sb, [r4, #4]                      @ 08003550
-	bl sub_080044b0                         @ 08003554
+	bl SDIO_SendCommand                     @ 08003554
 	mov r0, sb                              @ 08003558
 	bl sub_08001890                         @ 0800355a
 	ldr r2, [sp, #4]                        @ 0800355e
@@ -6773,7 +6773,7 @@ USART1_IRQHandler:
 	ldr r4, dat_080035c4                    @ 0800359e
 	movw r1, #0x525                         @ 080035a0
 	mov r0, r4                              @ 080035a4
-	bl sub_08004c98                         @ 080035a6
+	bl USART_GetITStatus                    @ 080035a6
 	cbz r0, loc_080035b4                    @ 080035aa
 	ldrh r3, [r4, #4]                       @ 080035ac
 	ldr r2, dat_080035c8                    @ 080035ae
@@ -6802,18 +6802,18 @@ sub_080035cc:
 	ldr r5, dat_08003670                    @ 080035d2
 	ldr r6, dat_08003674                    @ 080035d4
 	movs r1, #1                             @ 080035d6
-	bl sub_08003dd4                         @ 080035d8
+	bl RCC_AHB1PeriphClockCmd               @ 080035d8
 	movs r0, #0x10                          @ 080035dc
 	movs r1, #1                             @ 080035de
-	bl sub_08003e34                         @ 080035e0
+	bl RCC_APB2PeriphClockCmd               @ 080035e0
 	mov r0, r5                              @ 080035e4
 	movs r1, #6                             @ 080035e6
 	movs r2, #7                             @ 080035e8
-	bl sub_08004898                         @ 080035ea
+	bl GPIO_PinAFConfig                     @ 080035ea
 	movs r1, #7                             @ 080035ee
 	mov r0, r5                              @ 080035f0
 	mov r2, r1                              @ 080035f2
-	bl sub_08004898                         @ 080035f4
+	bl GPIO_PinAFConfig                     @ 080035f4
 	movs r4, #0                             @ 080035f8
 	movs r2, #0xc0                          @ 080035fa
 	movs r3, #2                             @ 080035fc
@@ -6825,7 +6825,7 @@ sub_080035cc:
 	strb.w r3, [sp, #0xd]                   @ 0800360a
 	strb.w r4, [sp, #0xe]                   @ 0800360e
 	strb.w r4, [sp, #0xf]                   @ 08003612
-	bl sub_08004764                         @ 08003616
+	bl GPIO_Init                            @ 08003616
 	movs r3, #0x25                          @ 0800361a
 	add r0, sp, #4                          @ 0800361c
 	strb.w r3, [sp, #4]                     @ 0800361e
@@ -6833,7 +6833,7 @@ sub_080035cc:
 	strb.w r4, [sp, #6]                     @ 08003626
 	strb.w r5, [sp, #7]                     @ 0800362a
 	mov.w r7, #0x1c200                      @ 0800362e
-	bl sub_080036fc                         @ 08003632
+	bl NVIC_Init                            @ 08003632
 	movs r3, #0xc                           @ 08003636
 	mov r2, r5                              @ 08003638
 	mov r0, r6                              @ 0800363a
@@ -6844,13 +6844,13 @@ sub_080035cc:
 	strh.w r4, [sp, #0x18]                  @ 0800364c
 	strh.w r4, [sp, #0x1c]                  @ 08003650
 	str r7, [sp, #0x10]                     @ 08003654
-	bl sub_08004c48                         @ 08003656
+	bl USART_ITConfig                       @ 08003656
 	mov r0, r6                              @ 0800365a
 	add r1, sp, #0x10                       @ 0800365c
-	bl sub_08004988                         @ 0800365e
+	bl USART_Init                           @ 0800365e
 	mov r0, r6                              @ 08003662
 	mov r1, r5                              @ 08003664
-	bl sub_08004a94                         @ 08003666
+	bl USART_Cmd                            @ 08003666
 	add sp, #0x24                           @ 0800366a
 	pop {r4, r5, r6, r7, pc}                @ 0800366c
 	.balign 4
@@ -6886,17 +6886,17 @@ sub_0800367a:
 loc_0800369a:
 	ldr r0, dat_080036d0                    @ 0800369a
 	movs r1, #0x80                          @ 0800369c
-	bl sub_08004c84                         @ 0800369e
+	bl USART_GetFlagStatus                  @ 0800369e
 	cmp r0, #0                              @ 080036a2
 	beq loc_0800369a                        @ 080036a4
 	ldrb r1, [r5, r4]                       @ 080036a6
 	ldr r0, dat_080036d0                    @ 080036a8
 	adds r4, #1                             @ 080036aa
-	bl sub_08004afc                         @ 080036ac
+	bl USART_SendData                       @ 080036ac
 loc_080036b0:
 	ldr r0, dat_080036d0                    @ 080036b0
 	movs r1, #0x40                          @ 080036b2
-	bl sub_08004c84                         @ 080036b4
+	bl USART_GetFlagStatus                  @ 080036b4
 	cmp r0, #0                              @ 080036b8
 	beq loc_080036b0                        @ 080036ba
 	ldrb r3, [r5, r4]                       @ 080036bc
@@ -6938,9 +6938,9 @@ dat_080036f8:
 	.word 0xe000ed00                         @ 080036f8
 
 	.thumb_func
-	.global sub_080036fc
-	.type sub_080036fc, %function
-sub_080036fc:
+	.global NVIC_Init
+	.type NVIC_Init, %function
+NVIC_Init:
 	ldrb r3, [r0, #3]                       @ 080036fc
 	cbnz r3, loc_08003718                   @ 080036fe
 	ldrb r3, [r0]                           @ 08003700
@@ -6992,9 +6992,9 @@ dat_08003768:
 	.word 0xe000ed00                         @ 08003768
 
 	.thumb_func
-	.global sub_0800376c
-	.type sub_0800376c, %function
-sub_0800376c:
+	.global NVIC_SetVectorTable
+	.type NVIC_SetVectorTable, %function
+NVIC_SetVectorTable:
 	bic r1, r1, #0xe0000000                 @ 0800376c
 	bic r1, r1, #0x7f                       @ 08003770
 	ldr r3, dat_0800377c                    @ 08003774
@@ -7007,9 +7007,9 @@ dat_0800377c:
 	.word 0xe000ed00                         @ 0800377c
 
 	.thumb_func
-	.global sub_08003780
-	.type sub_08003780, %function
-sub_08003780:
+	.global NVIC_SystemLPConfig
+	.type NVIC_SystemLPConfig, %function
+NVIC_SystemLPConfig:
 	ldr r2, dat_08003794                    @ 08003780
 	ldr r3, [r2, #0x10]                     @ 08003782
 	cbnz r1, loc_0800378e                   @ 08003784
@@ -7026,9 +7026,9 @@ dat_08003794:
 	.word 0xe000ed00                         @ 08003794
 
 	.thumb_func
-	.global sub_08003798
-	.type sub_08003798, %function
-sub_08003798:
+	.global SysTick_CLKSourceConfig
+	.type SysTick_CLKSourceConfig, %function
+SysTick_CLKSourceConfig:
 	ldr r2, dat_080037ac                    @ 08003798
 	ldr r3, [r2]                            @ 0800379a
 	cmp r0, #4                              @ 0800379c
@@ -7043,9 +7043,9 @@ dat_080037ac:
 	.word 0xe000e010                         @ 080037ac
 
 	.thumb_func
-	.global sub_080037b0
-	.type sub_080037b0, %function
-sub_080037b0:
+	.global DMA_DeInit
+	.type DMA_DeInit, %function
+DMA_DeInit:
 	ldr r2, [r0]                            @ 080037b0
 	ldr r1, dat_08003890                    @ 080037b2
 	movs r3, #0                             @ 080037b4
@@ -7213,9 +7213,9 @@ dat_080038dc:
 	.word 0x20000f40                         @ 080038dc
 
 	.thumb_func
-	.global sub_080038e0
-	.type sub_080038e0, %function
-sub_080038e0:
+	.global DMA_Init
+	.type DMA_Init, %function
+DMA_Init:
 	push.w {r4, r5, r6, r7, r8, lr}         @ 080038e0
 	sub sp, #8                              @ 080038e4
 	ldr r3, [r1, #0x28]                     @ 080038e6
@@ -7289,9 +7289,9 @@ sub_08003950:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08003974
-	.type sub_08003974, %function
-sub_08003974:
+	.global DMA_Cmd
+	.type DMA_Cmd, %function
+DMA_Cmd:
 	ldr r3, [r0]                            @ 08003974
 	cbnz r1, loc_08003980                   @ 08003976
 	bic r3, r3, #1                          @ 08003978
@@ -7303,9 +7303,9 @@ loc_08003980:
 	bx lr                                   @ 08003986
 
 	.thumb_func
-	.global sub_08003988
-	.type sub_08003988, %function
-sub_08003988:
+	.global DMA_PeriphIncOffsetSizeConfig
+	.type DMA_PeriphIncOffsetSizeConfig, %function
+DMA_PeriphIncOffsetSizeConfig:
 	ldr r3, [r0]                            @ 08003988
 	cbnz r1, loc_08003994                   @ 0800398a
 	bic r3, r3, #0x8000                     @ 0800398c
@@ -7317,9 +7317,9 @@ loc_08003994:
 	bx lr                                   @ 0800399a
 
 	.thumb_func
-	.global sub_0800399c
-	.type sub_0800399c, %function
-sub_0800399c:
+	.global DMA_FlowControllerConfig
+	.type DMA_FlowControllerConfig, %function
+DMA_FlowControllerConfig:
 	ldr r3, [r0]                            @ 0800399c
 	cbnz r1, loc_080039a8                   @ 0800399e
 	bic r3, r3, #0x20                       @ 080039a0
@@ -7331,25 +7331,25 @@ loc_080039a8:
 	bx lr                                   @ 080039ae
 
 	.thumb_func
-	.global sub_080039b0
-	.type sub_080039b0, %function
-sub_080039b0:
+	.global DMA_SetCurrDataCounter
+	.type DMA_SetCurrDataCounter, %function
+DMA_SetCurrDataCounter:
 	str r1, [r0, #4]                        @ 080039b0
 	bx lr                                   @ 080039b2
 
 	.thumb_func
-	.global sub_080039b4
-	.type sub_080039b4, %function
-sub_080039b4:
+	.global DMA_GetCurrDataCounter
+	.type DMA_GetCurrDataCounter, %function
+DMA_GetCurrDataCounter:
 	ldr r0, [r0, #4]                        @ 080039b4
 	uxth r0, r0                             @ 080039b6
 	bx lr                                   @ 080039b8
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_080039bc
-	.type sub_080039bc, %function
-sub_080039bc:
+	.global DMA_DoubleBufferModeConfig
+	.type DMA_DoubleBufferModeConfig, %function
+DMA_DoubleBufferModeConfig:
 	ldr r3, [r0]                            @ 080039bc
 	cbnz r2, loc_080039ca                   @ 080039be
 	bic r3, r3, #0x80000                    @ 080039c0
@@ -7363,9 +7363,9 @@ loc_080039ca:
 	bx lr                                   @ 080039d2
 
 	.thumb_func
-	.global sub_080039d4
-	.type sub_080039d4, %function
-sub_080039d4:
+	.global DMA_DoubleBufferModeCmd
+	.type DMA_DoubleBufferModeCmd, %function
+DMA_DoubleBufferModeCmd:
 	ldr r3, [r0]                            @ 080039d4
 	cbnz r1, loc_080039e0                   @ 080039d6
 	bic r3, r3, #0x40000                    @ 080039d8
@@ -7377,9 +7377,9 @@ loc_080039e0:
 	bx lr                                   @ 080039e6
 
 	.thumb_func
-	.global sub_080039e8
-	.type sub_080039e8, %function
-sub_080039e8:
+	.global DMA_MemoryTargetConfig
+	.type DMA_MemoryTargetConfig, %function
+DMA_MemoryTargetConfig:
 	cbnz r2, loc_080039ee                   @ 080039e8
 	str r1, [r0, #0xc]                      @ 080039ea
 	bx lr                                   @ 080039ec
@@ -7389,33 +7389,33 @@ loc_080039ee:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_080039f4
-	.type sub_080039f4, %function
-sub_080039f4:
+	.global DMA_GetCurrentMemoryTarget
+	.type DMA_GetCurrentMemoryTarget, %function
+DMA_GetCurrentMemoryTarget:
 	ldr r0, [r0]                            @ 080039f4
 	ubfx r0, r0, #0x13, #1                  @ 080039f6
 	bx lr                                   @ 080039fa
 
 	.thumb_func
-	.global sub_080039fc
-	.type sub_080039fc, %function
-sub_080039fc:
+	.global DMA_GetCmdStatus
+	.type DMA_GetCmdStatus, %function
+DMA_GetCmdStatus:
 	ldr r0, [r0]                            @ 080039fc
 	and r0, r0, #1                          @ 080039fe
 	bx lr                                   @ 08003a02
 
 	.thumb_func
-	.global sub_08003a04
-	.type sub_08003a04, %function
-sub_08003a04:
+	.global DMA_GetFIFOStatus
+	.type DMA_GetFIFOStatus, %function
+DMA_GetFIFOStatus:
 	ldr r0, [r0, #0x14]                     @ 08003a04
 	and r0, r0, #0x38                       @ 08003a06
 	bx lr                                   @ 08003a0a
 
 	.thumb_func
-	.global sub_08003a0c
-	.type sub_08003a0c, %function
-sub_08003a0c:
+	.global DMA_GetFlagStatus
+	.type DMA_GetFlagStatus, %function
+DMA_GetFlagStatus:
 	ldr r3, dat_08003a3c                    @ 08003a0c
 	ldr r2, dat_08003a40                    @ 08003a0e
 	push {r4}                               @ 08003a10
@@ -7448,9 +7448,9 @@ dat_08003a44:
 	.word 0x4002640f                         @ 08003a44
 
 	.thumb_func
-	.global sub_08003a48
-	.type sub_08003a48, %function
-sub_08003a48:
+	.global DMA_ClearFlag
+	.type DMA_ClearFlag, %function
+DMA_ClearFlag:
 	push {r4}                               @ 08003a48
 	ldr r3, dat_08003a70                    @ 08003a4a
 	ldr r4, dat_08003a74                    @ 08003a4c
@@ -7479,9 +7479,9 @@ dat_08003a78:
 	.word 0x40026400                         @ 08003a78
 
 	.thumb_func
-	.global sub_08003a7c
-	.type sub_08003a7c, %function
-sub_08003a7c:
+	.global DMA_ITConfig
+	.type DMA_ITConfig, %function
+DMA_ITConfig:
 	lsls r3, r1, #0x18                      @ 08003a7c
 	bpl loc_08003a9a                        @ 08003a7e
 	ldr r3, [r0, #0x14]                     @ 08003a80
@@ -7516,9 +7516,9 @@ loc_08003ab0:
 	bx lr                                   @ 08003aba
 
 	.thumb_func
-	.global sub_08003abc
-	.type sub_08003abc, %function
-sub_08003abc:
+	.global DMA_GetITStatus
+	.type DMA_GetITStatus, %function
+DMA_GetITStatus:
 	push {r4, r5, r6}                       @ 08003abc
 	ldr r2, dat_08003b00                    @ 08003abe
 	ldr r6, dat_08003b04                    @ 08003ac0
@@ -7562,9 +7562,9 @@ dat_08003b08:
 	.word 0x40026400                         @ 08003b08
 
 	.thumb_func
-	.global sub_08003b0c
-	.type sub_08003b0c, %function
-sub_08003b0c:
+	.global DMA_ClearITPendingBit
+	.type DMA_ClearITPendingBit, %function
+DMA_ClearITPendingBit:
 	push {r4}                               @ 08003b0c
 	ldr r3, dat_08003b34                    @ 08003b0e
 	ldr r4, dat_08003b38                    @ 08003b10
@@ -7593,9 +7593,9 @@ dat_08003b3c:
 	.word 0x40026400                         @ 08003b3c
 
 	.thumb_func
-	.global sub_08003b40
-	.type sub_08003b40, %function
-sub_08003b40:
+	.global RCC_DeInit
+	.type RCC_DeInit, %function
+RCC_DeInit:
 	ldr r3, dat_08003b6c                    @ 08003b40
 	ldr r0, dat_08003b70                    @ 08003b42
 	ldr r2, [r3]                            @ 08003b44
@@ -7636,9 +7636,9 @@ dat_08003b80:
 	.word 0x40023802                         @ 08003b80
 
 	.thumb_func
-	.global sub_08003b84
-	.type sub_08003b84, %function
-sub_08003b84:
+	.global RCC_WaitForHSEStartUp
+	.type RCC_WaitForHSEStartUp, %function
+RCC_WaitForHSEStartUp:
 	sub sp, #8                              @ 08003b84
 	movs r3, #0                             @ 08003b86
 	ldr r2, dat_08003bb4                    @ 08003b88
@@ -7667,9 +7667,9 @@ dat_08003bb4:
 	.word 0x40023800                         @ 08003bb4
 
 	.thumb_func
-	.global sub_08003bb8
-	.type sub_08003bb8, %function
-sub_08003bb8:
+	.global RCC_AdjustHSICalibrationValue
+	.type RCC_AdjustHSICalibrationValue, %function
+RCC_AdjustHSICalibrationValue:
 	ldr r2, dat_08003bc8                    @ 08003bb8
 	ldr r3, [r2]                            @ 08003bba
 	bic r3, r3, #0xf8                       @ 08003bbc
@@ -7682,9 +7682,9 @@ dat_08003bc8:
 	.word 0x40023800                         @ 08003bc8
 
 	.thumb_func
-	.global sub_08003bcc
-	.type sub_08003bcc, %function
-sub_08003bcc:
+	.global RCC_HSICmd
+	.type RCC_HSICmd, %function
+RCC_HSICmd:
 	ldr r3, dat_08003bd4                    @ 08003bcc
 	str r0, [r3]                            @ 08003bce
 	bx lr                                   @ 08003bd0
@@ -7694,9 +7694,9 @@ dat_08003bd4:
 	.word 0x42470000                         @ 08003bd4
 
 	.thumb_func
-	.global sub_08003bd8
-	.type sub_08003bd8, %function
-sub_08003bd8:
+	.global RCC_LSEConfig
+	.type RCC_LSEConfig, %function
+RCC_LSEConfig:
 	ldr r3, dat_08003bf4                    @ 08003bd8
 	movs r2, #0                             @ 08003bda
 	cmp r0, #1                              @ 08003bdc
@@ -7731,9 +7731,9 @@ dat_08003c00:
 	.word 0x42470e80                         @ 08003c00
 
 	.thumb_func
-	.global sub_08003c04
-	.type sub_08003c04, %function
-sub_08003c04:
+	.global RCC_PLLConfig
+	.type RCC_PLLConfig, %function
+RCC_PLLConfig:
 	push {r4, r5}                           @ 08003c04
 	ldr r4, [sp, #8]                        @ 08003c06
 	ldr r5, dat_08003c24                    @ 08003c08
@@ -7764,9 +7764,9 @@ dat_08003c30:
 	.word 0x42470060                         @ 08003c30
 
 	.thumb_func
-	.global sub_08003c34
-	.type sub_08003c34, %function
-sub_08003c34:
+	.global RCC_PLLI2SConfig
+	.type RCC_PLLI2SConfig, %function
+RCC_PLLI2SConfig:
 	lsls r1, r1, #0x1c                      @ 08003c34
 	ldr r3, dat_08003c44                    @ 08003c36
 	orr.w r0, r1, r0, lsl #6                @ 08003c38
@@ -7802,9 +7802,9 @@ dat_08003c5c:
 	.word 0x4247004c                         @ 08003c5c
 
 	.thumb_func
-	.global sub_08003c60
-	.type sub_08003c60, %function
-sub_08003c60:
+	.global RCC_MCO1Config
+	.type RCC_MCO1Config, %function
+RCC_MCO1Config:
 	ldr r2, dat_08003c70                    @ 08003c60
 	ldr r3, [r2, #8]                        @ 08003c62
 	bic r3, r3, #0x7600000                  @ 08003c64
@@ -7818,9 +7818,9 @@ dat_08003c70:
 	.word 0x40023800                         @ 08003c70
 
 	.thumb_func
-	.global sub_08003c74
-	.type sub_08003c74, %function
-sub_08003c74:
+	.global RCC_MCO2Config
+	.type RCC_MCO2Config, %function
+RCC_MCO2Config:
 	ldr r2, dat_08003c84                    @ 08003c74
 	ldr r3, [r2, #8]                        @ 08003c76
 	bic r3, r3, #0xf8000000                 @ 08003c78
@@ -7834,9 +7834,9 @@ dat_08003c84:
 	.word 0x40023800                         @ 08003c84
 
 	.thumb_func
-	.global sub_08003c88
-	.type sub_08003c88, %function
-sub_08003c88:
+	.global RCC_SYSCLKConfig
+	.type RCC_SYSCLKConfig, %function
+RCC_SYSCLKConfig:
 	ldr r2, dat_08003c98                    @ 08003c88
 	ldr r3, [r2, #8]                        @ 08003c8a
 	bic r3, r3, #3                          @ 08003c8c
@@ -7849,9 +7849,9 @@ dat_08003c98:
 	.word 0x40023800                         @ 08003c98
 
 	.thumb_func
-	.global sub_08003c9c
-	.type sub_08003c9c, %function
-sub_08003c9c:
+	.global RCC_GetSYSCLKSource
+	.type RCC_GetSYSCLKSource, %function
+RCC_GetSYSCLKSource:
 	ldr r3, dat_08003ca8                    @ 08003c9c
 	ldr r0, [r3, #8]                        @ 08003c9e
 	and r0, r0, #0xc                        @ 08003ca0
@@ -7862,9 +7862,9 @@ dat_08003ca8:
 	.word 0x40023800                         @ 08003ca8
 
 	.thumb_func
-	.global sub_08003cac
-	.type sub_08003cac, %function
-sub_08003cac:
+	.global RCC_HCLKConfig
+	.type RCC_HCLKConfig, %function
+RCC_HCLKConfig:
 	ldr r2, dat_08003cbc                    @ 08003cac
 	ldr r3, [r2, #8]                        @ 08003cae
 	bic r3, r3, #0xf0                       @ 08003cb0
@@ -7877,9 +7877,9 @@ dat_08003cbc:
 	.word 0x40023800                         @ 08003cbc
 
 	.thumb_func
-	.global sub_08003cc0
-	.type sub_08003cc0, %function
-sub_08003cc0:
+	.global RCC_PCLK1Config
+	.type RCC_PCLK1Config, %function
+RCC_PCLK1Config:
 	ldr r2, dat_08003cd0                    @ 08003cc0
 	ldr r3, [r2, #8]                        @ 08003cc2
 	bic r3, r3, #0x1c00                     @ 08003cc4
@@ -7892,9 +7892,9 @@ dat_08003cd0:
 	.word 0x40023800                         @ 08003cd0
 
 	.thumb_func
-	.global sub_08003cd4
-	.type sub_08003cd4, %function
-sub_08003cd4:
+	.global RCC_PCLK2Config
+	.type RCC_PCLK2Config, %function
+RCC_PCLK2Config:
 	ldr r2, dat_08003ce4                    @ 08003cd4
 	ldr r3, [r2, #8]                        @ 08003cd6
 	bic r3, r3, #0xe000                     @ 08003cd8
@@ -7907,9 +7907,9 @@ dat_08003ce4:
 	.word 0x40023800                         @ 08003ce4
 
 	.thumb_func
-	.global sub_08003ce8
-	.type sub_08003ce8, %function
-sub_08003ce8:
+	.global RCC_GetClocksFreq
+	.type RCC_GetClocksFreq, %function
+RCC_GetClocksFreq:
 	push {r4}                               @ 08003ce8
 	ldr r4, dat_08003d70                    @ 08003cea
 	ldr r3, [r4, #8]                        @ 08003cec
@@ -7982,9 +7982,9 @@ dat_08003d7c:
 	.word 0x007a1200                         @ 08003d7c
 
 	.thumb_func
-	.global sub_08003d80
-	.type sub_08003d80, %function
-sub_08003d80:
+	.global RCC_RTCCLKConfig
+	.type RCC_RTCCLKConfig, %function
+RCC_RTCCLKConfig:
 	and r3, r0, #0x300                      @ 08003d80
 	cmp.w r3, #0x300                        @ 08003d84
 	bne loc_08003d9e                        @ 08003d88
@@ -8044,9 +8044,9 @@ dat_08003dd0:
 	.word 0x4247015c                         @ 08003dd0
 
 	.thumb_func
-	.global sub_08003dd4
-	.type sub_08003dd4, %function
-sub_08003dd4:
+	.global RCC_AHB1PeriphClockCmd
+	.type RCC_AHB1PeriphClockCmd, %function
+RCC_AHB1PeriphClockCmd:
 	ldr r2, dat_08003de8                    @ 08003dd4
 	ldr r3, [r2, #0x30]                     @ 08003dd6
 	cbnz r1, loc_08003de2                   @ 08003dd8
@@ -8063,9 +8063,9 @@ dat_08003de8:
 	.word 0x40023800                         @ 08003de8
 
 	.thumb_func
-	.global sub_08003dec
-	.type sub_08003dec, %function
-sub_08003dec:
+	.global RCC_AHB2PeriphClockCmd
+	.type RCC_AHB2PeriphClockCmd, %function
+RCC_AHB2PeriphClockCmd:
 	ldr r2, dat_08003e00                    @ 08003dec
 	ldr r3, [r2, #0x34]                     @ 08003dee
 	cbnz r1, loc_08003dfa                   @ 08003df0
@@ -8082,9 +8082,9 @@ dat_08003e00:
 	.word 0x40023800                         @ 08003e00
 
 	.thumb_func
-	.global sub_08003e04
-	.type sub_08003e04, %function
-sub_08003e04:
+	.global RCC_AHB3PeriphClockCmd
+	.type RCC_AHB3PeriphClockCmd, %function
+RCC_AHB3PeriphClockCmd:
 	ldr r2, dat_08003e18                    @ 08003e04
 	ldr r3, [r2, #0x38]                     @ 08003e06
 	cbnz r1, loc_08003e12                   @ 08003e08
@@ -8101,9 +8101,9 @@ dat_08003e18:
 	.word 0x40023800                         @ 08003e18
 
 	.thumb_func
-	.global sub_08003e1c
-	.type sub_08003e1c, %function
-sub_08003e1c:
+	.global RCC_APB1PeriphClockCmd
+	.type RCC_APB1PeriphClockCmd, %function
+RCC_APB1PeriphClockCmd:
 	ldr r2, dat_08003e30                    @ 08003e1c
 	ldr r3, [r2, #0x40]                     @ 08003e1e
 	cbnz r1, loc_08003e2a                   @ 08003e20
@@ -8120,9 +8120,9 @@ dat_08003e30:
 	.word 0x40023800                         @ 08003e30
 
 	.thumb_func
-	.global sub_08003e34
-	.type sub_08003e34, %function
-sub_08003e34:
+	.global RCC_APB2PeriphClockCmd
+	.type RCC_APB2PeriphClockCmd, %function
+RCC_APB2PeriphClockCmd:
 	ldr r2, dat_08003e48                    @ 08003e34
 	ldr r3, [r2, #0x44]                     @ 08003e36
 	cbnz r1, loc_08003e42                   @ 08003e38
@@ -8139,9 +8139,9 @@ dat_08003e48:
 	.word 0x40023800                         @ 08003e48
 
 	.thumb_func
-	.global sub_08003e4c
-	.type sub_08003e4c, %function
-sub_08003e4c:
+	.global RCC_AHB1PeriphResetCmd
+	.type RCC_AHB1PeriphResetCmd, %function
+RCC_AHB1PeriphResetCmd:
 	ldr r2, dat_08003e60                    @ 08003e4c
 	ldr r3, [r2, #0x10]                     @ 08003e4e
 	cbnz r1, loc_08003e5a                   @ 08003e50
@@ -8158,9 +8158,9 @@ dat_08003e60:
 	.word 0x40023800                         @ 08003e60
 
 	.thumb_func
-	.global sub_08003e64
-	.type sub_08003e64, %function
-sub_08003e64:
+	.global RCC_AHB2PeriphResetCmd
+	.type RCC_AHB2PeriphResetCmd, %function
+RCC_AHB2PeriphResetCmd:
 	ldr r2, dat_08003e78                    @ 08003e64
 	ldr r3, [r2, #0x14]                     @ 08003e66
 	cbnz r1, loc_08003e72                   @ 08003e68
@@ -8177,9 +8177,9 @@ dat_08003e78:
 	.word 0x40023800                         @ 08003e78
 
 	.thumb_func
-	.global sub_08003e7c
-	.type sub_08003e7c, %function
-sub_08003e7c:
+	.global RCC_AHB3PeriphResetCmd
+	.type RCC_AHB3PeriphResetCmd, %function
+RCC_AHB3PeriphResetCmd:
 	ldr r2, dat_08003e90                    @ 08003e7c
 	ldr r3, [r2, #0x18]                     @ 08003e7e
 	cbnz r1, loc_08003e8a                   @ 08003e80
@@ -8196,9 +8196,9 @@ dat_08003e90:
 	.word 0x40023800                         @ 08003e90
 
 	.thumb_func
-	.global sub_08003e94
-	.type sub_08003e94, %function
-sub_08003e94:
+	.global RCC_APB1PeriphResetCmd
+	.type RCC_APB1PeriphResetCmd, %function
+RCC_APB1PeriphResetCmd:
 	ldr r2, dat_08003ea8                    @ 08003e94
 	ldr r3, [r2, #0x20]                     @ 08003e96
 	cbnz r1, loc_08003ea2                   @ 08003e98
@@ -8215,9 +8215,9 @@ dat_08003ea8:
 	.word 0x40023800                         @ 08003ea8
 
 	.thumb_func
-	.global sub_08003eac
-	.type sub_08003eac, %function
-sub_08003eac:
+	.global RCC_APB2PeriphResetCmd
+	.type RCC_APB2PeriphResetCmd, %function
+RCC_APB2PeriphResetCmd:
 	ldr r2, dat_08003ec0                    @ 08003eac
 	ldr r3, [r2, #0x24]                     @ 08003eae
 	cbnz r1, loc_08003eba                   @ 08003eb0
@@ -8234,9 +8234,9 @@ dat_08003ec0:
 	.word 0x40023800                         @ 08003ec0
 
 	.thumb_func
-	.global sub_08003ec4
-	.type sub_08003ec4, %function
-sub_08003ec4:
+	.global RCC_AHB1PeriphClockLPModeCmd
+	.type RCC_AHB1PeriphClockLPModeCmd, %function
+RCC_AHB1PeriphClockLPModeCmd:
 	ldr r2, dat_08003ed8                    @ 08003ec4
 	ldr r3, [r2, #0x50]                     @ 08003ec6
 	cbnz r1, loc_08003ed2                   @ 08003ec8
@@ -8253,9 +8253,9 @@ dat_08003ed8:
 	.word 0x40023800                         @ 08003ed8
 
 	.thumb_func
-	.global sub_08003edc
-	.type sub_08003edc, %function
-sub_08003edc:
+	.global RCC_AHB2PeriphClockLPModeCmd
+	.type RCC_AHB2PeriphClockLPModeCmd, %function
+RCC_AHB2PeriphClockLPModeCmd:
 	ldr r2, dat_08003ef0                    @ 08003edc
 	ldr r3, [r2, #0x54]                     @ 08003ede
 	cbnz r1, loc_08003eea                   @ 08003ee0
@@ -8272,9 +8272,9 @@ dat_08003ef0:
 	.word 0x40023800                         @ 08003ef0
 
 	.thumb_func
-	.global sub_08003ef4
-	.type sub_08003ef4, %function
-sub_08003ef4:
+	.global RCC_AHB3PeriphClockLPModeCmd
+	.type RCC_AHB3PeriphClockLPModeCmd, %function
+RCC_AHB3PeriphClockLPModeCmd:
 	ldr r2, dat_08003f08                    @ 08003ef4
 	ldr r3, [r2, #0x58]                     @ 08003ef6
 	cbnz r1, loc_08003f02                   @ 08003ef8
@@ -8291,9 +8291,9 @@ dat_08003f08:
 	.word 0x40023800                         @ 08003f08
 
 	.thumb_func
-	.global sub_08003f0c
-	.type sub_08003f0c, %function
-sub_08003f0c:
+	.global RCC_APB1PeriphClockLPModeCmd
+	.type RCC_APB1PeriphClockLPModeCmd, %function
+RCC_APB1PeriphClockLPModeCmd:
 	ldr r2, dat_08003f20                    @ 08003f0c
 	ldr r3, [r2, #0x60]                     @ 08003f0e
 	cbnz r1, loc_08003f1a                   @ 08003f10
@@ -8310,9 +8310,9 @@ dat_08003f20:
 	.word 0x40023800                         @ 08003f20
 
 	.thumb_func
-	.global sub_08003f24
-	.type sub_08003f24, %function
-sub_08003f24:
+	.global RCC_APB2PeriphClockLPModeCmd
+	.type RCC_APB2PeriphClockLPModeCmd, %function
+RCC_APB2PeriphClockLPModeCmd:
 	ldr r2, dat_08003f38                    @ 08003f24
 	ldr r3, [r2, #0x64]                     @ 08003f26
 	cbnz r1, loc_08003f32                   @ 08003f28
@@ -8348,9 +8348,9 @@ dat_08003f50:
 	.word 0x4002380d                         @ 08003f50
 
 	.thumb_func
-	.global sub_08003f54
-	.type sub_08003f54, %function
-sub_08003f54:
+	.global RCC_GetFlagStatus
+	.type RCC_GetFlagStatus, %function
+RCC_GetFlagStatus:
 	lsrs r3, r0, #5                         @ 08003f54
 	cmp r3, #1                              @ 08003f56
 	beq loc_08003f72                        @ 08003f58
@@ -8376,9 +8376,9 @@ dat_08003f84:
 	.word 0x40023800                         @ 08003f84
 
 	.thumb_func
-	.global sub_08003f88
-	.type sub_08003f88, %function
-sub_08003f88:
+	.global RCC_ClearFlag
+	.type RCC_ClearFlag, %function
+RCC_ClearFlag:
 	ldr r2, dat_08003f94                    @ 08003f88
 	ldr r3, [r2, #0x74]                     @ 08003f8a
 	orr r3, r3, #0x1000000                  @ 08003f8c
@@ -8390,9 +8390,9 @@ dat_08003f94:
 	.word 0x40023800                         @ 08003f94
 
 	.thumb_func
-	.global sub_08003f98
-	.type sub_08003f98, %function
-sub_08003f98:
+	.global RCC_GetITStatus
+	.type RCC_GetITStatus, %function
+RCC_GetITStatus:
 	ldr r3, dat_08003fa8                    @ 08003f98
 	ldr r3, [r3, #0xc]                      @ 08003f9a
 	tst r0, r3                              @ 08003f9c
@@ -8418,9 +8418,9 @@ dat_08003fb4:
 	.word 0x4002380e                         @ 08003fb4
 
 	.thumb_func
-	.global sub_08003fb8
-	.type sub_08003fb8, %function
-sub_08003fb8:
+	.global FLASH_SetLatency
+	.type FLASH_SetLatency, %function
+FLASH_SetLatency:
 	ldr r3, dat_08003fc0                    @ 08003fb8
 	uxtb r0, r0                             @ 08003fba
 	strb r0, [r3]                           @ 08003fbc
@@ -8431,9 +8431,9 @@ dat_08003fc0:
 	.word 0x40023c00                         @ 08003fc0
 
 	.thumb_func
-	.global sub_08003fc4
-	.type sub_08003fc4, %function
-sub_08003fc4:
+	.global FLASH_PrefetchBufferCmd
+	.type FLASH_PrefetchBufferCmd, %function
+FLASH_PrefetchBufferCmd:
 	ldr r2, dat_08003fdc                    @ 08003fc4
 	ldr r3, [r2]                            @ 08003fc6
 	cbnz r0, loc_08003fd2                   @ 08003fc8
@@ -8450,9 +8450,9 @@ dat_08003fdc:
 	.word 0x40023c00                         @ 08003fdc
 
 	.thumb_func
-	.global sub_08003fe0
-	.type sub_08003fe0, %function
-sub_08003fe0:
+	.global FLASH_InstructionCacheCmd
+	.type FLASH_InstructionCacheCmd, %function
+FLASH_InstructionCacheCmd:
 	ldr r2, dat_08003ff8                    @ 08003fe0
 	ldr r3, [r2]                            @ 08003fe2
 	cbnz r0, loc_08003fee                   @ 08003fe4
@@ -8469,9 +8469,9 @@ dat_08003ff8:
 	.word 0x40023c00                         @ 08003ff8
 
 	.thumb_func
-	.global sub_08003ffc
-	.type sub_08003ffc, %function
-sub_08003ffc:
+	.global FLASH_DataCacheCmd
+	.type FLASH_DataCacheCmd, %function
+FLASH_DataCacheCmd:
 	ldr r2, dat_08004014                    @ 08003ffc
 	ldr r3, [r2]                            @ 08003ffe
 	cbnz r0, loc_0800400a                   @ 08004000
@@ -8488,9 +8488,9 @@ dat_08004014:
 	.word 0x40023c00                         @ 08004014
 
 	.thumb_func
-	.global sub_08004018
-	.type sub_08004018, %function
-sub_08004018:
+	.global FLASH_InstructionCacheReset
+	.type FLASH_InstructionCacheReset, %function
+FLASH_InstructionCacheReset:
 	ldr r2, dat_08004024                    @ 08004018
 	ldr r3, [r2]                            @ 0800401a
 	orr r3, r3, #0x800                      @ 0800401c
@@ -8502,9 +8502,9 @@ dat_08004024:
 	.word 0x40023c00                         @ 08004024
 
 	.thumb_func
-	.global sub_08004028
-	.type sub_08004028, %function
-sub_08004028:
+	.global FLASH_DataCacheReset
+	.type FLASH_DataCacheReset, %function
+FLASH_DataCacheReset:
 	ldr r2, dat_08004034                    @ 08004028
 	ldr r3, [r2]                            @ 0800402a
 	orr r3, r3, #0x1000                     @ 0800402c
@@ -8516,9 +8516,9 @@ dat_08004034:
 	.word 0x40023c00                         @ 08004034
 
 	.thumb_func
-	.global sub_08004038
-	.type sub_08004038, %function
-sub_08004038:
+	.global FLASH_Unlock
+	.type FLASH_Unlock, %function
+FLASH_Unlock:
 	ldr r3, dat_0800404c                    @ 08004038
 	ldr r2, [r3, #0x10]                     @ 0800403a
 	cmp r2, #0                              @ 0800403c
@@ -8541,9 +8541,9 @@ dat_08004054:
 	.word 0xcdef89ab                         @ 08004054
 
 	.thumb_func
-	.global sub_08004058
-	.type sub_08004058, %function
-sub_08004058:
+	.global FLASH_Lock
+	.type FLASH_Lock, %function
+FLASH_Lock:
 	ldr r2, dat_08004064                    @ 08004058
 	ldr r3, [r2, #0x10]                     @ 0800405a
 	orr r3, r3, #0x80000000                 @ 0800405c
@@ -8555,9 +8555,9 @@ dat_08004064:
 	.word 0x40023c00                         @ 08004064
 
 	.thumb_func
-	.global sub_08004068
-	.type sub_08004068, %function
-sub_08004068:
+	.global FLASH_OB_Unlock
+	.type FLASH_OB_Unlock, %function
+FLASH_OB_Unlock:
 	ldr r3, dat_0800407c                    @ 08004068
 	ldr r2, [r3, #0x14]                     @ 0800406a
 	lsls r2, r2, #0x1f                      @ 0800406c
@@ -8580,9 +8580,9 @@ dat_08004084:
 	.word 0x4c5d6e7f                         @ 08004084
 
 	.thumb_func
-	.global sub_08004088
-	.type sub_08004088, %function
-sub_08004088:
+	.global FLASH_OB_Lock
+	.type FLASH_OB_Lock, %function
+FLASH_OB_Lock:
 	ldr r2, dat_08004094                    @ 08004088
 	ldr r3, [r2, #0x14]                     @ 0800408a
 	orr r3, r3, #1                          @ 0800408c
@@ -8611,9 +8611,9 @@ dat_080040ac:
 	.word 0x40023c14                         @ 080040ac
 
 	.thumb_func
-	.global sub_080040b0
-	.type sub_080040b0, %function
-sub_080040b0:
+	.global FLASH_OB_GetUser
+	.type FLASH_OB_GetUser, %function
+FLASH_OB_GetUser:
 	ldr r3, dat_080040bc                    @ 080040b0
 	ldr r0, [r3, #0x14]                     @ 080040b2
 	ubfx r0, r0, #5, #8                     @ 080040b4
@@ -8637,9 +8637,9 @@ dat_080040c8:
 	.word 0x40023c16                         @ 080040c8
 
 	.thumb_func
-	.global sub_080040cc
-	.type sub_080040cc, %function
-sub_080040cc:
+	.global FLASH_OB_GetRDP
+	.type FLASH_OB_GetRDP, %function
+FLASH_OB_GetRDP:
 	ldr r3, dat_080040d8                    @ 080040cc
 	ldrb r0, [r3]                           @ 080040ce
 	subs r0, #0xaa                          @ 080040d0
@@ -8665,9 +8665,9 @@ dat_080040e8:
 	.word 0x40023c14                         @ 080040e8
 
 	.thumb_func
-	.global sub_080040ec
-	.type sub_080040ec, %function
-sub_080040ec:
+	.global FLASH_ITConfig
+	.type FLASH_ITConfig, %function
+FLASH_ITConfig:
 	ldr r2, dat_08004100                    @ 080040ec
 	ldr r3, [r2, #0x10]                     @ 080040ee
 	cbnz r1, loc_080040fa                   @ 080040f0
@@ -8684,9 +8684,9 @@ dat_08004100:
 	.word 0x40023c00                         @ 08004100
 
 	.thumb_func
-	.global sub_08004104
-	.type sub_08004104, %function
-sub_08004104:
+	.global FLASH_GetFlagStatus
+	.type FLASH_GetFlagStatus, %function
+FLASH_GetFlagStatus:
 	ldr r3, dat_08004114                    @ 08004104
 	ldr r3, [r3, #0xc]                      @ 08004106
 	tst r0, r3                              @ 08004108
@@ -8700,9 +8700,9 @@ dat_08004114:
 	.word 0x40023c00                         @ 08004114
 
 	.thumb_func
-	.global sub_08004118
-	.type sub_08004118, %function
-sub_08004118:
+	.global FLASH_ClearFlag
+	.type FLASH_ClearFlag, %function
+FLASH_ClearFlag:
 	ldr r3, dat_08004120                    @ 08004118
 	str r0, [r3, #0xc]                      @ 0800411a
 	bx lr                                   @ 0800411c
@@ -8712,9 +8712,9 @@ dat_08004120:
 	.word 0x40023c00                         @ 08004120
 
 	.thumb_func
-	.global sub_08004124
-	.type sub_08004124, %function
-sub_08004124:
+	.global FLASH_GetStatus
+	.type FLASH_GetStatus, %function
+FLASH_GetStatus:
 	ldr r3, dat_08004154                    @ 08004124
 	ldr r2, [r3, #0xc]                      @ 08004126
 	lsls r1, r2, #0xf                       @ 08004128
@@ -8746,15 +8746,15 @@ dat_08004154:
 	.word 0x40023c00                         @ 08004154
 
 	.thumb_func
-	.global sub_08004158
-	.type sub_08004158, %function
-sub_08004158:
+	.global FLASH_WaitForLastOperation
+	.type FLASH_WaitForLastOperation, %function
+FLASH_WaitForLastOperation:
 	push {lr}                               @ 08004158
 	sub sp, #0xc                            @ 0800415a
 	movs r3, #8                             @ 0800415c
 	strb.w r3, [sp, #7]                     @ 0800415e
 loc_08004162:
-	bl sub_08004124                         @ 08004162
+	bl FLASH_GetStatus                      @ 08004162
 	strb.w r0, [sp, #7]                     @ 08004166
 	ldrb.w r3, [sp, #7]                     @ 0800416a
 	cmp r3, #1                              @ 0800416e
@@ -8766,9 +8766,9 @@ loc_08004162:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004180
-	.type sub_08004180, %function
-sub_08004180:
+	.global FLASH_EraseSector
+	.type FLASH_EraseSector, %function
+FLASH_EraseSector:
 	push {r4, r5, r6, lr}                   @ 08004180
 	mov r6, r0                              @ 08004182
 	cbz r1, loc_080041de                    @ 08004184
@@ -8778,7 +8778,7 @@ sub_08004180:
 	ite eq                                  @ 0800418c
 	moveq.w r4, #0x200                      @ 0800418e
 	movne.w r4, #0x300                      @ 08004192
-	bl sub_08004158                         @ 08004196
+	bl FLASH_WaitForLastOperation           @ 08004196
 	cmp r0, #8                              @ 0800419a
 	bne loc_080041e8                        @ 0800419c
 loc_0800419e:
@@ -8799,7 +8799,7 @@ loc_0800419e:
 	ldr r3, [r5, #0x10]                     @ 080041c0
 	orr r3, r3, #0x10000                    @ 080041c2
 	str r3, [r5, #0x10]                     @ 080041c6
-	bl sub_08004158                         @ 080041c8
+	bl FLASH_WaitForLastOperation           @ 080041c8
 	ldr r3, [r5, #0x10]                     @ 080041cc
 	bic r3, r3, #2                          @ 080041ce
 	str r3, [r5, #0x10]                     @ 080041d2
@@ -8810,7 +8810,7 @@ loc_0800419e:
 loc_080041de:
 	mov r4, r1                              @ 080041de
 loc_080041e0:
-	bl sub_08004158                         @ 080041e0
+	bl FLASH_WaitForLastOperation           @ 080041e0
 	cmp r0, #8                              @ 080041e4
 	beq loc_0800419e                        @ 080041e6
 loc_080041e8:
@@ -8824,12 +8824,12 @@ dat_080041f0:
 	.word 0x40023c00                         @ 080041f0
 
 	.thumb_func
-	.global sub_080041f4
-	.type sub_080041f4, %function
-sub_080041f4:
+	.global FLASH_EraseAllSectors
+	.type FLASH_EraseAllSectors, %function
+FLASH_EraseAllSectors:
 	push {r3, r4, r5, lr}                   @ 080041f4
 	mov r4, r0                              @ 080041f6
-	bl sub_08004158                         @ 080041f8
+	bl FLASH_WaitForLastOperation           @ 080041f8
 	cbz r4, loc_0800420e                    @ 080041fc
 	cmp r4, #1                              @ 080041fe
 	beq loc_08004214                        @ 08004200
@@ -8860,7 +8860,7 @@ loc_0800421c:
 	ldr r3, [r5, #0x10]                     @ 08004234
 	orr r3, r3, #0x10000                    @ 08004236
 	str r3, [r5, #0x10]                     @ 0800423a
-	bl sub_08004158                         @ 0800423c
+	bl FLASH_WaitForLastOperation           @ 0800423c
 	ldr r3, [r5, #0x10]                     @ 08004240
 	bic r3, r3, #4                          @ 08004242
 	str r3, [r5, #0x10]                     @ 08004246
@@ -8871,14 +8871,14 @@ dat_0800424c:
 	.word 0x40023c00                         @ 0800424c
 
 	.thumb_func
-	.global sub_08004250
-	.type sub_08004250, %function
-sub_08004250:
+	.global FLASH_ProgramDoubleWord
+	.type FLASH_ProgramDoubleWord, %function
+FLASH_ProgramDoubleWord:
 	push {r3, r4, r5, r6, r7, lr}           @ 08004250
 	mov r5, r0                              @ 08004252
 	mov r6, r2                              @ 08004254
 	mov r7, r3                              @ 08004256
-	bl sub_08004158                         @ 08004258
+	bl FLASH_WaitForLastOperation           @ 08004258
 	cmp r0, #8                              @ 0800425c
 	beq loc_08004262                        @ 0800425e
 	pop {r3, r4, r5, r6, r7, pc}            @ 08004260
@@ -8894,7 +8894,7 @@ loc_08004262:
 	orr r3, r3, #1                          @ 08004276
 	str r3, [r4, #0x10]                     @ 0800427a
 	strd r6, r7, [r5]                       @ 0800427c
-	bl sub_08004158                         @ 08004280
+	bl FLASH_WaitForLastOperation           @ 08004280
 	ldr r3, [r4, #0x10]                     @ 08004284
 	bic r3, r3, #1                          @ 08004286
 	str r3, [r4, #0x10]                     @ 0800428a
@@ -8905,13 +8905,13 @@ dat_08004290:
 	.word 0x40023c00                         @ 08004290
 
 	.thumb_func
-	.global sub_08004294
-	.type sub_08004294, %function
-sub_08004294:
+	.global FLASH_ProgramWord
+	.type FLASH_ProgramWord, %function
+FLASH_ProgramWord:
 	push {r4, r5, r6, lr}                   @ 08004294
 	mov r5, r0                              @ 08004296
 	mov r6, r1                              @ 08004298
-	bl sub_08004158                         @ 0800429a
+	bl FLASH_WaitForLastOperation           @ 0800429a
 	cmp r0, #8                              @ 0800429e
 	beq loc_080042a4                        @ 080042a0
 	pop {r4, r5, r6, pc}                    @ 080042a2
@@ -8927,7 +8927,7 @@ loc_080042a4:
 	orr r3, r3, #1                          @ 080042b8
 	str r3, [r4, #0x10]                     @ 080042bc
 	str r6, [r5]                            @ 080042be
-	bl sub_08004158                         @ 080042c0
+	bl FLASH_WaitForLastOperation           @ 080042c0
 	ldr r3, [r4, #0x10]                     @ 080042c4
 	bic r3, r3, #1                          @ 080042c6
 	str r3, [r4, #0x10]                     @ 080042ca
@@ -8938,13 +8938,13 @@ dat_080042d0:
 	.word 0x40023c00                         @ 080042d0
 
 	.thumb_func
-	.global sub_080042d4
-	.type sub_080042d4, %function
-sub_080042d4:
+	.global FLASH_ProgramHalfWord
+	.type FLASH_ProgramHalfWord, %function
+FLASH_ProgramHalfWord:
 	push {r4, r5, r6, lr}                   @ 080042d4
 	mov r5, r0                              @ 080042d6
 	mov r6, r1                              @ 080042d8
-	bl sub_08004158                         @ 080042da
+	bl FLASH_WaitForLastOperation           @ 080042da
 	cmp r0, #8                              @ 080042de
 	beq loc_080042e4                        @ 080042e0
 	pop {r4, r5, r6, pc}                    @ 080042e2
@@ -8960,7 +8960,7 @@ loc_080042e4:
 	orr r3, r3, #1                          @ 080042f8
 	str r3, [r4, #0x10]                     @ 080042fc
 	strh r6, [r5]                           @ 080042fe
-	bl sub_08004158                         @ 08004300
+	bl FLASH_WaitForLastOperation           @ 08004300
 	ldr r3, [r4, #0x10]                     @ 08004304
 	bic r3, r3, #1                          @ 08004306
 	str r3, [r4, #0x10]                     @ 0800430a
@@ -8971,13 +8971,13 @@ dat_08004310:
 	.word 0x40023c00                         @ 08004310
 
 	.thumb_func
-	.global sub_08004314
-	.type sub_08004314, %function
-sub_08004314:
+	.global FLASH_ProgramByte
+	.type FLASH_ProgramByte, %function
+FLASH_ProgramByte:
 	push {r4, r5, r6, lr}                   @ 08004314
 	mov r5, r0                              @ 08004316
 	mov r6, r1                              @ 08004318
-	bl sub_08004158                         @ 0800431a
+	bl FLASH_WaitForLastOperation           @ 0800431a
 	cmp r0, #8                              @ 0800431e
 	beq loc_08004324                        @ 08004320
 	pop {r4, r5, r6, pc}                    @ 08004322
@@ -8992,7 +8992,7 @@ loc_08004324:
 	orr r3, r3, #1                          @ 08004334
 	str r3, [r4, #0x10]                     @ 08004338
 	strb r6, [r5]                           @ 0800433a
-	bl sub_08004158                         @ 0800433c
+	bl FLASH_WaitForLastOperation           @ 0800433c
 	ldr r3, [r4, #0x10]                     @ 08004340
 	bic r3, r3, #1                          @ 08004342
 	str r3, [r4, #0x10]                     @ 08004346
@@ -9009,7 +9009,7 @@ sub_08004350:
 	push {r3, r4, r5, lr}                   @ 08004350
 	mov r5, r0                              @ 08004352
 	mov r4, r1                              @ 08004354
-	bl sub_08004158                         @ 08004356
+	bl FLASH_WaitForLastOperation           @ 08004356
 	cmp r0, #8                              @ 0800435a
 	beq loc_08004360                        @ 0800435c
 	pop {r3, r4, r5, pc}                    @ 0800435e
@@ -9037,7 +9037,7 @@ dat_08004378:
 sub_0800437c:
 	push {r4, lr}                           @ 0800437c
 	mov r4, r0                              @ 0800437e
-	bl sub_08004158                         @ 08004380
+	bl FLASH_WaitForLastOperation           @ 08004380
 	cmp r0, #8                              @ 08004384
 	itt eq                                  @ 08004386
 	ldreq r3, dat_08004390                  @ 08004388
@@ -9056,7 +9056,7 @@ sub_08004394:
 	mov r6, r0                              @ 08004396
 	mov r4, r1                              @ 08004398
 	mov r5, r2                              @ 0800439a
-	bl sub_08004158                         @ 0800439c
+	bl FLASH_WaitForLastOperation           @ 0800439c
 	cmp r0, #8                              @ 080043a0
 	bne loc_080043b4                        @ 080043a2
 	ldr r3, dat_080043b8                    @ 080043a4
@@ -9081,16 +9081,16 @@ sub_080043bc:
 	ldrb r3, [r2]                           @ 080043be
 	orr r3, r3, #2                          @ 080043c0
 	strb r3, [r2]                           @ 080043c4
-	b sub_08004158                          @ 080043c6
+	b FLASH_WaitForLastOperation            @ 080043c6
 	.balign 4
 	.global dat_080043cc
 dat_080043cc:
 	.word 0x40023c14                         @ 080043cc
 
 	.thumb_func
-	.global sub_080043d0
-	.type sub_080043d0, %function
-sub_080043d0:
+	.global CRC_ResetDR
+	.type CRC_ResetDR, %function
+CRC_ResetDR:
 	ldr r3, dat_080043d8                    @ 080043d0
 	movs r2, #1                             @ 080043d2
 	str r2, [r3, #8]                        @ 080043d4
@@ -9101,9 +9101,9 @@ dat_080043d8:
 	.word 0x40023000                         @ 080043d8
 
 	.thumb_func
-	.global sub_080043dc
-	.type sub_080043dc, %function
-sub_080043dc:
+	.global CRC_CalcCRC
+	.type CRC_CalcCRC, %function
+CRC_CalcCRC:
 	ldr r3, dat_080043e4                    @ 080043dc
 	str r0, [r3]                            @ 080043de
 	ldr r0, [r3]                            @ 080043e0
@@ -9114,9 +9114,9 @@ dat_080043e4:
 	.word 0x40023000                         @ 080043e4
 
 	.thumb_func
-	.global sub_080043e8
-	.type sub_080043e8, %function
-sub_080043e8:
+	.global CRC_CalcBlockCRC
+	.type CRC_CalcBlockCRC, %function
+CRC_CalcBlockCRC:
 	cbz r1, loc_080043fa                    @ 080043e8
 	ldr r2, dat_08004400                    @ 080043ea
 	add.w r1, r0, r1, lsl #2                @ 080043ec
@@ -9135,9 +9135,9 @@ dat_08004400:
 	.word 0x40023000                         @ 08004400
 
 	.thumb_func
-	.global sub_08004404
-	.type sub_08004404, %function
-sub_08004404:
+	.global CRC_GetCRC
+	.type CRC_GetCRC, %function
+CRC_GetCRC:
 	ldr r3, dat_0800440c                    @ 08004404
 	ldr r0, [r3]                            @ 08004406
 	bx lr                                   @ 08004408
@@ -9147,9 +9147,9 @@ dat_0800440c:
 	.word 0x40023000                         @ 0800440c
 
 	.thumb_func
-	.global sub_08004410
-	.type sub_08004410, %function
-sub_08004410:
+	.global CRC_SetIDRegister
+	.type CRC_SetIDRegister, %function
+CRC_SetIDRegister:
 	ldr r3, dat_08004418                    @ 08004410
 	strb r0, [r3, #4]                       @ 08004412
 	bx lr                                   @ 08004414
@@ -9159,9 +9159,9 @@ dat_08004418:
 	.word 0x40023000                         @ 08004418
 
 	.thumb_func
-	.global sub_0800441c
-	.type sub_0800441c, %function
-sub_0800441c:
+	.global CRC_GetIDRegister
+	.type CRC_GetIDRegister, %function
+CRC_GetIDRegister:
 	ldr r3, dat_08004424                    @ 0800441c
 	ldrb r0, [r3, #4]                       @ 0800441e
 	bx lr                                   @ 08004420
@@ -9171,23 +9171,23 @@ dat_08004424:
 	.word 0x40023000                         @ 08004424
 
 	.thumb_func
-	.global sub_08004428
-	.type sub_08004428, %function
-sub_08004428:
+	.global SDIO_DeInit
+	.type SDIO_DeInit, %function
+SDIO_DeInit:
 	push {r3, lr}                           @ 08004428
 	mov.w r0, #0x800                        @ 0800442a
 	movs r1, #1                             @ 0800442e
-	bl sub_08003eac                         @ 08004430
+	bl RCC_APB2PeriphResetCmd               @ 08004430
 	mov.w r0, #0x800                        @ 08004434
 	movs r1, #0                             @ 08004438
 	pop.w {r3, lr}                          @ 0800443a
-	b sub_08003eac                          @ 0800443e
+	b RCC_APB2PeriphResetCmd                @ 0800443e
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004444
-	.type sub_08004444, %function
-sub_08004444:
+	.global SDIO_Init
+	.type SDIO_Init, %function
+SDIO_Init:
 	push {r4, r5, r6, r7, lr}               @ 08004444
 	ldr r3, [r0, #8]                        @ 08004446
 	ldr r7, dat_08004474                    @ 08004448
@@ -9213,9 +9213,9 @@ dat_08004474:
 	.word 0x40012c00                         @ 08004474
 
 	.thumb_func
-	.global sub_08004478
-	.type sub_08004478, %function
-sub_08004478:
+	.global SDIO_StructInit
+	.type SDIO_StructInit, %function
+SDIO_StructInit:
 	movs r3, #0                             @ 08004478
 	strb r3, [r0, #0x14]                    @ 0800447a
 	str r3, [r0]                            @ 0800447c
@@ -9238,9 +9238,9 @@ dat_08004490:
 	.word 0x422580a0                         @ 08004490
 
 	.thumb_func
-	.global sub_08004494
-	.type sub_08004494, %function
-sub_08004494:
+	.global SDIO_SetPowerState
+	.type SDIO_SetPowerState, %function
+SDIO_SetPowerState:
 	ldr r3, dat_0800449c                    @ 08004494
 	str r0, [r3]                            @ 08004496
 	bx lr                                   @ 08004498
@@ -9250,9 +9250,9 @@ dat_0800449c:
 	.word 0x40012c00                         @ 0800449c
 
 	.thumb_func
-	.global sub_080044a0
-	.type sub_080044a0, %function
-sub_080044a0:
+	.global SDIO_GetPowerState
+	.type SDIO_GetPowerState, %function
+SDIO_GetPowerState:
 	ldr r3, dat_080044ac                    @ 080044a0
 	ldr r0, [r3]                            @ 080044a2
 	and r0, r0, #3                          @ 080044a4
@@ -9263,9 +9263,9 @@ dat_080044ac:
 	.word 0x40012c00                         @ 080044ac
 
 	.thumb_func
-	.global sub_080044b0
-	.type sub_080044b0, %function
-sub_080044b0:
+	.global SDIO_SendCommand
+	.type SDIO_SendCommand, %function
+SDIO_SendCommand:
 	ldr r1, dat_080044d8                    @ 080044b0
 	ldr r3, [r0]                            @ 080044b2
 	push {r4, r5}                           @ 080044b4
@@ -9289,9 +9289,9 @@ dat_080044d8:
 	.word 0x40012c00                         @ 080044d8
 
 	.thumb_func
-	.global sub_080044dc
-	.type sub_080044dc, %function
-sub_080044dc:
+	.global SDIO_CmdStructInit
+	.type SDIO_CmdStructInit, %function
+SDIO_CmdStructInit:
 	movs r3, #0                             @ 080044dc
 	str r3, [r0]                            @ 080044de
 	str r3, [r0, #4]                        @ 080044e0
@@ -9302,9 +9302,9 @@ sub_080044dc:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_080044ec
-	.type sub_080044ec, %function
-sub_080044ec:
+	.global SDIO_GetCommandResponse
+	.type SDIO_GetCommandResponse, %function
+SDIO_GetCommandResponse:
 	ldr r3, dat_080044f4                    @ 080044ec
 	ldr r0, [r3, #0x10]                     @ 080044ee
 	uxtb r0, r0                             @ 080044f0
@@ -9315,9 +9315,9 @@ dat_080044f4:
 	.word 0x40012c00                         @ 080044f4
 
 	.thumb_func
-	.global sub_080044f8
-	.type sub_080044f8, %function
-sub_080044f8:
+	.global SDIO_GetResponse
+	.type SDIO_GetResponse, %function
+SDIO_GetResponse:
 	ldr r3, dat_0800450c                    @ 080044f8
 	sub sp, #8                              @ 080044fa
 	add r3, r0                              @ 080044fc
@@ -9334,9 +9334,9 @@ dat_0800450c:
 	.word 0x40012c14                         @ 0800450c
 
 	.thumb_func
-	.global sub_08004510
-	.type sub_08004510, %function
-sub_08004510:
+	.global SDIO_DataConfig
+	.type SDIO_DataConfig, %function
+SDIO_DataConfig:
 	ldr r2, dat_08004538                    @ 08004510
 	ldr r3, [r0]                            @ 08004512
 	push {r4, r5}                           @ 08004514
@@ -9362,9 +9362,9 @@ dat_08004538:
 	.word 0x40012c00                         @ 08004538
 
 	.thumb_func
-	.global sub_0800453c
-	.type sub_0800453c, %function
-sub_0800453c:
+	.global SDIO_DataStructInit
+	.type SDIO_DataStructInit, %function
+SDIO_DataStructInit:
 	movs r3, #0                             @ 0800453c
 	mov.w r2, #-1                           @ 0800453e
 	stm.w r0, {r2, r3}                      @ 08004542
@@ -9375,9 +9375,9 @@ sub_0800453c:
 	bx lr                                   @ 0800454e
 
 	.thumb_func
-	.global sub_08004550
-	.type sub_08004550, %function
-sub_08004550:
+	.global SDIO_GetDataCounter
+	.type SDIO_GetDataCounter, %function
+SDIO_GetDataCounter:
 	ldr r3, dat_08004558                    @ 08004550
 	ldr r0, [r3, #0x30]                     @ 08004552
 	bx lr                                   @ 08004554
@@ -9387,9 +9387,9 @@ dat_08004558:
 	.word 0x40012c00                         @ 08004558
 
 	.thumb_func
-	.global sub_0800455c
-	.type sub_0800455c, %function
-sub_0800455c:
+	.global SDIO_ReadData
+	.type SDIO_ReadData, %function
+SDIO_ReadData:
 	ldr r3, dat_08004564                    @ 0800455c
 	ldr.w r0, [r3, #0x80]                   @ 0800455e
 	bx lr                                   @ 08004562
@@ -9399,9 +9399,9 @@ dat_08004564:
 	.word 0x40012c00                         @ 08004564
 
 	.thumb_func
-	.global sub_08004568
-	.type sub_08004568, %function
-sub_08004568:
+	.global SDIO_WriteData
+	.type SDIO_WriteData, %function
+SDIO_WriteData:
 	ldr r3, dat_08004570                    @ 08004568
 	str.w r0, [r3, #0x80]                   @ 0800456a
 	bx lr                                   @ 0800456e
@@ -9411,9 +9411,9 @@ dat_08004570:
 	.word 0x40012c00                         @ 08004570
 
 	.thumb_func
-	.global sub_08004574
-	.type sub_08004574, %function
-sub_08004574:
+	.global SDIO_GetFIFOCount
+	.type SDIO_GetFIFOCount, %function
+SDIO_GetFIFOCount:
 	ldr r3, dat_0800457c                    @ 08004574
 	ldr r0, [r3, #0x48]                     @ 08004576
 	bx lr                                   @ 08004578
@@ -9495,9 +9495,9 @@ dat_080045c4:
 	.word 0x422581b0                         @ 080045c4
 
 	.thumb_func
-	.global sub_080045c8
-	.type sub_080045c8, %function
-sub_080045c8:
+	.global SDIO_CEATAITCmd
+	.type SDIO_CEATAITCmd, %function
+SDIO_CEATAITCmd:
 	and r0, r0, #1                          @ 080045c8
 	ldr r3, dat_080045d8                    @ 080045cc
 	eor r0, r0, #1                          @ 080045ce
@@ -9533,9 +9533,9 @@ dat_080045f0:
 	.word 0x4225858c                         @ 080045f0
 
 	.thumb_func
-	.global sub_080045f4
-	.type sub_080045f4, %function
-sub_080045f4:
+	.global SDIO_ITConfig
+	.type SDIO_ITConfig, %function
+SDIO_ITConfig:
 	ldr r2, dat_08004608                    @ 080045f4
 	ldr r3, [r2, #0x3c]                     @ 080045f6
 	cbnz r1, loc_08004602                   @ 080045f8
@@ -9552,9 +9552,9 @@ dat_08004608:
 	.word 0x40012c00                         @ 08004608
 
 	.thumb_func
-	.global sub_0800460c
-	.type sub_0800460c, %function
-sub_0800460c:
+	.global SDIO_GetFlagStatus
+	.type SDIO_GetFlagStatus, %function
+SDIO_GetFlagStatus:
 	ldr r3, dat_0800461c                    @ 0800460c
 	ldr r3, [r3, #0x34]                     @ 0800460e
 	tst r0, r3                              @ 08004610
@@ -9568,9 +9568,9 @@ dat_0800461c:
 	.word 0x40012c00                         @ 0800461c
 
 	.thumb_func
-	.global sub_08004620
-	.type sub_08004620, %function
-sub_08004620:
+	.global SDIO_ClearFlag
+	.type SDIO_ClearFlag, %function
+SDIO_ClearFlag:
 	ldr r3, dat_08004628                    @ 08004620
 	str r0, [r3, #0x38]                     @ 08004622
 	bx lr                                   @ 08004624
@@ -9580,9 +9580,9 @@ dat_08004628:
 	.word 0x40012c00                         @ 08004628
 
 	.thumb_func
-	.global sub_0800462c
-	.type sub_0800462c, %function
-sub_0800462c:
+	.global SDIO_GetITStatus
+	.type SDIO_GetITStatus, %function
+SDIO_GetITStatus:
 	ldr r3, dat_0800463c                    @ 0800462c
 	ldr r3, [r3, #0x34]                     @ 0800462e
 	tst r0, r3                              @ 08004630
@@ -9596,9 +9596,9 @@ dat_0800463c:
 	.word 0x40012c00                         @ 0800463c
 
 	.thumb_func
-	.global sub_08004640
-	.type sub_08004640, %function
-sub_08004640:
+	.global SDIO_ClearITPendingBit
+	.type SDIO_ClearITPendingBit, %function
+SDIO_ClearITPendingBit:
 	ldr r3, dat_08004648                    @ 08004640
 	str r0, [r3, #0x38]                     @ 08004642
 	bx lr                                   @ 08004644
@@ -9608,9 +9608,9 @@ dat_08004648:
 	.word 0x40012c00                         @ 08004648
 
 	.thumb_func
-	.global sub_0800464c
-	.type sub_0800464c, %function
-sub_0800464c:
+	.global GPIO_DeInit
+	.type GPIO_DeInit, %function
+GPIO_DeInit:
 	push {r3, lr}                           @ 0800464c
 	ldr r3, dat_08004740                    @ 0800464e
 	cmp r0, r3                              @ 08004650
@@ -9643,75 +9643,75 @@ sub_0800464c:
 loc_08004686:
 	mov.w r0, #0x100                        @ 08004686
 	movs r1, #1                             @ 0800468a
-	bl sub_08003e4c                         @ 0800468c
+	bl RCC_AHB1PeriphResetCmd               @ 0800468c
 	mov.w r0, #0x100                        @ 08004690
 	movs r1, #0                             @ 08004694
 	pop.w {r3, lr}                          @ 08004696
-	b sub_08003e4c                          @ 0800469a
+	b RCC_AHB1PeriphResetCmd                @ 0800469a
 loc_0800469e:
 	movs r0, #1                             @ 0800469e
 	mov r1, r0                              @ 080046a0
-	bl sub_08003e4c                         @ 080046a2
+	bl RCC_AHB1PeriphResetCmd               @ 080046a2
 	movs r0, #1                             @ 080046a6
 	movs r1, #0                             @ 080046a8
 	pop.w {r3, lr}                          @ 080046aa
-	b sub_08003e4c                          @ 080046ae
+	b RCC_AHB1PeriphResetCmd                @ 080046ae
 loc_080046b2:
 	movs r0, #2                             @ 080046b2
 	movs r1, #1                             @ 080046b4
-	bl sub_08003e4c                         @ 080046b6
+	bl RCC_AHB1PeriphResetCmd               @ 080046b6
 	movs r0, #2                             @ 080046ba
 	movs r1, #0                             @ 080046bc
 	pop.w {r3, lr}                          @ 080046be
-	b sub_08003e4c                          @ 080046c2
+	b RCC_AHB1PeriphResetCmd                @ 080046c2
 loc_080046c6:
 	movs r0, #4                             @ 080046c6
 	movs r1, #1                             @ 080046c8
-	bl sub_08003e4c                         @ 080046ca
+	bl RCC_AHB1PeriphResetCmd               @ 080046ca
 	movs r0, #4                             @ 080046ce
 	movs r1, #0                             @ 080046d0
 	pop.w {r3, lr}                          @ 080046d2
-	b sub_08003e4c                          @ 080046d6
+	b RCC_AHB1PeriphResetCmd                @ 080046d6
 loc_080046da:
 	movs r0, #8                             @ 080046da
 	movs r1, #1                             @ 080046dc
-	bl sub_08003e4c                         @ 080046de
+	bl RCC_AHB1PeriphResetCmd               @ 080046de
 	movs r0, #8                             @ 080046e2
 	movs r1, #0                             @ 080046e4
 	pop.w {r3, lr}                          @ 080046e6
-	b sub_08003e4c                          @ 080046ea
+	b RCC_AHB1PeriphResetCmd                @ 080046ea
 loc_080046ee:
 	movs r0, #0x10                          @ 080046ee
 	movs r1, #1                             @ 080046f0
-	bl sub_08003e4c                         @ 080046f2
+	bl RCC_AHB1PeriphResetCmd               @ 080046f2
 	movs r0, #0x10                          @ 080046f6
 	movs r1, #0                             @ 080046f8
 	pop.w {r3, lr}                          @ 080046fa
-	b sub_08003e4c                          @ 080046fe
+	b RCC_AHB1PeriphResetCmd                @ 080046fe
 loc_08004702:
 	movs r0, #0x20                          @ 08004702
 	movs r1, #1                             @ 08004704
-	bl sub_08003e4c                         @ 08004706
+	bl RCC_AHB1PeriphResetCmd               @ 08004706
 	movs r0, #0x20                          @ 0800470a
 	movs r1, #0                             @ 0800470c
 	pop.w {r3, lr}                          @ 0800470e
-	b sub_08003e4c                          @ 08004712
+	b RCC_AHB1PeriphResetCmd                @ 08004712
 loc_08004716:
 	movs r0, #0x40                          @ 08004716
 	movs r1, #1                             @ 08004718
-	bl sub_08003e4c                         @ 0800471a
+	bl RCC_AHB1PeriphResetCmd               @ 0800471a
 	movs r0, #0x40                          @ 0800471e
 	movs r1, #0                             @ 08004720
 	pop.w {r3, lr}                          @ 08004722
-	b sub_08003e4c                          @ 08004726
+	b RCC_AHB1PeriphResetCmd                @ 08004726
 loc_0800472a:
 	movs r0, #0x80                          @ 0800472a
 	movs r1, #1                             @ 0800472c
-	bl sub_08003e4c                         @ 0800472e
+	bl RCC_AHB1PeriphResetCmd               @ 0800472e
 	movs r0, #0x80                          @ 08004732
 	movs r1, #0                             @ 08004734
 	pop.w {r3, lr}                          @ 08004736
-	b sub_08003e4c                          @ 0800473a
+	b RCC_AHB1PeriphResetCmd                @ 0800473a
 	.balign 4
 	.global dat_08004740
 dat_08004740:
@@ -9742,9 +9742,9 @@ dat_08004760:
 	.word 0x40022000                         @ 08004760
 
 	.thumb_func
-	.global sub_08004764
-	.type sub_08004764, %function
-sub_08004764:
+	.global GPIO_Init
+	.type GPIO_Init, %function
+GPIO_Init:
 	movs r2, #0                             @ 08004764
 	push.w {r4, r5, r6, r7, r8, sb, lr}     @ 08004766
 	mov r3, r2                              @ 0800476a
@@ -9812,9 +9812,9 @@ loc_080047d8:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004818
-	.type sub_08004818, %function
-sub_08004818:
+	.global GPIO_StructInit
+	.type GPIO_StructInit, %function
+GPIO_StructInit:
 	movs r3, #0                             @ 08004818
 	movw r2, #0xffff                        @ 0800481a
 	str r2, [r0]                            @ 0800481e
@@ -9826,9 +9826,9 @@ sub_08004818:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_0800482c
-	.type sub_0800482c, %function
-sub_0800482c:
+	.global GPIO_PinLockConfig
+	.type GPIO_PinLockConfig, %function
+GPIO_PinLockConfig:
 	sub sp, #8                              @ 0800482c
 	mov.w r3, #0x10000                      @ 0800482e
 	str r3, [sp, #4]                        @ 08004832
@@ -9848,9 +9848,9 @@ sub_0800482c:
 	bx lr                                   @ 0800484e
 
 	.thumb_func
-	.global sub_08004850
-	.type sub_08004850, %function
-sub_08004850:
+	.global GPIO_ReadInputDataBit
+	.type GPIO_ReadInputDataBit, %function
+GPIO_ReadInputDataBit:
 	ldr r3, [r0, #0x10]                     @ 08004850
 	tst r1, r3                              @ 08004852
 	ite ne                                  @ 08004854
@@ -9859,18 +9859,18 @@ sub_08004850:
 	bx lr                                   @ 0800485a
 
 	.thumb_func
-	.global sub_0800485c
-	.type sub_0800485c, %function
-sub_0800485c:
+	.global GPIO_ReadInputData
+	.type GPIO_ReadInputData, %function
+GPIO_ReadInputData:
 	ldr r0, [r0, #0x10]                     @ 0800485c
 	uxth r0, r0                             @ 0800485e
 	bx lr                                   @ 08004860
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004864
-	.type sub_08004864, %function
-sub_08004864:
+	.global GPIO_ReadOutputDataBit
+	.type GPIO_ReadOutputDataBit, %function
+GPIO_ReadOutputDataBit:
 	ldr r3, [r0, #0x14]                     @ 08004864
 	tst r1, r3                              @ 08004866
 	ite ne                                  @ 08004868
@@ -9879,32 +9879,32 @@ sub_08004864:
 	bx lr                                   @ 0800486e
 
 	.thumb_func
-	.global sub_08004870
-	.type sub_08004870, %function
-sub_08004870:
+	.global GPIO_ReadOutputData
+	.type GPIO_ReadOutputData, %function
+GPIO_ReadOutputData:
 	ldr r0, [r0, #0x14]                     @ 08004870
 	uxth r0, r0                             @ 08004872
 	bx lr                                   @ 08004874
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004878
-	.type sub_08004878, %function
-sub_08004878:
+	.global GPIO_SetBits
+	.type GPIO_SetBits, %function
+GPIO_SetBits:
 	strh r1, [r0, #0x18]                    @ 08004878
 	bx lr                                   @ 0800487a
 
 	.thumb_func
-	.global sub_0800487c
-	.type sub_0800487c, %function
-sub_0800487c:
+	.global GPIO_ResetBits
+	.type GPIO_ResetBits, %function
+GPIO_ResetBits:
 	strh r1, [r0, #0x1a]                    @ 0800487c
 	bx lr                                   @ 0800487e
 
 	.thumb_func
-	.global sub_08004880
-	.type sub_08004880, %function
-sub_08004880:
+	.global GPIO_WriteBit
+	.type GPIO_WriteBit, %function
+GPIO_WriteBit:
 	cbnz r2, loc_08004886                   @ 08004880
 	strh r1, [r0, #0x1a]                    @ 08004882
 	bx lr                                   @ 08004884
@@ -9914,25 +9914,25 @@ loc_08004886:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_0800488c
-	.type sub_0800488c, %function
-sub_0800488c:
+	.global GPIO_Write
+	.type GPIO_Write, %function
+GPIO_Write:
 	str r1, [r0, #0x14]                     @ 0800488c
 	bx lr                                   @ 0800488e
 
 	.thumb_func
-	.global sub_08004890
-	.type sub_08004890, %function
-sub_08004890:
+	.global GPIO_ToggleBits
+	.type GPIO_ToggleBits, %function
+GPIO_ToggleBits:
 	ldr r3, [r0, #0x14]                     @ 08004890
 	eors r1, r3                             @ 08004892
 	str r1, [r0, #0x14]                     @ 08004894
 	bx lr                                   @ 08004896
 
 	.thumb_func
-	.global sub_08004898
-	.type sub_08004898, %function
-sub_08004898:
+	.global GPIO_PinAFConfig
+	.type GPIO_PinAFConfig, %function
+GPIO_PinAFConfig:
 	lsrs r3, r1, #3                         @ 08004898
 	add.w r0, r0, r3, lsl #2                @ 0800489a
 	and r1, r1, #7                          @ 0800489e
@@ -9951,9 +9951,9 @@ sub_08004898:
 	bx lr                                   @ 080048be
 
 	.thumb_func
-	.global sub_080048c0
-	.type sub_080048c0, %function
-sub_080048c0:
+	.global USART_DeInit
+	.type USART_DeInit, %function
+USART_DeInit:
 	push {r3, lr}                           @ 080048c0
 	ldr r3, dat_08004970                    @ 080048c2
 	cmp r0, r3                              @ 080048c4
@@ -9977,51 +9977,51 @@ sub_080048c0:
 loc_080048e8:
 	movs r0, #0x20                          @ 080048e8
 	movs r1, #1                             @ 080048ea
-	bl sub_08003eac                         @ 080048ec
+	bl RCC_APB2PeriphResetCmd               @ 080048ec
 	movs r0, #0x20                          @ 080048f0
 	movs r1, #0                             @ 080048f2
 	pop.w {r3, lr}                          @ 080048f4
-	b sub_08003eac                          @ 080048f8
+	b RCC_APB2PeriphResetCmd                @ 080048f8
 loc_080048fc:
 	movs r0, #0x10                          @ 080048fc
 	movs r1, #1                             @ 080048fe
-	bl sub_08003eac                         @ 08004900
+	bl RCC_APB2PeriphResetCmd               @ 08004900
 	movs r0, #0x10                          @ 08004904
 	movs r1, #0                             @ 08004906
 	pop.w {r3, lr}                          @ 08004908
-	b sub_08003eac                          @ 0800490c
+	b RCC_APB2PeriphResetCmd                @ 0800490c
 loc_08004910:
 	mov.w r0, #0x20000                      @ 08004910
 	movs r1, #1                             @ 08004914
-	bl sub_08003e94                         @ 08004916
+	bl RCC_APB1PeriphResetCmd               @ 08004916
 	mov.w r0, #0x20000                      @ 0800491a
 	movs r1, #0                             @ 0800491e
 	pop.w {r3, lr}                          @ 08004920
-	b sub_08003e94                          @ 08004924
+	b RCC_APB1PeriphResetCmd                @ 08004924
 loc_08004928:
 	mov.w r0, #0x40000                      @ 08004928
 	movs r1, #1                             @ 0800492c
-	bl sub_08003e94                         @ 0800492e
+	bl RCC_APB1PeriphResetCmd               @ 0800492e
 	mov.w r0, #0x40000                      @ 08004932
 	movs r1, #0                             @ 08004936
 	pop.w {r3, lr}                          @ 08004938
-	b sub_08003e94                          @ 0800493c
+	b RCC_APB1PeriphResetCmd                @ 0800493c
 loc_08004940:
 	mov.w r0, #0x80000                      @ 08004940
 	movs r1, #1                             @ 08004944
-	bl sub_08003e94                         @ 08004946
+	bl RCC_APB1PeriphResetCmd               @ 08004946
 	mov.w r0, #0x80000                      @ 0800494a
 	movs r1, #0                             @ 0800494e
 	pop.w {r3, lr}                          @ 08004950
-	b sub_08003e94                          @ 08004954
+	b RCC_APB1PeriphResetCmd                @ 08004954
 loc_08004958:
 	mov.w r0, #0x100000                     @ 08004958
 	movs r1, #1                             @ 0800495c
-	bl sub_08003e94                         @ 0800495e
+	bl RCC_APB1PeriphResetCmd               @ 0800495e
 	mov.w r0, #0x100000                     @ 08004962
 	movs r1, #0                             @ 08004966
 	pop.w {r3, lr}                          @ 08004968
-	b sub_08003e94                          @ 0800496c
+	b RCC_APB1PeriphResetCmd                @ 0800496c
 	.balign 4
 	.global dat_08004970
 dat_08004970:
@@ -10043,9 +10043,9 @@ dat_08004984:
 	.word 0x40011400                         @ 08004984
 
 	.thumb_func
-	.global sub_08004988
-	.type sub_08004988, %function
-sub_08004988:
+	.global USART_Init
+	.type USART_Init, %function
+USART_Init:
 	ldrh r2, [r0, #0x10]                    @ 08004988
 	ldrh r3, [r1, #4]                       @ 0800498a
 	push {r4, r5, r6, r7, lr}               @ 0800498c
@@ -10075,7 +10075,7 @@ sub_08004988:
 	sub sp, #0x14                           @ 080049c4
 	strh r3, [r4, #0x14]                    @ 080049c6
 	mov r0, sp                              @ 080049c8
-	bl sub_08003ce8                         @ 080049ca
+	bl RCC_GetClocksFreq                    @ 080049ca
 	ldr r3, dat_08004a44                    @ 080049ce
 	cmp r4, r3                              @ 080049d0
 	beq loc_08004a28                        @ 080049d2
@@ -10151,9 +10151,9 @@ sub_08004a4c:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004a64
-	.type sub_08004a64, %function
-sub_08004a64:
+	.global USART_ClockInit
+	.type USART_ClockInit, %function
+USART_ClockInit:
 	push {r4, r5}                           @ 08004a64
 	ldrh r2, [r1]                           @ 08004a66
 	ldrh r5, [r1, #2]                       @ 08004a68
@@ -10173,9 +10173,9 @@ sub_08004a64:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004a88
-	.type sub_08004a88, %function
-sub_08004a88:
+	.global USART_ClockStructInit
+	.type USART_ClockStructInit, %function
+USART_ClockStructInit:
 	movs r3, #0                             @ 08004a88
 	strh r3, [r0]                           @ 08004a8a
 	strh r3, [r0, #2]                       @ 08004a8c
@@ -10184,9 +10184,9 @@ sub_08004a88:
 	bx lr                                   @ 08004a92
 
 	.thumb_func
-	.global sub_08004a94
-	.type sub_08004a94, %function
-sub_08004a94:
+	.global USART_Cmd
+	.type USART_Cmd, %function
+USART_Cmd:
 	ldrh r3, [r0, #0xc]                     @ 08004a94
 	cbnz r1, loc_08004aa4                   @ 08004a96
 	bic r3, r3, #0x2000                     @ 08004a98
@@ -10202,9 +10202,9 @@ loc_08004aa4:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004ab0
-	.type sub_08004ab0, %function
-sub_08004ab0:
+	.global USART_SetPrescaler
+	.type USART_SetPrescaler, %function
+USART_SetPrescaler:
 	ldrh r3, [r0, #0x18]                    @ 08004ab0
 	and r3, r3, #0xff00                     @ 08004ab2
 	strh r3, [r0, #0x18]                    @ 08004ab6
@@ -10216,9 +10216,9 @@ sub_08004ab0:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004ac4
-	.type sub_08004ac4, %function
-sub_08004ac4:
+	.global USART_OverSampling8Cmd
+	.type USART_OverSampling8Cmd, %function
+USART_OverSampling8Cmd:
 	ldrh r3, [r0, #0xc]                     @ 08004ac4
 	cbnz r1, loc_08004ad0                   @ 08004ac6
 	ubfx r3, r3, #0, #0xf                   @ 08004ac8
@@ -10233,9 +10233,9 @@ loc_08004ad0:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004ae0
-	.type sub_08004ae0, %function
-sub_08004ae0:
+	.global USART_OneBitMethodCmd
+	.type USART_OneBitMethodCmd, %function
+USART_OneBitMethodCmd:
 	ldrh r3, [r0, #0x14]                    @ 08004ae0
 	cbnz r1, loc_08004af0                   @ 08004ae2
 	bic r3, r3, #0x800                      @ 08004ae4
@@ -10251,25 +10251,25 @@ loc_08004af0:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004afc
-	.type sub_08004afc, %function
-sub_08004afc:
+	.global USART_SendData
+	.type USART_SendData, %function
+USART_SendData:
 	ubfx r1, r1, #0, #9                     @ 08004afc
 	strh r1, [r0, #4]                       @ 08004b00
 	bx lr                                   @ 08004b02
 
 	.thumb_func
-	.global sub_08004b04
-	.type sub_08004b04, %function
-sub_08004b04:
+	.global USART_ReceiveData
+	.type USART_ReceiveData, %function
+USART_ReceiveData:
 	ldrh r0, [r0, #4]                       @ 08004b04
 	ubfx r0, r0, #0, #9                     @ 08004b06
 	bx lr                                   @ 08004b0a
 
 	.thumb_func
-	.global sub_08004b0c
-	.type sub_08004b0c, %function
-sub_08004b0c:
+	.global USART_SetAddress
+	.type USART_SetAddress, %function
+USART_SetAddress:
 	ldrh r3, [r0, #0x10]                    @ 08004b0c
 	bic r3, r3, #0xf                        @ 08004b0e
 	lsls r3, r3, #0x10                      @ 08004b12
@@ -10283,9 +10283,9 @@ sub_08004b0c:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004b24
-	.type sub_08004b24, %function
-sub_08004b24:
+	.global USART_ReceiverWakeUpCmd
+	.type USART_ReceiverWakeUpCmd, %function
+USART_ReceiverWakeUpCmd:
 	ldrh r3, [r0, #0xc]                     @ 08004b24
 	cbnz r1, loc_08004b34                   @ 08004b26
 	bic r3, r3, #2                          @ 08004b28
@@ -10301,9 +10301,9 @@ loc_08004b34:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004b40
-	.type sub_08004b40, %function
-sub_08004b40:
+	.global USART_WakeUpConfig
+	.type USART_WakeUpConfig, %function
+USART_WakeUpConfig:
 	ldrh r3, [r0, #0xc]                     @ 08004b40
 	bic r3, r3, #0x800                      @ 08004b42
 	lsls r3, r3, #0x10                      @ 08004b46
@@ -10317,9 +10317,9 @@ sub_08004b40:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004b58
-	.type sub_08004b58, %function
-sub_08004b58:
+	.global USART_LINBreakDetectLengthConfig
+	.type USART_LINBreakDetectLengthConfig, %function
+USART_LINBreakDetectLengthConfig:
 	ldrh r3, [r0, #0x10]                    @ 08004b58
 	bic r3, r3, #0x20                       @ 08004b5a
 	lsls r3, r3, #0x10                      @ 08004b5e
@@ -10333,9 +10333,9 @@ sub_08004b58:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004b70
-	.type sub_08004b70, %function
-sub_08004b70:
+	.global USART_LINCmd
+	.type USART_LINCmd, %function
+USART_LINCmd:
 	ldrh r3, [r0, #0x10]                    @ 08004b70
 	cbnz r1, loc_08004b80                   @ 08004b72
 	bic r3, r3, #0x4000                     @ 08004b74
@@ -10351,9 +10351,9 @@ loc_08004b80:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004b8c
-	.type sub_08004b8c, %function
-sub_08004b8c:
+	.global USART_SendBreak
+	.type USART_SendBreak, %function
+USART_SendBreak:
 	ldrh r3, [r0, #0xc]                     @ 08004b8c
 	uxth r3, r3                             @ 08004b8e
 	orr r3, r3, #1                          @ 08004b90
@@ -10361,9 +10361,9 @@ sub_08004b8c:
 	bx lr                                   @ 08004b96
 
 	.thumb_func
-	.global sub_08004b98
-	.type sub_08004b98, %function
-sub_08004b98:
+	.global USART_HalfDuplexCmd
+	.type USART_HalfDuplexCmd, %function
+USART_HalfDuplexCmd:
 	ldrh r3, [r0, #0x14]                    @ 08004b98
 	cbnz r1, loc_08004ba8                   @ 08004b9a
 	bic r3, r3, #8                          @ 08004b9c
@@ -10379,9 +10379,9 @@ loc_08004ba8:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004bb4
-	.type sub_08004bb4, %function
-sub_08004bb4:
+	.global USART_SetGuardTime
+	.type USART_SetGuardTime, %function
+USART_SetGuardTime:
 	ldrh r3, [r0, #0x18]                    @ 08004bb4
 	uxtb r3, r3                             @ 08004bb6
 	strh r3, [r0, #0x18]                    @ 08004bb8
@@ -10393,9 +10393,9 @@ sub_08004bb4:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004bc8
-	.type sub_08004bc8, %function
-sub_08004bc8:
+	.global USART_SmartCardCmd
+	.type USART_SmartCardCmd, %function
+USART_SmartCardCmd:
 	ldrh r3, [r0, #0x14]                    @ 08004bc8
 	cbnz r1, loc_08004bd8                   @ 08004bca
 	bic r3, r3, #0x20                       @ 08004bcc
@@ -10411,9 +10411,9 @@ loc_08004bd8:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004be4
-	.type sub_08004be4, %function
-sub_08004be4:
+	.global USART_SmartCardNACKCmd
+	.type USART_SmartCardNACKCmd, %function
+USART_SmartCardNACKCmd:
 	ldrh r3, [r0, #0x14]                    @ 08004be4
 	cbnz r1, loc_08004bf4                   @ 08004be6
 	bic r3, r3, #0x10                       @ 08004be8
@@ -10429,9 +10429,9 @@ loc_08004bf4:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004c00
-	.type sub_08004c00, %function
-sub_08004c00:
+	.global USART_IrDAConfig
+	.type USART_IrDAConfig, %function
+USART_IrDAConfig:
 	ldrh r3, [r0, #0x14]                    @ 08004c00
 	bic r3, r3, #4                          @ 08004c02
 	lsls r3, r3, #0x10                      @ 08004c06
@@ -10445,9 +10445,9 @@ sub_08004c00:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004c18
-	.type sub_08004c18, %function
-sub_08004c18:
+	.global USART_IrDACmd
+	.type USART_IrDACmd, %function
+USART_IrDACmd:
 	ldrh r3, [r0, #0x14]                    @ 08004c18
 	cbnz r1, loc_08004c28                   @ 08004c1a
 	bic r3, r3, #2                          @ 08004c1c
@@ -10463,9 +10463,9 @@ loc_08004c28:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08004c34
-	.type sub_08004c34, %function
-sub_08004c34:
+	.global USART_DMACmd
+	.type USART_DMACmd, %function
+USART_DMACmd:
 	ldrh r3, [r0, #0x14]                    @ 08004c34
 	uxth r3, r3                             @ 08004c36
 	cbnz r2, loc_08004c42                   @ 08004c38
@@ -10478,9 +10478,9 @@ loc_08004c42:
 	bx lr                                   @ 08004c46
 
 	.thumb_func
-	.global sub_08004c48
-	.type sub_08004c48, %function
-sub_08004c48:
+	.global USART_ITConfig
+	.type USART_ITConfig, %function
+USART_ITConfig:
 	push {r4}                               @ 08004c48
 	and r4, r1, #0x1f                       @ 08004c4a
 	ubfx r1, r1, #5, #3                     @ 08004c4e
@@ -10510,9 +10510,9 @@ loc_08004c80:
 	b loc_08004c64                          @ 08004c82
 
 	.thumb_func
-	.global sub_08004c84
-	.type sub_08004c84, %function
-sub_08004c84:
+	.global USART_GetFlagStatus
+	.type USART_GetFlagStatus, %function
+USART_GetFlagStatus:
 	ldrh r3, [r0]                           @ 08004c84
 	tst r1, r3                              @ 08004c86
 	ite ne                                  @ 08004c88
@@ -10521,18 +10521,18 @@ sub_08004c84:
 	bx lr                                   @ 08004c8e
 
 	.thumb_func
-	.global sub_08004c90
-	.type sub_08004c90, %function
-sub_08004c90:
+	.global USART_ClearFlag
+	.type USART_ClearFlag, %function
+USART_ClearFlag:
 	mvns r1, r1                             @ 08004c90
 	uxth r1, r1                             @ 08004c92
 	strh r1, [r0]                           @ 08004c94
 	bx lr                                   @ 08004c96
 
 	.thumb_func
-	.global sub_08004c98
-	.type sub_08004c98, %function
-sub_08004c98:
+	.global USART_GetITStatus
+	.type USART_GetITStatus, %function
+USART_GetITStatus:
 	ubfx r2, r1, #5, #3                     @ 08004c98
 	push {r4}                               @ 08004c9c
 	movs r3, #1                             @ 08004c9e
@@ -10604,22 +10604,22 @@ sub_08004cf4:
 	movs r1, #1                             @ 08004d22
 	str r7, [r2]                            @ 08004d24
 	strb.w r5, [r4, #0x23]                  @ 08004d26
-	bl sub_08003dd4                         @ 08004d2a
+	bl RCC_AHB1PeriphClockCmd               @ 08004d2a
 	movs r0, #1                             @ 08004d2e
 	mov r1, r0                              @ 08004d30
-	bl sub_08003dd4                         @ 08004d32
+	bl RCC_AHB1PeriphClockCmd               @ 08004d32
 	movs r0, #2                             @ 08004d36
 	movs r1, #1                             @ 08004d38
-	bl sub_08003dd4                         @ 08004d3a
+	bl RCC_AHB1PeriphClockCmd               @ 08004d3a
 	movs r0, #4                             @ 08004d3e
 	movs r1, #1                             @ 08004d40
-	bl sub_08003dd4                         @ 08004d42
+	bl RCC_AHB1PeriphClockCmd               @ 08004d42
 	movs r0, #8                             @ 08004d46
 	movs r1, #1                             @ 08004d48
-	bl sub_08003dd4                         @ 08004d4a
+	bl RCC_AHB1PeriphClockCmd               @ 08004d4a
 	movs r0, #0x10                          @ 08004d4e
 	movs r1, #1                             @ 08004d50
-	bl sub_08003dd4                         @ 08004d52
+	bl RCC_AHB1PeriphClockCmd               @ 08004d52
 	movs r4, #1                             @ 08004d56
 	movs r3, #2                             @ 08004d58
 	add r1, sp, #4                          @ 08004d5a
@@ -10630,7 +10630,7 @@ sub_08004cf4:
 	str r7, [sp, #4]                        @ 08004d68
 	strb.w r4, [sp, #8]                     @ 08004d6a
 	strb.w r4, [sp, #0xb]                   @ 08004d6e
-	bl sub_08004764                         @ 08004d72
+	bl GPIO_Init                            @ 08004d72
 	strh r7, [r6, #0x18]                    @ 08004d76
 	mov r2, r4                              @ 08004d78
 	add r0, sp, #0x264                      @ 08004d7a
@@ -10648,7 +10648,7 @@ loc_08004d88:
 	cmp r0, #0                              @ 08004d94
 	bne loc_08004d84                        @ 08004d96
 	ldr r7, [sp, #0x54]                     @ 08004d98
-	bl sub_080043d0                         @ 08004d9a
+	bl CRC_ResetDR                          @ 08004d9a
 	cmp r7, r5                              @ 08004d9e
 	ble loc_08004dec                        @ 08004da0
 	ldr r6, dat_08004ec0                    @ 08004da2
@@ -10674,7 +10674,7 @@ loc_08004dd2:
 	add r4, r5                              @ 08004dd2
 	asrs r1, r5, #2                         @ 08004dd4
 	ldr r0, dat_08004ec0                    @ 08004dd6
-	bl sub_080043e8                         @ 08004dd8
+	bl CRC_CalcBlockCRC                     @ 08004dd8
 	cmp r7, r4                              @ 08004ddc
 	bgt loc_08004da6                        @ 08004dde
 	cmp r0, r8                              @ 08004de0
@@ -10689,7 +10689,7 @@ loc_08004dec:
 	add r0, sp, #0x48                       @ 08004df0
 	bl sub_080013c0                         @ 08004df2
 	add.w r8, sp, #0xc                      @ 08004df6
-	bl sub_08004038                         @ 08004dfa
+	bl FLASH_Unlock                         @ 08004dfa
 	ldr r0, [r6]                            @ 08004dfe
 	ldr r1, [r6, #4]                        @ 08004e00
 	ldr r2, [r6, #8]                        @ 08004e02
@@ -10713,7 +10713,7 @@ loc_08004dec:
 loc_08004e2c:
 	ldrh.w r0, [r8, r4, lsl #1]             @ 08004e2c
 	movs r1, #2                             @ 08004e30
-	bl sub_08004180                         @ 08004e32
+	bl FLASH_EraseSector                    @ 08004e32
 	ldr.w r3, [r6, r4, lsl #2]              @ 08004e36
 	adds r4, #1                             @ 08004e3a
 	add r5, r3                              @ 08004e3c
@@ -10743,7 +10743,7 @@ loc_08004e70:
 	mov r0, r5                              @ 08004e70
 	adds r4, #1                             @ 08004e72
 	ldr r1, [r6, #4]!                       @ 08004e74
-	bl sub_08004294                         @ 08004e78
+	bl FLASH_ProgramWord                    @ 08004e78
 	cmp r4, r8                              @ 08004e7c
 	add.w r5, r5, #4                        @ 08004e7e
 	blt loc_08004e70                        @ 08004e82
@@ -10758,7 +10758,7 @@ loc_08004e88:
 	mov.w sb, #0x4000                       @ 08004e96
 	b loc_08004e6c                          @ 08004e9a
 loc_08004e9c:
-	bl sub_08004058                         @ 08004e9c
+	bl FLASH_Lock                           @ 08004e9c
 	b loc_08004de4                          @ 08004ea0
 	.balign 4
 	.global dat_08004ea4
@@ -10850,9 +10850,9 @@ Default_Handler:
 	.byte 0x00, 0x00
 
 	.thumb_func
-	.global sub_08004f1c
-	.type sub_08004f1c, %function
-sub_08004f1c:
+	.global exit
+	.type exit, %function
+exit:
 	push {r3, lr}                           @ 08004f1c
 	ldr r3, dat_08004f3c                    @ 08004f1e
 	mov r4, r0                              @ 08004f20
@@ -10867,7 +10867,7 @@ loc_08004f2a:
 	blx r3                                  @ 08004f32
 loc_08004f34:
 	mov r0, r4                              @ 08004f34
-	bl sub_08006594                         @ 08004f36
+	bl _exit                                @ 08004f36
 	nop                                     @ 08004f3a
 	.balign 4
 	.global dat_08004f3c
@@ -12275,7 +12275,7 @@ sub_0800599c:
 	cbz r0, loc_080059ae                    @ 080059a4
 	ldr r3, [r0, #0x18]                     @ 080059a6
 	cbnz r3, loc_080059ae                   @ 080059a8
-	bl sub_08005fd8                         @ 080059aa
+	bl __sinit                              @ 080059aa
 loc_080059ae:
 	cmp r4, #0x13                           @ 080059ae
 	bhi loc_080059c2                        @ 080059b0
@@ -12302,7 +12302,7 @@ dat_080059cc:
 sub_080059d0:
 	push {r3, r4, r5, r6, r7, lr}           @ 080059d0
 	mov r5, r0                              @ 080059d2
-	bl sub_08005f38                         @ 080059d4
+	bl __errno                              @ 080059d4
 	movs r7, #0                             @ 080059d8
 	mov r6, r0                              @ 080059da
 	movs r4, #0x13                          @ 080059dc
@@ -12435,7 +12435,7 @@ sub_08005abc:
 	bl sub_0800599c                         @ 08005ac2
 	mov r4, r0                              @ 08005ac6
 	cbnz r0, loc_08005ad8                   @ 08005ac8
-	bl sub_08005f38                         @ 08005aca
+	bl __errno                              @ 08005aca
 	movs r3, #9                             @ 08005ace
 	str r3, [r0]                            @ 08005ad0
 	mov.w r0, #-1                           @ 08005ad2
@@ -12459,14 +12459,14 @@ loc_08005af0:
 	bl sub_0800599c                         @ 08005af6
 	mov r5, r0                              @ 08005afa
 	cbnz r0, loc_08005b06                   @ 08005afc
-	bl sub_08005f38                         @ 08005afe
+	bl __errno                              @ 08005afe
 	movs r3, #9                             @ 08005b02
 	b loc_08005b10                          @ 08005b04
 loc_08005b06:
 	cmp r6, #2                              @ 08005b06
 	bls loc_08005b18                        @ 08005b08
 loc_08005b0a:
-	bl sub_08005f38                         @ 08005b0a
+	bl __errno                              @ 08005b0a
 	movs r3, #0x16                          @ 08005b0e
 loc_08005b10:
 	str r3, [r0]                            @ 08005b10
@@ -12551,7 +12551,7 @@ sub_08005b8e:
 	bl sub_0800599c                         @ 08005b94
 	mov r4, r0                              @ 08005b98
 	cbnz r0, loc_08005ba6                   @ 08005b9a
-	bl sub_08005f38                         @ 08005b9c
+	bl __errno                              @ 08005b9c
 	movs r3, #9                             @ 08005ba0
 	str r3, [r0]                            @ 08005ba2
 	b loc_08005bca                          @ 08005ba4
@@ -12602,7 +12602,7 @@ sub_08005bec:
 	bl sub_0800599c                         @ 08005bf0
 	mov r4, r0                              @ 08005bf4
 	cbnz r0, loc_08005c06                   @ 08005bf6
-	bl sub_08005f38                         @ 08005bf8
+	bl __errno                              @ 08005bf8
 	movs r3, #9                             @ 08005bfc
 	str r3, [r0]                            @ 08005bfe
 	mov.w r0, #-1                           @ 08005c00
@@ -12664,7 +12664,7 @@ loc_08005c44:
 	cmp r0, r1                              @ 08005c58
 	bls loc_08005c6a                        @ 08005c5a
 loc_08005c5c:
-	bl sub_08005f38                         @ 08005c5c
+	bl __errno                              @ 08005c5c
 	movs r3, #0xc                           @ 08005c60
 	str r3, [r0]                            @ 08005c62
 	mov.w r0, #-1                           @ 08005c64
@@ -12696,7 +12696,7 @@ sub_08005c80:
 	bl sub_0800599c                         @ 08005c84
 	mov r6, r0                              @ 08005c88
 	cbnz r0, loc_08005c9a                   @ 08005c8a
-	bl sub_08005f38                         @ 08005c8c
+	bl __errno                              @ 08005c8c
 	movs r3, #9                             @ 08005c90
 	str r3, [r0]                            @ 08005c92
 	mov.w r0, #-1                           @ 08005c94
@@ -12749,7 +12749,7 @@ sub_08005cde:
 	bl sub_08004fa6                         @ 08005cea
 	mov r0, r4                              @ 08005cee
 	movs r1, #0                             @ 08005cf0
-	bl sub_08005d18                         @ 08005cf2
+	bl _swiopen                             @ 08005cf2
 	adds r3, r0, #1                         @ 08005cf6
 	mov r4, r0                              @ 08005cf8
 	beq loc_08005d14                        @ 08005cfa
@@ -12767,9 +12767,9 @@ loc_08005d14:
 	pop {r3, r4, r5, pc}                    @ 08005d16
 
 	.thumb_func
-	.global sub_08005d18
-	.type sub_08005d18, %function
-sub_08005d18:
+	.global _swiopen
+	.type _swiopen, %function
+_swiopen:
 	push.w {r4, r5, r6, r7, r8, sb, sl, lr} @ 08005d18
 	mov sl, r0                              @ 08005d1c
 	sub sp, #0x40                           @ 08005d1e
@@ -12784,7 +12784,7 @@ loc_08005d24:
 	adds r5, #1                             @ 08005d32
 	cmp r5, #0x14                           @ 08005d34
 	bne loc_08005d24                        @ 08005d36
-	bl sub_08005f38                         @ 08005d38
+	bl __errno                              @ 08005d38
 	movs r3, #0x18                          @ 08005d3c
 	str r3, [r0]                            @ 08005d3e
 	mov.w r4, #-1                           @ 08005d40
@@ -12799,7 +12799,7 @@ loc_08005d46:
 	bl sub_08005cde                         @ 08005d58
 	adds r0, #1                             @ 08005d5c
 	beq loc_08005d6a                        @ 08005d5e
-	bl sub_08005f38                         @ 08005d60
+	bl __errno                              @ 08005d60
 	movs r3, #0x11                          @ 08005d64
 	str r3, [r0]                            @ 08005d66
 	b loc_08005dc4                          @ 08005d68
@@ -12820,7 +12820,7 @@ loc_08005d84:
 	it mi                                   @ 08005d8e
 	orrmi r4, r4, #8                        @ 08005d90
 	str.w sl, [sp, #4]                      @ 08005d94
-	bl sub_080061da                         @ 08005d98
+	bl strlen                               @ 08005d98
 	str r4, [sp, #8]                        @ 08005d9c
 	str r0, [sp, #0xc]                      @ 08005d9e
 	movs r4, #1                             @ 08005da0
@@ -12850,9 +12850,9 @@ dat_08005dcc:
 	.word 0x20000250                         @ 08005dcc
 
 	.thumb_func
-	.global sub_08005dd0
-	.type sub_08005dd0, %function
-sub_08005dd0:
+	.global _open
+	.type _open, %function
+_open:
 	push {r1, r2, r3}                       @ 08005dd0
 
 	.thumb_func
@@ -12861,17 +12861,17 @@ sub_08005dd0:
 sub_08005dd2:
 	push {lr}                               @ 08005dd2
 	ldr r1, [sp, #4]                        @ 08005dd4
-	bl sub_08005d18                         @ 08005dd6
+	bl _swiopen                             @ 08005dd6
 	ldr lr, [sp], #4                        @ 08005dda
 	add sp, #0xc                            @ 08005dde
 	bx lr                                   @ 08005de0
 
 	.thumb_func
-	.global sub_08005de2
-	.type sub_08005de2, %function
-sub_08005de2:
+	.global fcntl
+	.type fcntl, %function
+fcntl:
 	push {r3, lr}                           @ 08005de2
-	bl sub_08005f38                         @ 08005de4
+	bl __errno                              @ 08005de4
 	movs r3, #0x58                          @ 08005de8
 	str r3, [r0]                            @ 08005dea
 	mov.w r0, #-1                           @ 08005dec
@@ -12883,7 +12883,7 @@ sub_08005de2:
 sub_08005df2:
 	push {r0, r1, r2, r4, r5, lr}           @ 08005df2
 	str r0, [sp]                            @ 08005df4
-	bl sub_080061da                         @ 08005df6
+	bl strlen                               @ 08005df6
 	movs r4, #0xe                           @ 08005dfa
 	str r0, [sp, #4]                        @ 08005dfc
 	mov r5, sp                              @ 08005dfe
@@ -12965,7 +12965,7 @@ sub_08005e66:
 	movs r5, #9                             @ 08005e6c
 	mov r4, r0                              @ 08005e6e
 	cbnz r0, loc_08005e7a                   @ 08005e70
-	bl sub_08005f38                         @ 08005e72
+	bl __errno                              @ 08005e72
 	str r5, [r0]                            @ 08005e76
 	b loc_08005e9a                          @ 08005e78
 loc_08005e7a:
@@ -12975,7 +12975,7 @@ loc_08005e7a:
 	mov r4, r0                              @ 08005e80
 	cmp r4, #1                              @ 08005e82
 	beq loc_08005e9a                        @ 08005e84
-	bl sub_08005f38                         @ 08005e86
+	bl __errno                              @ 08005e86
 	movs r4, #0                             @ 08005e8a
 	mov r6, r0                              @ 08005e8c
 	movs r5, #0x13                          @ 08005e8e
@@ -12995,7 +12995,7 @@ sub_08005e9e:
 	push {r0, r1, r2, r4, r5, lr}           @ 08005e9e
 	cbz r0, loc_08005ed0                    @ 08005ea0
 	str r0, [sp]                            @ 08005ea2
-	bl sub_080061da                         @ 08005ea4
+	bl strlen                               @ 08005ea4
 	movs r4, #0x12                          @ 08005ea8
 	str r0, [sp, #4]                        @ 08005eaa
 	mov r5, sp                              @ 08005eac
@@ -13032,11 +13032,11 @@ sub_08005eda:
 	sub sp, #0x14                           @ 08005edc
 	mov r4, r1                              @ 08005ede
 	str r0, [sp]                            @ 08005ee0
-	bl sub_080061da                         @ 08005ee2
+	bl strlen                               @ 08005ee2
 	str r0, [sp, #4]                        @ 08005ee6
 	mov r0, r4                              @ 08005ee8
 	str r4, [sp, #8]                        @ 08005eea
-	bl sub_080061da                         @ 08005eec
+	bl strlen                               @ 08005eec
 	movs r4, #0xf                           @ 08005ef0
 	str r0, [sp, #0xc]                      @ 08005ef2
 	mov r5, sp                              @ 08005ef4
@@ -13086,9 +13086,9 @@ dat_08005f34:
 	.word 0x00020026                         @ 08005f34
 
 	.thumb_func
-	.global sub_08005f38
-	.type sub_08005f38, %function
-sub_08005f38:
+	.global __errno
+	.type __errno, %function
+__errno:
 	ldr r3, dat_08005f40                    @ 08005f38
 	ldr r0, [r3]                            @ 08005f3a
 	bx lr                                   @ 08005f3c
@@ -13116,7 +13116,7 @@ sub_08005f48:
 	.type sub_08005f4c, %function
 sub_08005f4c:
 	ldr.n r1, dat_08005f54                  @ 08005f4c
-	b.w loc_08006114                        @ 08005f4e
+	b.w _fwalk_reent                        @ 08005f4e
 	.balign 4
 	.global dat_08005f54
 dat_08005f54:
@@ -13155,13 +13155,13 @@ sub_08005f58:
 	.balign 4
 	.global dat_08005f90
 dat_08005f90:
-	.word sub_08006150                       @ 08005f90
+	.word __sread                            @ 08005f90
 	.global dat_08005f94
 dat_08005f94:
 	.word sub_08006176                       @ 08005f94
 	.global dat_08005f98
 dat_08005f98:
-	.word sub_080061ae                       @ 08005f98
+	.word __sseek                            @ 08005f98
 	.global dat_08005f9c
 dat_08005f9c:
 	.word sub_080061d2                       @ 08005f9c
@@ -13202,9 +13202,9 @@ dat_08005fd4:
 	.word dat_080064dc                       @ 08005fd4
 
 	.thumb_func
-	.global sub_08005fd8
-	.type sub_08005fd8, %function
-sub_08005fd8:
+	.global __sinit
+	.type __sinit, %function
+__sinit:
 	ldr r3, [r0, #0x18]                     @ 08005fd8
 	push {r4, lr}                           @ 08005fda
 	mov r4, r0                              @ 08005fdc
@@ -13263,7 +13263,7 @@ sub_08006038:
 	mov r7, r0                              @ 08006040
 	cbnz r3, loc_0800604a                   @ 08006042
 	mov r0, r6                              @ 08006044
-	bl sub_08005fd8                         @ 08006046
+	bl __sinit                              @ 08006046
 loc_0800604a:
 	adds r6, #0x48                          @ 0800604a
 loc_0800604c:
@@ -13407,7 +13407,7 @@ loc_0800610a:
 loc_0800610e:
 	mov r0, r6                              @ 0800610e
 	pop.w {r4, r5, r6, r7, r8, pc}          @ 08006110
-loc_08006114:
+_fwalk_reent:
 	push.w {r3, r4, r5, r6, r7, r8, sb, lr} @ 08006114
 	mov r8, r0                              @ 08006118
 	mov sb, r1                              @ 0800611a
@@ -13441,13 +13441,13 @@ loc_0800614a:
 	pop.w {r3, r4, r5, r6, r7, r8, sb, pc}  @ 0800614c
 
 	.thumb_func
-	.global sub_08006150
-	.type sub_08006150, %function
-sub_08006150:
+	.global __sread
+	.type __sread, %function
+__sread:
 	push {r4, lr}                           @ 08006150
 	mov r4, r1                              @ 08006152
 	ldrsh.w r1, [r1, #0xe]                  @ 08006154
-	bl sub_080063d4                         @ 08006158
+	bl _read_r                              @ 08006158
 	cmp r0, #0                              @ 0800615c
 	itete ge                                @ 0800615e
 	ldrge r3, [r4, #0x54]                   @ 08006160
@@ -13481,7 +13481,7 @@ sub_08006176:
 	ldrsh.w r1, [r1, #0xe]                  @ 08006188
 	movs r2, #0                             @ 0800618c
 	movs r3, #2                             @ 0800618e
-	bl sub_080063b0                         @ 08006190
+	bl _lseek_r                             @ 08006190
 loc_08006194:
 	ldrh r3, [r4, #0xc]                     @ 08006194
 	ldrsh.w r1, [r4, #0xe]                  @ 08006196
@@ -13494,13 +13494,13 @@ loc_08006194:
 	b.w loc_080061ec                        @ 080061aa
 
 	.thumb_func
-	.global sub_080061ae
-	.type sub_080061ae, %function
-sub_080061ae:
+	.global __sseek
+	.type __sseek, %function
+__sseek:
 	push {r4, lr}                           @ 080061ae
 	mov r4, r1                              @ 080061b0
 	ldrsh.w r1, [r1, #0xe]                  @ 080061b2
-	bl sub_080063b0                         @ 080061b6
+	bl _lseek_r                             @ 080061b6
 	adds r3, r0, #1                         @ 080061ba
 	ldrh r3, [r4, #0xc]                     @ 080061bc
 	itete ne                                @ 080061be
@@ -13520,9 +13520,9 @@ sub_080061d2:
 	b.w loc_08006210                        @ 080061d6
 
 	.thumb_func
-	.global sub_080061da
-	.type sub_080061da, %function
-sub_080061da:
+	.global strlen
+	.type strlen, %function
+strlen:
 	mov r3, r0                              @ 080061da
 loc_080061dc:
 	ldrb r2, [r3], #1                       @ 080061dc
@@ -13572,7 +13572,7 @@ loc_0800622a:
 	.global dat_0800622c
 dat_0800622c:
 	.word 0x20000394                         @ 0800622c
-loc_08006230:
+__sflush_r:
 	ldrh r2, [r1, #0xc]                     @ 08006230
 	push.w {r4, r5, r6, r7, r8, lr}         @ 08006232
 	mov r5, r0                              @ 08006236
@@ -13719,7 +13719,7 @@ sub_08006338:
 	cbz r0, loc_0800634c                    @ 08006342
 	ldr r3, [r0, #0x18]                     @ 08006344
 	cbnz r3, loc_0800634c                   @ 08006346
-	bl sub_08005fd8                         @ 08006348
+	bl __sinit                              @ 08006348
 loc_0800634c:
 	ldr r3, dat_08006380                    @ 0800634c
 	cmp r4, r3                              @ 0800634e
@@ -13743,7 +13743,7 @@ loc_08006368:
 	mov r0, r5                              @ 0800636e
 	mov r1, r4                              @ 08006370
 	pop.w {r3, r4, r5, lr}                  @ 08006372
-	b.w loc_08006230                        @ 08006376
+	b.w __sflush_r                          @ 08006376
 loc_0800637a:
 	movs r0, #0                             @ 0800637a
 	pop {r3, r4, r5, pc}                    @ 0800637c
@@ -13756,18 +13756,18 @@ dat_08006384:
 	.word loc_08006538                       @ 08006384
 	.global dat_08006388
 dat_08006388:
-	.word loc_08006558                       @ 08006388
+	.word __sf_fake_stderr                   @ 08006388
 
 	.thumb_func
-	.global sub_0800638c
-	.type sub_0800638c, %function
-sub_0800638c:
+	.global fflush
+	.type fflush, %function
+fflush:
 	mov r1, r0                              @ 0800638c
 	cbnz r0, loc_0800639a                   @ 0800638e
 	ldr r3, dat_080063a4                    @ 08006390
 	ldr r1, dat_080063a8                    @ 08006392
 	ldr r0, [r3]                            @ 08006394
-	b.w loc_08006114                        @ 08006396
+	b.w _fwalk_reent                        @ 08006396
 loc_0800639a:
 	ldr r3, dat_080063ac                    @ 0800639a
 	ldr r0, [r3]                            @ 0800639c
@@ -13784,9 +13784,9 @@ dat_080063ac:
 	.word 0x200001b4                         @ 080063ac
 
 	.thumb_func
-	.global sub_080063b0
-	.type sub_080063b0, %function
-sub_080063b0:
+	.global _lseek_r
+	.type _lseek_r, %function
+_lseek_r:
 	push {r3, r4, r5, lr}                   @ 080063b0
 	ldr r4, dat_080063d0                    @ 080063b2
 	mov r5, r0                              @ 080063b4
@@ -13809,9 +13809,9 @@ dat_080063d0:
 	.word 0x20000394                         @ 080063d0
 
 	.thumb_func
-	.global sub_080063d4
-	.type sub_080063d4, %function
-sub_080063d4:
+	.global _read_r
+	.type _read_r, %function
+_read_r:
 	push {r3, r4, r5, lr}                   @ 080063d4
 	ldr r4, dat_080063f4                    @ 080063d6
 	mov r5, r0                              @ 080063d8
@@ -13974,7 +13974,7 @@ loc_08006538:
 	movs r0, r0                             @ 08006552
 	movs r0, r0                             @ 08006554
 	movs r0, r0                             @ 08006556
-loc_08006558:
+__sf_fake_stderr:
 	movs r0, r0                             @ 08006558
 	movs r0, r0                             @ 0800655a
 	movs r0, r0                             @ 0800655c
@@ -14018,9 +14018,9 @@ sub_08006588:
 	bx lr                                   @ 08006592
 
 	.thumb_func
-	.global sub_08006594
-	.type sub_08006594, %function
-sub_08006594:
+	.global _exit
+	.type _exit, %function
+_exit:
 	ldr r4, [sp, #0x140]                    @ 08006594
 	ldrb r7, [r7, #0x1f]                    @ 08006596
 	movs r1, r0                             @ 08006598
@@ -14190,7 +14190,7 @@ loc_080065a4:
 	.word 0x00000000                         @ 080066f8
 	.word loc_08006518                       @ 080066fc
 	.word loc_08006538                       @ 08006700
-	.word loc_08006558                       @ 08006704
+	.word __sf_fake_stderr                   @ 08006704
 	.word 0x00000000                         @ 08006708
 	.word 0x00000000                         @ 0800670c
 	.word 0x00000000                         @ 08006710

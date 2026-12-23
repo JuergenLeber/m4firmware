@@ -1,0 +1,131 @@
+#!/bin/sh
+# stm32libs.sh - fetch and build the reference libraries used to name the
+# library functions of the STM32 bootloader and firmware.
+#
+#   tools/stm32libs.sh [SDKDIR]        (default: .sdk/stm32 in the repo)
+#
+# Everything is pinned (commit hashes, archive digests), so the generated
+# symbols-lib.txt files are reproducible. Prints nothing but errors; the
+# result is
+#   SDKDIR/gcc                 GNU Arm Embedded 10.3-2021.10 (newlib-nano, librdimon, libgcc)
+#   SDKDIR/obj/spl/<opt>/*.o   STM32F4xx StdPeriph 1.8.0          (bootloader)
+#   SDKDIR/obj/ll/<opt>/*.o    STM32CubeF4 LL drivers             (firmware)
+#   SDKDIR/obj/ff/<opt>/*.o    FatFs R0.12c as shipped by ST      (firmware)
+# compiled with that GCC for -O1 -O2 -O3 -Os.
+set -eu
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+SDK=${1:-$ROOT/.sdk/stm32}
+mkdir -p "$SDK"
+SDK=$(cd "$SDK" && pwd)
+SRC=$SDK/src
+
+GCC_VER=10.3-2021.10
+GCC_URL=https://developer.arm.com/-/media/Files/downloads/gnu-rm/$GCC_VER
+GCC_SHA256_MAC=fb613dacb25149f140f73fe9ff6c380bb43328e6bf813473986e9127e2bc283b
+
+# ST's original StdPeriph zip (en.stm32f4_dsp_stdperiph_lib.zip, V1.8.0), mirrored on GitHub
+SPL_REPO=https://github.com/kex2017/STM32F4xx_DSP_StdPeriph_Lib_V1.8.0.git
+SPL_COMMIT=1b1772b6e4b55a01b176c44a2fc37afb5e98953a
+SPL_SHA256=6c215f9847c2d7229ea6eeeb545ad27437fcc0d8c0d5a0e5d792c4aba08cbbb0
+
+HAL_REPO=https://github.com/STMicroelectronics/stm32f4xx_hal_driver.git
+HAL_COMMIT=fc6e7d820491b7bd42758024cdf07902caf4a9f8
+DEV_REPO=https://github.com/STMicroelectronics/cmsis_device_f4.git
+DEV_COMMIT=8c79dcf2f1d866d139a5d66240083ae6194b6dd1
+CMSIS_REPO=https://github.com/ARM-software/CMSIS_5.git
+CMSIS_COMMIT=55b19837f5703e418ca37894d5745b1dc05e4c91
+FF_REPO=https://github.com/STMicroelectronics/stm32_mw_fatfs.git
+FF_COMMIT=5042a94556d1c4477642fc6b09450725d18ab5e8     # tag r0.12c_stm32cube_20191011
+
+OPTS="O1 O2 O3 Os"
+
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
+
+# git_at DIR REPO COMMIT [sparse paths...]
+git_at() {
+    d=$1 repo=$2 commit=$3; shift 3
+    [ -d "$d/.git" ] && [ "$(git -C "$d" rev-parse HEAD)" = "$commit" ] && return 0
+    rm -rf "$d"
+    git init -q "$d"
+    git -C "$d" remote add origin "$repo"
+    if [ $# -gt 0 ]; then
+        git -C "$d" sparse-checkout set --no-cone "$@"
+    fi
+    git -C "$d" fetch -q --depth 1 --filter=blob:none origin "$commit"
+    git -C "$d" checkout -q FETCH_HEAD
+}
+
+# --- toolchain ------------------------------------------------------------
+if [ ! -x "$SDK/gcc/bin/arm-none-eabi-gcc" ]; then
+    case "$(uname -s)-$(uname -m)" in
+        Darwin-*)        tb=gcc-arm-none-eabi-$GCC_VER-mac.tar.bz2;           sum=$GCC_SHA256_MAC ;;
+        Linux-x86_64)    tb=gcc-arm-none-eabi-$GCC_VER-x86_64-linux.tar.bz2;  sum= ;;
+        Linux-aarch64)   tb=gcc-arm-none-eabi-$GCC_VER-aarch64-linux.tar.bz2; sum= ;;
+        *) echo "stm32libs: no GNU Arm $GCC_VER build for $(uname -sm)" >&2; exit 1 ;;
+    esac
+    curl -fsSL -o "$SDK/$tb" "$GCC_URL/$tb"
+    if [ -n "$sum" ] && [ "$(sha256 "$SDK/$tb")" != "$sum" ]; then
+        echo "stm32libs: $tb: checksum mismatch" >&2; exit 1
+    fi
+    rm -rf "$SDK/gcc" "$SDK/gcc.tmp"
+    mkdir -p "$SDK/gcc.tmp"
+    tar -xjf "$SDK/$tb" -C "$SDK/gcc.tmp"
+    mv "$SDK/gcc.tmp"/gcc-arm-none-eabi-* "$SDK/gcc"
+    rm -rf "$SDK/gcc.tmp" "$SDK/$tb"
+fi
+CC=$SDK/gcc/bin/arm-none-eabi-gcc
+CFLAGS="-mcpu=cortex-m4 -mthumb -mfloat-abi=soft"
+
+# --- sources ----------------------------------------------------------------
+mkdir -p "$SRC"
+git_at "$SRC/spl-zip" "$SPL_REPO" "$SPL_COMMIT" /en.stm32f4_dsp_stdperiph_lib.zip
+if [ ! -d "$SRC/spl" ]; then
+    [ "$(sha256 "$SRC/spl-zip/en.stm32f4_dsp_stdperiph_lib.zip")" = "$SPL_SHA256" ] ||
+        { echo "stm32libs: StdPeriph zip: checksum mismatch" >&2; exit 1; }
+    rm -rf "$SRC/spl.tmp"; mkdir "$SRC/spl.tmp"
+    (cd "$SRC/spl.tmp" && unzip -q "$SRC/spl-zip/en.stm32f4_dsp_stdperiph_lib.zip")
+    mv "$SRC/spl.tmp"/STM32F4xx_DSP_StdPeriph_Lib_V1.8.0 "$SRC/spl"
+    rm -rf "$SRC/spl.tmp"
+fi
+git_at "$SRC/hal" "$HAL_REPO" "$HAL_COMMIT"
+git_at "$SRC/cmsis_device_f4" "$DEV_REPO" "$DEV_COMMIT"
+git_at "$SRC/cmsis5" "$CMSIS_REPO" "$CMSIS_COMMIT" /CMSIS/Core/Include/
+git_at "$SRC/fatfs" "$FF_REPO" "$FF_COMMIT"
+
+# --- objects ----------------------------------------------------------------
+build() {   # build SET OPT SRC... -- CFLAGS...
+    set_=$1 opt=$2; shift 2
+    out=$SDK/obj/$set_/$opt
+    mkdir -p "$out"
+    files=
+    while [ "$1" != "--" ]; do files="$files $1"; shift; done
+    shift
+    for c in $files; do
+        o=$out/$(basename "$c" .c).o
+        [ -f "$o" ] || $CC -c -"$opt" $CFLAGS "$@" -o "$o" "$c"
+    done
+}
+
+SPL=$SRC/spl/Libraries
+cp "$SRC/spl/Project/STM32F4xx_StdPeriph_Templates/stm32f4xx_conf.h" "$SPL/STM32F4xx_StdPeriph_Driver/inc/"
+mkdir -p "$SDK/conf/hal" "$SDK/conf/ff"
+cp "$SRC/hal/Inc/stm32f4xx_hal_conf_template.h" "$SDK/conf/hal/stm32f4xx_hal_conf.h"
+# FatFs: ST's template configuration (long file names on the heap, _FS_LOCK 2,
+# mkfs, fast seek) - the firmware's f_open/f_mkfs call ff_memalloc/ff_memfree
+cp "$SRC/fatfs/src/ffconf_template.h" "$SDK/conf/ff/ffconf.h"
+
+for opt in $OPTS; do
+    # stm32f4xx_fmc.c is for the F42x/F43x/F446/F469 parts only
+    build spl "$opt" $(ls "$SPL"/STM32F4xx_StdPeriph_Driver/src/*.c | grep -v '/stm32f4xx_fmc\.c$') -- \
+        -DSTM32F40_41xxx -DUSE_STDPERIPH_DRIVER -DHSE_VALUE=8000000 \
+        -I"$SPL/STM32F4xx_StdPeriph_Driver/inc" -I"$SPL/CMSIS/Include" \
+        -I"$SPL/CMSIS/Device/ST/STM32F4xx/Include"
+    build ll "$opt" "$SRC"/hal/Src/stm32f4xx_ll_*.c -- \
+        -DSTM32F407xx -DUSE_FULL_LL_DRIVER -DUSE_HAL_DRIVER -DHSE_VALUE=8000000 \
+        -I"$SDK/conf/hal" -I"$SRC/hal/Inc" -I"$SRC/cmsis_device_f4/Include" \
+        -I"$SRC/cmsis5/CMSIS/Core/Include"
+    build ff "$opt" "$SRC/fatfs/src/ff.c" "$SRC/fatfs/src/diskio.c" "$SRC/fatfs/src/ff_gen_drv.c" \
+        "$SRC/fatfs/src/option/syscall.c" "$SRC/fatfs/src/option/unicode.c" -- \
+        -w -I"$SDK/conf/ff" -I"$SRC/fatfs/src"
+done

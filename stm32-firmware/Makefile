@@ -30,9 +30,32 @@ verify: $(BUILD)/M4FIRM.BIN
 
 disasm:
 	$(TOP)/.venv/bin/python $(TOP)/tools/armdis.py --image $(ORIG) --skip 0x200 --base 0x08008200 \
-		--symbols symbols.txt --out src/m4firm.s
+		--symbols symbols.txt --symbols symbols-lib.txt --out src/m4firm.s
+
+# regenerate symbols-lib.txt: newlib/libgcc by exact match, names shared with
+# the bootloader by masked match, Cube LL drivers, StdPeriph 1.8.0 and FatFs
+# R0.12c by similarity + link order (see tools/stm32libs.sh, README)
+SDK    := $(TOP)/.sdk/stm32
+GCCLIB := $(SDK)/gcc/arm-none-eabi/lib/thumb/v7e-m/nofp
+LIBGCC := $(SDK)/gcc/lib/gcc/arm-none-eabi/10.3.1/thumb/v7e-m/nofp/libgcc.a
+PY     := $(TOP)/.venv/bin/python
+IMG    := --image $(ORIG) --skip 0x200 --base 0x08008200
+lib-symbols: | $(BUILD)
+	$(TOP)/tools/stm32libs.sh $(SDK)
+	$(PY) $(TOP)/tools/armmatch.py $(IMG) \
+		--lib $(GCCLIB)/libc_nano.a --lib $(GCCLIB)/librdimon_nano.a --lib $(LIBGCC) -o $(BUILD)/newlib.syms
+	$(PY) $(TOP)/tools/armxfer.py --src $(TOP)/m4hardware/m4board_bootloader.bin --src-base 0x08000000 \
+		--src-symbols ../stm32-bootloader/symbols-lib.txt \
+		--dst $(ORIG) --dst-skip 0x200 --dst-base 0x08008200 -o $(BUILD)/bootloader.syms
+	$(PY) $(TOP)/tools/armfuzzy.py $(IMG) \
+		$(foreach o,O1 O2 O3 Os,--set '$(o):$(SDK)/obj/ll/$(o)/*.o' --set '$(o):$(SDK)/obj/spl/$(o)/*.o') \
+		-o $(BUILD)/drivers.syms
+	$(PY) $(TOP)/tools/armfuzzy.py $(IMG) --thresh 0.4 --min-sim 0.45 \
+		$(foreach o,O1 O2 O3 Os,--set '$(o):$(SDK)/obj/ff/$(o)/*.o') -o $(BUILD)/fatfs.syms
+	$(PY) $(TOP)/tools/symmerge.py -o symbols-lib.txt $(BUILD)/newlib.syms $(BUILD)/bootloader.syms \
+		$(BUILD)/drivers.syms $(BUILD)/fatfs.syms
 
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all verify disasm clean
+.PHONY: all verify disasm lib-symbols clean

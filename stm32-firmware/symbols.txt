@@ -9,3 +9,10 @@
 
 # .data initialiser (copied by Reset_Handler to RAM 0x20001000..0x2000697c)
 0x0801f1d4  _sidata
+
+# Identified by hand (library code the matchers cannot place, see README)
+0x0801c0b4  malloc               # newlib-nano: _malloc_r(_impure_ptr, n); byte-identical to free but for the callee
+0x0801c0c4  free                 # newlib-nano: _free_r(_impure_ptr, p)
+0x080157f4  ff_memalloc          # FatFs option/syscall.c (_USE_LFN 3): b malloc
+0x080157f8  ff_memfree           # FatFs option/syscall.c: b free
+0x08014d70  f_mkfs               # FatFs: "\xEB\xFE\x90MSDOS5.0", "NO NAME    FAT32   " boot sector strings

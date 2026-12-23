@@ -24,6 +24,7 @@ make            # build all three into */build/
 make verify     # build and compare with the originals in m4hardware/
 make venv       # python venv with capstone (only for `make disasm`)
 make disasm     # regenerate src/ from the originals (overwrites edits!)
+make symbols    # regenerate the generated name lists (downloads into .sdk/)
 ```
 
 Outputs: `stm32-bootloader/build/m4board_bootloader.bin`,
@@ -39,7 +40,13 @@ tools/m4img.py      M4FIRM.BIN / ESPFIRM.BIN container (header + CRC)
 tools/espimg.py     ESP8266 flash image builder (ELF -> 0xE9 image + irom0)
 tools/webfs.py      ESP built-in web file system pack/unpack
 tools/sdkmatch.py   names ESP SDK functions/data by matching the SDK libraries
-*/symbols.txt       names and classification overrides for the disassembler
+tools/armmatch.py   names STM32 library functions by exact match against .a/.o files
+tools/armfuzzy.py   names STM32 library functions compiled from source (similarity + link order)
+tools/armxfer.py    carries names from one STM32 image to another (bootloader -> firmware)
+tools/symmerge.py   merges generated name lists
+tools/stm32libs.sh  fetches/builds the pinned STM32 reference libraries into .sdk/stm32
+*/symbols.txt       names and classification overrides for the disassembler (hand-written)
+stm32-*/symbols-lib.txt            generated library names (make lib-symbols)
 esp8266-firmware/symbols-sdk.txt   generated SDK names (make sdk-symbols)
 */src/              generated sources (+ embedded binaries)
 */link.ld           linker script with the original addresses
@@ -72,10 +79,14 @@ order.
 
 ## What is in the images
 
-* **Bootloader**: GCC/newlib, STM32 Standard Peripheral Library (including
-  the CRC unit), FatFs. It reads `/M4FIRM.BIN` from the SD card, checks it
-  and programs it.
-* **STM32 firmware**: GCC/newlib, StdPeriph, FatFs. Two Z80 binaries are
+* **Bootloader**: GCC/newlib-nano with semihosting stubs (librdimon), the
+  STM32F4 Standard Peripheral Library 1.8.0 (misc, CRC, DMA, FLASH, GPIO,
+  RCC, SDIO, USART), and FAT code that is *not*
+  FatFs R0.12c. It reads `/M4FIRM.BIN` from the SD card, checks it and
+  programs it.
+* **STM32 firmware**: GCC/newlib-nano, the STM32CubeF4 LL drivers (DMA,
+  EXTI, GPIO, RCC, RTC, SDMMC, SPI, TIM), the StdPeriph FLASH and NVIC
+  functions, and ST's FatFs R0.12c (long file names on the heap). Two Z80 binaries are
   embedded. They are extracted to `src/z80_m4rom.bin` (the 16 KB M4 ROM,
   part of `.data`, so it runs from RAM at `0x20002810`) and
   `src/z80_nmirom.bin` (the "M4 Hack Menu"; `/NMIROM.BIN` on the SD card
@@ -89,7 +100,7 @@ order.
 The generated `.s` files are now the source code. Typical workflow:
 
 1. **Analysis phase**: give functions and data names in `symbols.txt`
-   (`0x0800abcd  fatfs_f_open`) and run `make disasm`. Unnamed symbols are
+   (`0x0800abcd  cpc_rom_select`) and run `make disasm`. Unnamed symbols are
    called `sub_`/`fn_<addr>` (functions), `loc_<addr>` (branch targets) and
    `dat_<addr>` (data). The `@`/`#` comment on each line gives the original
    address.
@@ -143,6 +154,50 @@ their callees and the data they use. About 870 functions are confirmed by
 their body; the rest are named through relocations of confirmed callers.
 Functions without a name (`fn_<addr>`) are mostly Duke's own code, and
 some SDK functions that occur more than once and can't be told apart.
+
+## STM32 library names
+
+`stm32-*/symbols-lib.txt` names the library code of the two STM32 images:
+about 160 functions in the bootloader and 240 in the firmware. Each line
+says where the name comes from. `symbols.txt` (hand-written) takes
+precedence over `symbols-lib.txt`. `make lib-symbols` in a subproject (or
+`make symbols`) regenerates the file. It first runs `tools/stm32libs.sh`,
+which downloads GNU Arm Embedded 10.3-2021.10, StdPeriph 1.8.0, the
+STM32CubeF4 HAL/LL drivers and ST's FatFs, all pinned by commit or
+checksum, into `.sdk/stm32/`. Then it builds the drivers with that GCC at
+`-O1/-O2/-O3/-Os`.
+
+The names come from three sources, in this order of trust:
+
+1. **Exact matches** (`newlib:`): newlib-nano, librdimon and libgcc from
+   GCC 10.3 are byte-identical to the images once relocated fields are
+   masked (`tools/armmatch.py`). GCC 9.3 and 10.2 libraries add nothing.
+2. **Shared with the bootloader** (`bootloader:`, firmware only): functions
+   whose masked bytes appear exactly once in both images
+   (`tools/armxfer.py`).
+3. **Similarity + link order** (`stdperiph:`, `drivers:`, `fatfs:`): the
+   drivers were compiled by Duke with a compiler/flags that no available
+   GCC reproduces exactly, so `tools/armfuzzy.py` compares
+   instruction-class histograms and constants (register offsets,
+   peripheral addresses, literal values). It then aligns the function
+   sequence of each object file with the image, because the linker keeps
+   an object's functions together and in source order. Neighbours
+   therefore separate look-alike functions. Only objects that align as a
+   run are used. The callees of each aligned pair are cross-checked: 46
+   callee names confirmed in the bootloader, 25 in the drivers, no
+   contradictions. Callees that only the call graph identifies (for
+   example `disk_read`) are named too.
+
+Treat the `fatfs:` names with the most care. The FatFs configuration
+differs from ST's template (three optional functions sit between
+`f_rename` and `f_mkfs`), so the per-function similarity is only 0.5–0.8.
+The order, the callees (`f_open` → `find_volume`, `ff_memalloc`,
+`follow_path`, …) and the strings confirm the overall assignment. Two
+pairs whose callees contradicted it (`check_fs`, `f_closedir`) were
+dropped. `f_mkfs`, `ff_memalloc`/`ff_memfree` and `malloc`/`free` are
+named by hand in `stm32-firmware/symbols.txt`. In
+the bootloader, `stdperiph:` names with similarity ≥ 0.9 are effectively
+certain. The `sim` value on each line says how close the match was.
 
 ## How the disassemblers work
 

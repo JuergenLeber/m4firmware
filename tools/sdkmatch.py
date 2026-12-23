@@ -84,11 +84,21 @@ class Obj:
                     nm, val, size, info, other, shndx = struct.unpack_from("<IIIBBH", d, s[4] + 16 * k)
                     self.syms.append((self._str(stro, nm), val, size, info >> 4, info & 15, shndx))
         for i, s in enumerate(self.sh):
-            if s[1] == 4:      # RELA
+            if s[1] == 4:      # RELA (Xtensa)
                 tgt = s[7]
                 for k in range(s[5] // 12):
                     off, info, add = struct.unpack_from("<IIi", d, s[4] + 12 * k)
                     self.relocs[tgt].append((off, info & 0xff, info >> 8, add))
+            elif s[1] == 9:    # REL (ARM): addend is stored in the section contents
+                tgt = s[7]
+                ts = self.sh[tgt]
+                for k in range(s[5] // 8):
+                    off, info = struct.unpack_from("<II", d, s[4] + 8 * k)
+                    typ = info & 0xff
+                    add = 0
+                    if typ in (2, 3, 38) and off + 4 <= ts[5] and ts[1] == 1:   # ABS32/REL32/TARGET1
+                        add = struct.unpack_from("<i", d, ts[4] + off)[0]
+                    self.relocs[tgt].append((off, typ, info >> 8, add))
 
     def _str(self, base, off):
         e = self.d.index(b"\0", base + off)
