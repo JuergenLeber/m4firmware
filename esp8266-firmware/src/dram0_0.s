@@ -16,9 +16,9 @@ dat_3ffe8004:
 	.word dat_3ffe8f30                      # 3ffe8010
 	.global dat_3ffe8014
 dat_3ffe8014:
-	.word dat_3ffe8018                      # 3ffe8014
-	.global dat_3ffe8018
-dat_3ffe8018:
+	.word ssi_tags                          # 3ffe8014
+	.global ssi_tags
+ssi_tags:
 	.word dat_3ffe93ff                      # 3ffe8018
 	.word dat_3ffe9383                      # 3ffe801c
 	.word dat_3ffe9402                      # 3ffe8020

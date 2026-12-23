@@ -84,3 +84,23 @@
 0x40249874  tcp_listen_with_backlog              # httpd_init: "tcp_listen failed" follows it
 0x4024a19c  tcp_connect                          # req_net_connect, http_get: (pcb, ip, port, connected)
 0x4024b808  tcp_write                            # req_net_send: (pcb, data, len, apiflags), then tcp_output
+
+# Web interface (see README "ESP web interface"): lwIP 1.3.1 contrib httpd
+# ("Server: lwIP/1.3.1"), CGI and SSI handlers by Duke. Names guessed unless
+# marked; lwIP's own names where the function matches its httpd.c.
+0x4023a4d0  http_send_data                       # lwIP httpd: the SSI parser (<!--# ... -->, get_tag_insert inlined; unknown tags become <b>tag</b>)
+0x4023af98  http_set_ssi_handler                 # lwIP httpd: (handler, tags, num_tags) into 0x3ffe97a0/98/9c
+0x4023afac  http_set_cgi_handlers                # lwIP httpd: (cgis, num_cgis)
+0x4023aff0  ssi_handler                          # (index, insert, len): switch over the 23 ssi_tags, writes '<input value="..."' and the like
+0x4023b99c  ssi_init                             # http_set_ssi_handler(ssi_handler, ssi_tags, 23)
+0x4023b9d0  cgi_init                             # copies the five tCGI entries to 0x3fff0810 (config, checkbox, checkbox2, 3, 4), http_set_cgi_handlers(.., 5)
+0x4023b3ec  http_cgi                             # (index, n, params, values): the one handler of all five .cgi URLs; returns the page to show
+0x4023b2b8  mini_sscanf                          # (str, fmt, ...): %d and literals; parses the "%d." IP fields
+0x402211d0  url_decode                           # (dst, src): %XX escapes
+0x3ffe8018  ssi_tags                             # 23 tag names: tz name dhcp ip nm gw dns1 dns2 mac ver romn ssid pw time ntp gurl m4en m4 m4rb lwen lwsl rs16 rurl
+0x3ffe89e8  ssi_handler_cases                    # jump table of ssi_handler, one entry per tag
+0x3ffe8a54  cgi_checkbox4                        # tCGI {"/checkbox4.cgi", http_cgi}
+0x3ffe8a5c  cgi_checkbox3                        # tCGI {"/checkbox3.cgi", http_cgi}
+0x3ffe8a64  cgi_checkbox2                        # tCGI {"/checkbox2.cgi", http_cgi}
+0x3ffe8a6c  cgi_checkbox                         # tCGI {"/checkbox.cgi", http_cgi}
+0x3ffe8a74  cgi_config                           # tCGI {"/config.cgi", http_cgi}

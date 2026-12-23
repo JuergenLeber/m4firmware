@@ -35012,9 +35012,9 @@ stm_cpc_cartridge:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_402211d0
-	.type fn_402211d0, @function
-fn_402211d0:
+	.global url_decode
+	.type url_decode, @function
+url_decode:
 	addi a1, a1, -16                        # 402211d0
 	s32i.n a12, a1, 8                       # 402211d3
 	mov.n a12, a2                           # 402211d5
@@ -35110,7 +35110,7 @@ stm_dir_list:
 	mov.n a3, a2                            # 4022127a
 	mov.n a2, a1                            # 4022127c
 	s32i a0, a1, 0x14c                      # 4022127e
-	call0 fn_402211d0                       # 40221281
+	call0 url_decode                        # 40221281
 	extui a3, a2, 0, 16                     # 40221284
 	l32r a2, dat_40221270                   # 40221287
 	mov.n a5, a1                            # 4022128a
@@ -35153,7 +35153,7 @@ stm_run:
 	mov.n a3, a2                            # 402212d6
 	mov.n a2, a1                            # 402212d8
 	s32i a0, a1, 0x14c                      # 402212da
-	call0 fn_402211d0                       # 402212dd
+	call0 url_decode                        # 402212dd
 	extui a3, a2, 0, 16                     # 402212e0
 	l32r a2, dat_402212cc                   # 402212e3
 	mov.n a5, a1                            # 402212e6
@@ -35180,7 +35180,7 @@ stm_file_erase:
 	mov.n a3, a2                            # 4022130a
 	mov.n a2, a1                            # 4022130c
 	s32i a0, a1, 0x14c                      # 4022130e
-	call0 fn_402211d0                       # 40221311
+	call0 url_decode                        # 40221311
 	extui a3, a2, 0, 16                     # 40221314
 	l32r a2, dat_40221300                   # 40221317
 	mov.n a5, a1                            # 4022131a
@@ -35207,7 +35207,7 @@ stm_mkdir:
 	mov.n a3, a2                            # 4022133e
 	mov.n a2, a1                            # 40221340
 	s32i a0, a1, 0x14c                      # 40221342
-	call0 fn_402211d0                       # 40221345
+	call0 url_decode                        # 40221345
 	extui a3, a2, 0, 16                     # 40221348
 	l32r a2, dat_40221334                   # 4022134b
 	mov.n a5, a1                            # 4022134e
@@ -35234,7 +35234,7 @@ stm_chdir:
 	mov.n a3, a2                            # 40221372
 	mov.n a2, a1                            # 40221374
 	s32i a0, a1, 0x14c                      # 40221376
-	call0 fn_402211d0                       # 40221379
+	call0 url_decode                        # 40221379
 	extui a3, a2, 0, 16                     # 4022137c
 	l32r a2, dat_40221368                   # 4022137f
 	mov.n a5, a1                            # 40221382
@@ -37692,9 +37692,9 @@ dat_4023a4cc:
 	.word dat_3ffe8e99                      # 4023a4cc
 
 	.align 4
-	.global fn_4023a4d0
-	.type fn_4023a4d0, @function
-fn_4023a4d0:
+	.global http_send_data
+	.type http_send_data, @function
+http_send_data:
 	addi a1, a1, -80                        # 4023a4d0
 	s32i a13, a1, 68                        # 4023a4d3
 	l32i a13, a3, 0x190                     # 4023a4d6
@@ -38451,7 +38451,7 @@ fn_4023aaa4:
 	s8i a3, a2, 24                          # 4023aaaf
 	mov.n a3, a2                            # 4023aab2
 	mov.n a2, a4                            # 4023aab4
-	call0 fn_4023a4d0                       # 4023aab6
+	call0 http_send_data                    # 4023aab6
 	.global loc_4023aab9
 loc_4023aab9:
 	l32i.n a0, a1, 12                       # 4023aab9
@@ -38491,7 +38491,7 @@ loc_4023aaed:
 	beqz a3, loc_4023ab02                   # 4023aaf0
 	or a3, a2, a2                           # 4023aaf3
 	mov.n a2, a12                           # 4023aaf6
-	call0 fn_4023a4d0                       # 4023aaf8
+	call0 http_send_data                    # 4023aaf8
 	beqz.n a2, loc_4023ab02                 # 4023aafb
 	mov.n a2, a12                           # 4023aafd
 	call0 tcp_output                        # 4023aaff
@@ -38598,7 +38598,7 @@ loc_4023aba4:
 	bnez a2, loc_4023ae81                   # 4023aba7
 	l32i.n a2, a1, 48                       # 4023abaa
 	mov.n a3, a12                           # 4023abac
-	call0 fn_4023a4d0                       # 4023abae
+	call0 http_send_data                    # 4023abae
 	j loc_4023ae81                          # 4023abb1
 	.global loc_4023abb4
 loc_4023abb4:
@@ -38997,7 +38997,7 @@ loc_4023aed1:
 	call0 fn_4023a428                       # 4023aedd
 	l32i a2, a12, 0x194                     # 4023aee0
 	mov.n a3, a12                           # 4023aee3
-	call0 fn_4023a4d0                       # 4023aee5
+	call0 http_send_data                    # 4023aee5
 	.global loc_4023aee8
 loc_4023aee8:
 	l32i.n a0, a1, 12                       # 4023aee8
@@ -39041,8 +39041,8 @@ httpd_init:
 	addi a1, a1, -16                        # 4023af10
 	s32i a0, a1, 12                         # 4023af13
 	s32i.n a12, a1, 8                       # 4023af16
-	call0 fn_4023b99c                       # 4023af18
-	call0 fn_4023b9d0                       # 4023af1b
+	call0 ssi_init                          # 4023af18
+	call0 cgi_init                          # 4023af1b
 	l32r a2, dat_4023aef4                   # 4023af1e
 	l32r a0, dat_40210d80                   # 4023af21
 	callx0 a0                               # 4023af24
@@ -39094,9 +39094,9 @@ loc_4023af72:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_4023af98
-	.type fn_4023af98, @function
-fn_4023af98:
+	.global http_set_ssi_handler
+	.type http_set_ssi_handler, @function
+http_set_ssi_handler:
 	l32r a5, dat_4023a4bc                   # 4023af98
 	s32i.n a2, a5, 0                        # 4023af9b
 	l32r a2, dat_4023a4c0                   # 4023af9d
@@ -39107,9 +39107,9 @@ fn_4023af98:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_4023afac
-	.type fn_4023afac, @function
-fn_4023afac:
+	.global http_set_cgi_handlers
+	.type http_set_cgi_handlers, @function
+http_set_cgi_handlers:
 	l32r a4, dat_4023a0c8                   # 4023afac
 	s32i.n a2, a4, 0                        # 4023afaf
 	l32r a2, dat_4023a0c4                   # 4023afb1
@@ -39118,7 +39118,7 @@ fn_4023afac:
 	.align 4
 	.global dat_4023afb8
 dat_4023afb8:
-	.word dat_3ffe89e8                      # 4023afb8
+	.word ssi_handler_cases                 # 4023afb8
 	.align 4
 	.global dat_4023afbc
 dat_4023afbc:
@@ -39173,9 +39173,9 @@ dat_4023afec:
 	.word dat_3ffe9274                      # 4023afec
 
 	.align 4
-	.global fn_4023aff0
-	.type fn_4023aff0, @function
-fn_4023aff0:
+	.global ssi_handler
+	.type ssi_handler, @function
+ssi_handler:
 	addi a1, a1, -48                        # 4023aff0
 	s32i.n a12, a1, 40                      # 4023aff3
 	s32i.n a13, a1, 36                      # 4023aff5
@@ -39531,9 +39531,9 @@ loc_4023b2a8:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_4023b2b8
-	.type fn_4023b2b8, @function
-fn_4023b2b8:
+	.global mini_sscanf
+	.type mini_sscanf, @function
+mini_sscanf:
 	addi a1, a1, -64                        # 4023b2b8
 	s32i.n a6, a1, 32                       # 4023b2bb
 	addi a9, a1, 16                         # 4023b2bd
@@ -39758,9 +39758,9 @@ dat_4023b3e8:
 	.word 0x40002a88                       # 4023b3e8
 
 	.align 4
-	.global fn_4023b3ec
-	.type fn_4023b3ec, @function
-fn_4023b3ec:
+	.global http_cgi
+	.type http_cgi, @function
+http_cgi:
 	movi a9, 0x160                          # 4023b3ec
 	sub a1, a1, a9                          # 4023b3ef
 	s32i a12, a1, 0x158                     # 4023b3f2
@@ -39920,7 +39920,7 @@ loc_4023b52c:
 	addi.n a5, a1, 4                        # 4023b547
 	mov.n a4, a1                            # 4023b549
 	mov.n a3, a15                           # 4023b54b
-	call0 fn_4023b2b8                       # 4023b54d
+	call0 mini_sscanf                       # 4023b54d
 	l32i.n a2, a1, 12                       # 4023b550
 	l8ui a4, a1, 0                          # 4023b552
 	l8ui a3, a1, 8                          # 4023b555
@@ -39941,7 +39941,7 @@ loc_4023b52c:
 	addi.n a5, a1, 4                        # 4023b57e
 	mov.n a4, a1                            # 4023b580
 	mov.n a3, a15                           # 4023b582
-	call0 fn_4023b2b8                       # 4023b584
+	call0 mini_sscanf                       # 4023b584
 	l32i.n a2, a1, 12                       # 4023b587
 	l8ui a4, a1, 0                          # 4023b589
 	l8ui a3, a1, 8                          # 4023b58c
@@ -39961,7 +39961,7 @@ loc_4023b52c:
 	addi.n a7, a1, 12                       # 4023b5b2
 	addi.n a6, a1, 8                        # 4023b5b4
 	addi.n a5, a1, 4                        # 4023b5b6
-	call0 fn_4023b2b8                       # 4023b5b8
+	call0 mini_sscanf                       # 4023b5b8
 	l32i.n a2, a1, 12                       # 4023b5bb
 	l8ui a4, a1, 0                          # 4023b5bd
 	l8ui a3, a1, 8                          # 4023b5c0
@@ -39997,7 +39997,7 @@ loc_4023b5f1:
 	addi.n a5, a1, 4                        # 4023b608
 	mov.n a4, a1                            # 4023b60a
 	mov.n a3, a14                           # 4023b60c
-	call0 fn_4023b2b8                       # 4023b60e
+	call0 mini_sscanf                       # 4023b60e
 	l32i.n a2, a1, 12                       # 4023b611
 	l8ui a4, a1, 0                          # 4023b613
 	l8ui a3, a1, 8                          # 4023b616
@@ -40018,7 +40018,7 @@ loc_4023b5f1:
 	addi.n a7, a1, 12                       # 4023b63f
 	addi.n a6, a1, 8                        # 4023b641
 	addi.n a5, a1, 4                        # 4023b643
-	call0 fn_4023b2b8                       # 4023b645
+	call0 mini_sscanf                       # 4023b645
 	l32i.n a2, a1, 12                       # 4023b648
 	l8ui a4, a1, 0                          # 4023b64a
 	l8ui a3, a1, 8                          # 4023b64d
@@ -40137,7 +40137,7 @@ loc_4023b72d:
 	call0 stm_file_erase                    # 4023b740
 	mov.n a3, a12                           # 4023b743
 	mov.n a2, a1                            # 4023b745
-	call0 fn_402211d0                       # 4023b747
+	call0 url_decode                        # 4023b747
 	mov.n a2, a1                            # 4023b74a
 	l32r a0, dat_402114d4                   # 4023b74c
 	callx0 a0                               # 4023b74f
@@ -40171,7 +40171,7 @@ loc_4023b76d:
 	call0 stm_mkdir                         # 4023b780
 	mov.n a3, a12                           # 4023b783
 	mov.n a2, a1                            # 4023b785
-	call0 fn_402211d0                       # 4023b787
+	call0 url_decode                        # 4023b787
 	mov.n a2, a1                            # 4023b78a
 	l32r a0, dat_402114d4                   # 4023b78c
 	callx0 a0                               # 4023b78f
@@ -40441,19 +40441,19 @@ dat_4023b994:
 	.align 4
 	.global dat_4023b998
 dat_4023b998:
-	.word fn_4023aff0                       # 4023b998
+	.word ssi_handler                       # 4023b998
 
 	.align 4
-	.global fn_4023b99c
-	.type fn_4023b99c, @function
-fn_4023b99c:
+	.global ssi_init
+	.type ssi_init, @function
+ssi_init:
 	l32r a2, dat_4023b994                   # 4023b99c
 	addi a1, a1, -16                        # 4023b99f
 	l32i a3, a2, 0                          # 4023b9a2
 	l32r a2, dat_4023b998                   # 4023b9a5
 	movi a4, 23                             # 4023b9a8
 	s32i a0, a1, 12                         # 4023b9ab
-	call0 fn_4023af98                       # 4023b9ae
+	call0 http_set_ssi_handler              # 4023b9ae
 	l32i.n a0, a1, 12                       # 4023b9b1
 	addi a1, a1, 16                         # 4023b9b3
 	ret.n                                   # 4023b9b6
@@ -40464,28 +40464,28 @@ dat_4023b9b8:
 	.align 4
 	.global dat_4023b9bc
 dat_4023b9bc:
-	.word dat_3ffe8a74                      # 4023b9bc
+	.word cgi_config                        # 4023b9bc
 	.align 4
 	.global dat_4023b9c0
 dat_4023b9c0:
-	.word dat_3ffe8a6c                      # 4023b9c0
+	.word cgi_checkbox                      # 4023b9c0
 	.align 4
 	.global dat_4023b9c4
 dat_4023b9c4:
-	.word dat_3ffe8a64                      # 4023b9c4
+	.word cgi_checkbox2                     # 4023b9c4
 	.align 4
 	.global dat_4023b9c8
 dat_4023b9c8:
-	.word dat_3ffe8a5c                      # 4023b9c8
+	.word cgi_checkbox3                     # 4023b9c8
 	.align 4
 	.global dat_4023b9cc
 dat_4023b9cc:
-	.word dat_3ffe8a54                      # 4023b9cc
+	.word cgi_checkbox4                     # 4023b9cc
 
 	.align 4
-	.global fn_4023b9d0
-	.type fn_4023b9d0, @function
-fn_4023b9d0:
+	.global cgi_init
+	.type cgi_init, @function
+cgi_init:
 	l32r a3, dat_4023b9bc                   # 4023b9d0
 	l32r a2, dat_4023b9b8                   # 4023b9d3
 	addi a1, a1, -16                        # 4023b9d6
@@ -40515,7 +40515,7 @@ fn_4023b9d0:
 	s32i.n a4, a2, 32                       # 4023ba0b
 	s32i.n a3, a2, 36                       # 4023ba0d
 	movi.n a3, 5                            # 4023ba0f
-	call0 fn_4023afac                       # 4023ba11
+	call0 http_set_cgi_handlers             # 4023ba11
 	l32i.n a0, a1, 12                       # 4023ba14
 	addi a1, a1, 16                         # 4023ba16
 	ret.n                                   # 4023ba19

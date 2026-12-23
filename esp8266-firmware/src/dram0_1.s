@@ -102,8 +102,8 @@ dat_3ffe8980:
 	.word dat_3ffe91cd                      # 3ffe89dc
 	.word dat_3ffe8d68                      # 3ffe89e0
 	.word dat_3ffe8dc6                      # 3ffe89e4
-	.global dat_3ffe89e8
-dat_3ffe89e8:
+	.global ssi_handler_cases
+ssi_handler_cases:
 	.word loc_4023b014                      # 3ffe89e8
 	.word loc_4023b020                      # 3ffe89ec
 	.word loc_4023b026                      # 3ffe89f0
@@ -131,26 +131,26 @@ dat_3ffe89e8:
 dat_3ffe8a44:
 	.ascii " \\*+=|:;\"?<>,"
 	.byte 0x00, 0x00, 0x00
-	.global dat_3ffe8a54
-dat_3ffe8a54:
+	.global cgi_checkbox4
+cgi_checkbox4:
 	.word dat_3ffe93b8                      # 3ffe8a54
-	.word fn_4023b3ec                       # 3ffe8a58
-	.global dat_3ffe8a5c
-dat_3ffe8a5c:
+	.word http_cgi                          # 3ffe8a58
+	.global cgi_checkbox3
+cgi_checkbox3:
 	.word dat_3ffe93c7                      # 3ffe8a5c
-	.word fn_4023b3ec                       # 3ffe8a60
-	.global dat_3ffe8a64
-dat_3ffe8a64:
+	.word http_cgi                          # 3ffe8a60
+	.global cgi_checkbox2
+cgi_checkbox2:
 	.word dat_3ffe93d6                      # 3ffe8a64
-	.word fn_4023b3ec                       # 3ffe8a68
-	.global dat_3ffe8a6c
-dat_3ffe8a6c:
+	.word http_cgi                          # 3ffe8a68
+	.global cgi_checkbox
+cgi_checkbox:
 	.word dat_3ffe93e5                      # 3ffe8a6c
-	.word fn_4023b3ec                       # 3ffe8a70
-	.global dat_3ffe8a74
-dat_3ffe8a74:
+	.word http_cgi                          # 3ffe8a70
+	.global cgi_config
+cgi_config:
 	.word dat_3ffe93f3                      # 3ffe8a74
-	.word fn_4023b3ec                       # 3ffe8a78
+	.word http_cgi                          # 3ffe8a78
 	.word dat_3ffe8090                      # 3ffe8a7c
 	.global dat_3ffe8a80
 dat_3ffe8a80:

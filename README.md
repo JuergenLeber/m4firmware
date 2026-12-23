@@ -575,6 +575,63 @@ copies to `0x3ffefd58 + arg`. The two `subx8` became `nop` and `addx4`
 became `add`, so the image keeps its size and layout. A name already cut
 in `config.txt` stays cut until it is entered again.
 
+### ESP web interface
+
+The web server is lwIP's contrib `httpd`, version 1.3.1, which identifies
+itself as `Server: lwIP/1.3.1`. Its pages come from the built-in file
+system in `www/`. `httpd_init` calls two set-up functions:
+
+* `ssi_init` registers `ssi_handler` for 23 tags (`ssi_tags`).
+* `cgi_init` registers five CGI URLs. All five go to one function,
+  `http_cgi` (`0x4023b3ec`). lwIP passes it the URL's index, its
+  parameter names and its values. It returns the page to show.
+
+**CGIs.** `cgi_init` copies the table to RAM in the order config,
+checkbox, checkbox2, checkbox3, checkbox4, so those are indices 0–4.
+`/config.cgi` handles one parameter per form:
+
+| parameter | page | action | then shows |
+|---|---|---|---|
+| `zone` `ntp` `navn` `ssid`(+`pw`) | settings | sets the time zone, the NTP server (cut to 31 characters), the device name (at most 14 characters, uppercased, `_` for any of `` \\*+=\|:;"?<>,`` and space) or the Wi-Fi network and password (password cut to 63 characters); `stm_send_config` | settings or `/restart.shtml` |
+| `ip`(+`nm` `gw`) `dns1`(+`dns2`) | settings | parsed with `mini_sscanf("%d.%d.%d.%d")`; `stm_send_config` | `/restart.shtml` |
+| `mres` `mrs2` `cres` `chlt` `cnmi` `cctr` | control | `stm_m4_reset`, `stm_cpc_reset`, `stm_cpc_halt`, `stm_cpc_nmi`, `stm_cpc_cartridge` | `/control.shtml` |
+| `run` `run2` | files | `stm_run`, then `stm_cpc_reset` | `/running.shtml` |
+| `rm` `mkdir` `ls` `cd` `cd2` | files | `url_decode`, then `stm_file_erase`, `stm_mkdir`, `stm_dir_list`, `stm_chdir` | `/files.shtml` |
+| `m4` `m4rb` `lwsl` | roms | sets the ROM config +4 (M4 ROM slot), +8 (romboard start) or +16 (lower-ROM slot); `stm_rom_config_set` | `/roms.shtml` |
+
+The checkbox CGIs set a flag to 1 if the value is `on` and to 0 if it is
+missing. They send the config on only when the flag changes:
+
+| URL | flag | sent with |
+|---|---|---|
+| `/checkbox.cgi` | DHCP (config +132) | `stm_send_config` |
+| `/checkbox2.cgi` | M4 ROM enabled (ROM config +0) | `stm_rom_config_set` |
+| `/checkbox3.cgi` | lower ROM enabled (+12) | `stm_rom_config_set` |
+| `/checkbox4.cgi` | use only 16 slots (+20) | `stm_rom_config_set` |
+
+**SSI.** `ssi_handler` fills each `<!--#tag-->` with the start of an
+input element and the current value, for example `<input value="…"`.
+The page then completes the element: `<!--#ntp--> type="Text" name="ntp"/>`.
+The tags are:
+
+```
+tz name dhcp ip nm gw dns1 dns2 mac ver romn ssid pw time ntp gurl m4en m4 m4rb lwen lwsl rs16 rurl
+```
+
+An unknown tag is replaced with `<b>tag</b>` (`http_send_data`).
+
+**The "Rom number" field is broken.** In `roms.shtml`, the field for the
+M4 ROM slot uses the tag `<!--#m4rm-->` and the field name `m4rm`. The
+firmware knows only `m4` for both. So the page shows the bold text
+`m4rm type="Text" name="m4rm"/>` instead of an input box. Its Set button
+submits nothing that `http_cgi` handles, and the slot can't be set from
+the web interface. Renaming `m4rm` to `m4` twice in `www/roms.shtml` would
+fix it. Every other form field matches a parameter `http_cgi` compares.
+
+The uploads (`uploadrom.shtml`, `uploadctr.shtml`, and the file upload in
+`files.shtml`) are POST requests to `roms.shtml`. They go through lwIP's
+POST callbacks, not through `http_cgi`.
+
 ### Firmware RTC
 
 `get_fattime` (`0x080084e4`) gets the date and time from Duke's RTC code
