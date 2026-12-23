@@ -221,6 +221,7 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix(stm32): …bus request…` | `stm32-firmware/src/m4firm.s` | `bus_read_end`: when the ESP asks, /BUSRQ goes low during the memory read, not after it, so the Z80 doesn't run one unserved machine cycle (see "Firmware bus loop") | 14 bytes at `0x0800e9da` (`b.w bus_read_end`, 5 `nop`), a label at `0x0800e6fe`, 40 bytes appended, the header |
 | `fix(stm32): …short CPC reset…` | `stm32-firmware/src/m4firm.s` | the bus loop resets its ROM state on /RESET low alone, not only when BRST is low too (see "Firmware bus loop") | 2 immediates at `0x0800e7c6` and `0x0800e7ce`, the header CRC |
 | `perf(stm32): …poll the bus…` | `stm32-firmware/src/m4firm.s` | `bus_wait`: the bus loop polls GPIOB instead of sleeping in `wfe` (see "Firmware bus loop") | 4 bytes at `0x0800e7b0` (`b.w bus_wait`), a label at `0x0800e7b4`, 52 bytes appended, the header |
+| `fix(stm32): …until /BUSAK…` | `stm32-firmware/src/m4firm.s` | `bus_release`: when giving the bus back, /MREQ, /IORQ, /RD and /WR stay driven high until /BUSAK goes high (see "Firmware bus loop") | 4 bytes each at `0x0800e77a` and `0x0800e904` (`b.w bus_release`), the label `bus_wait_next` in `bus_wait`, 52 bytes appended, the header |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
 
@@ -559,6 +560,29 @@ So ESP interrupts only run while the Z80 is off the bus, and they never
 delay a bus cycle. The Z80 runs no refresh cycles while it is off the bus.
 How long that is depends on the traffic: every ESP frame (for example an
 `NDAT` with up to 1460 bytes, plus the STM32's reply) and every command.
+
+**Changed** (experiment, see "Hand patches"): the bus release keeps the
+control lines driven. The original, at both release points (`0x0800e77a`
+and `0x0800e904`), switched A0–A15, /MREQ, /IORQ, /RD and /WR to inputs
+first and only then set /BUSRQ high. The Z80 drives the bus again only
+after it has seen /BUSRQ high and raised /BUSAK, up to about two clocks
+(500 ns) later. Until then the four control lines float, held only by
+the STM32's internal pull-ups (about 40 kΩ); the board has no external
+ones. [H] The Gate Array has no /WR input and treats an /MREQ cycle with
+/RD high as a write, so a dip on a floating /MREQ could write to the
+CPC's RAM. That would match characters changing on screen during uploads
+without a crash.
+
+`bus_release` (appended) releases A0–A15 as before, sets /BUSRQ high
+with the control lines still driven high, waits for /BUSAK high, then
+releases /MREQ and right after it /IORQ, /RD and /WR. It then continues
+at `bus_wait_next`, without waiting for an idle bus first: the Z80's
+first cycle may already have started. The reset path (`[0x10000410]`
+= 1) is unchanged.
+
+Risk: after /BUSAK goes high the Z80 drives /MREQ low within about half
+a clock. The release takes a few STM32 instructions (well under 100 ns),
+but if it is late, both sides drive /MREQ for a moment.
 
 ### Firmware CPC commands
 

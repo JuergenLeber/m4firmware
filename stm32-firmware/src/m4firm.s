@@ -11588,7 +11588,7 @@ loc_0800e75c:
 loc_0800e774:
 	cpsid i                                 @ 0800e774
 	mov.w r2, #0                            @ 0800e776
-	str.w r2, [r0, #0xc00]                  @ 0800e77a
+	b.w bus_release                         @ 0800e77a  @ fix: was str.w r2, [r0, #0xc00], see the end of this file
 	ldr r1, [r0]                            @ 0800e77e
 	bic r1, r1, #0x15                       @ 0800e780
 	str r1, [r0]                            @ 0800e784
@@ -11730,7 +11730,7 @@ loc_0800e8f0:
 	orr r8, r8, #4                          @ 0800e8fc
 loc_0800e900:
 	mov.w r2, #0                            @ 0800e900
-	str.w r2, [r0, #0xc00]                  @ 0800e904
+	b.w bus_release                         @ 0800e904  @ fix: was str.w r2, [r0, #0xc00], see the end of this file
 	ldr r1, [r0]                            @ 0800e908
 	bic r1, r1, #0x15                       @ 0800e90a
 	str r1, [r0]                            @ 0800e90e
@@ -42843,7 +42843,9 @@ bus_read_end:
 	@ Z80s) the M4's ROM data has little time to spare. Polling GPIOB IDR
 	@ sees /RD low sooner. Without the edge, the cycle just handled must
 	@ first end (/IORQ, /RD, /WR all high) so it isn't handled twice
-	@ (an &FE00 byte or an &FC00 command would be). Then it dispatches like
+	@ (an &FE00 byte or an &FC00 command would be). After a hold no cycle
+	@ was handled, and the Z80's first one may already have started, so
+	@ bus_release enters at bus_wait_next. Then it dispatches like
 	@ the original: 5 = memory read, 2 = I/O write (both with r1 = the
 	@ address, as the original loads it), anything else waits, and /RESET
 	@ (PB9) low goes to the original's reset test. In: r0 = GPIOB.
@@ -42855,6 +42857,8 @@ bus_wait:
 	and r3, r2, #7
 	cmp r3, #7
 	bne 1b
+	.global bus_wait_next
+bus_wait_next:                              @ entry when no cycle was handled
 2:	ldrh r2, [r0, #0x10]                    @ GPIOB IDR
 	and r3, r2, #7
 	cmp r3, #5
@@ -42868,3 +42872,37 @@ bus_wait:
 	b.w loc_0800e9bc                        @ straight to the read path
 4:	ldrh.w r1, [r0, #0xc10]
 	b.w loc_0800e7d6                        @ straight to the I/O write path
+
+	@ Hand patch (README "Firmware bus loop"): give the bus back without
+	@ letting the control lines float. The original released A0-A15,
+	@ /IORQ, /RD, /WR (PB0-2) and /MREQ (PC0) to inputs and only then
+	@ raised /BUSRQ. Until the Z80 drives them again, one or two clocks
+	@ later, nothing but the STM32's 40k pull-ups held them, and the CPC's
+	@ Gate Array takes a memory cycle with /RD high as a write. Now the
+	@ control lines stay driven high until /BUSAK (PA2) goes high, and are
+	@ released right after it, /MREQ first: the Z80 drives them high from
+	@ that edge and pulls /MREQ low about half a clock later. A0-A15 are
+	@ released first as before (pulled up, /MREQ high). Used by both
+	@ holds (0x0800e77a, 0x0800e904); in both r2 = 0, interrupts are off,
+	@ r0 = GPIOB, lr = GPIOA, sb = 0x10000000.
+	.balign 2
+	.global bus_release
+	.thumb_func
+bus_release:
+	str.w r2, [r0, #0xc00]                  @ A0-A15 to inputs (pulled up)
+	ldr r1, [r0]                            @ GPIOB MODER with PB0-2 as inputs,
+	bic r1, r1, #0x15                       @ written only after /BUSAK
+	ldr.w r2, [r0, #0x400]                  @ GPIOC MODER with PC0 as input
+	bic r2, r2, #1
+	mov.w r3, #0x8000
+	strh r3, [r0, #0x18]                    @ /BUSRQ high, controls still high
+1:	ldrh r3, [lr, #0x10]                    @ until /BUSAK goes high
+	tst.w r3, #4
+	beq 1b
+	str.w r2, [r0, #0x400]                  @ release /MREQ
+	str r1, [r0]                            @ release /IORQ, /RD, /WR
+	ldr.w r3, [sb, #0x410]                  @ as the original: restart the
+	cmp r3, #1                              @ loop after a CPC reset command
+	beq.w loc_0800e69a
+	b.w bus_wait_next                       @ no cycle handled: the Z80's
+	                                        @ first one may already be on
