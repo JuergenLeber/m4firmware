@@ -44,12 +44,30 @@ verify: $(BUILD)/ESPFIRM.BIN
 	cmp $< $(ORIG) && echo "ESPFIRM.BIN: identical to original"
 
 # regenerate src/ and www/ from the original binary (overwrites hand edits!)
+# symbols.txt (hand-written) takes precedence over symbols-sdk.txt (generated)
 disasm:
 	$(TOP)/.venv/bin/python $(TOP)/tools/espdis.py --image $(ORIG) --skip 0x200 \
-		--symbols symbols.txt --outdir src
+		--symbols symbols.txt --symbols symbols-sdk.txt --outdir src
 	$(PYTHON) $(TOP)/tools/webfs.py unpack src/webfs.bin www && rm src/webfs.bin
+
+# names of SDK functions/data, found by matching the SDK libraries the firmware
+# was linked with: ESP8266_NONOS_SDK release/v2.2.x commit 86acbd8 = "2.2.1(cfd48f3)"
+SDK_REPO   := https://github.com/espressif/ESP8266_NONOS_SDK.git
+SDK_COMMIT := 86acbd8c5ead615b2729013ca4efb8e3fa0828b1
+SDK_DIR    := $(TOP)/.sdk/nonos-221-cfd48f3
+SDK_LIBS   := main pp phy net80211 wpa wpa2 wps crypto lwip c gcc driver json upgrade ssl smartconfig airkiss espnow pwm mbedtls
+
+$(SDK_DIR)/lib/libmain.a:
+	rm -rf $(SDK_DIR) && mkdir -p $(SDK_DIR)
+	git -C $(SDK_DIR) init -q && git -C $(SDK_DIR) remote add origin $(SDK_REPO)
+	git -C $(SDK_DIR) fetch -q --filter=blob:none origin release/v2.2.x
+	git -C $(SDK_DIR) checkout -q $(SDK_COMMIT) -- lib
+
+sdk-symbols: $(SDK_DIR)/lib/libmain.a
+	$(PYTHON) $(TOP)/tools/sdkmatch.py --image $(ORIG) --skip 0x200 \
+		$(foreach l,$(SDK_LIBS),--lib $(SDK_DIR)/lib/lib$(l).a) -o symbols-sdk.txt
 
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all verify disasm clean
+.PHONY: all verify disasm sdk-symbols clean

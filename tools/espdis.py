@@ -892,7 +892,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--image", required=True)
     ap.add_argument("--skip", type=lambda x: int(x, 0), default=0)
-    ap.add_argument("--symbols")
+    ap.add_argument("--symbols", action="append", default=[],
+                    help="symbols file(s); earlier files take precedence")
     ap.add_argument("--outdir", required=True)
     ap.add_argument("--entry", action="append", type=lambda x: int(x, 0), default=[])
     args = ap.parse_args()
@@ -905,7 +906,19 @@ def main():
         regions.append(Region(name, a, d, code, sec))
     regions.append(Region("irom0", IROM_BASE, irom, True, ".irom0.text"))
     mem = Memory(regions)
-    syms, forced = load_symbols(args.symbols)
+    syms, forced = {}, {}
+    for path in args.symbols:
+        s2, f2 = load_symbols(path)
+        for k, v in s2.items():
+            syms.setdefault(k, v)
+        for k, v in f2.items():
+            forced.setdefault(k, v)
+    # a name may only be used once (hand-written names win)
+    seen = {}
+    for k in sorted(syms):
+        if syms[k] in seen:
+            syms[k] = f"{syms[k]}_{k:08x}"
+        seen[syms[k]] = k
     tmp = tempfile.mkdtemp(prefix="espdis_")
     for rnd in range(20):
         an = Analyzer(mem, syms, forced)

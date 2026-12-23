@@ -5,7 +5,7 @@
 	.align 4
 	.global dat_40106e00
 dat_40106e00:
-	.word dat_3ffe8000                      # 40106e00
+	.word _data_start                       # 40106e00
 	.align 4
 	.global dat_40106e04
 dat_40106e04:
@@ -661,7 +661,7 @@ dat_401072b4:
 	.align 4
 	.global dat_401072b8
 dat_401072b8:
-	.word fn_4023da50                       # 401072b8
+	.word pp_soft_wdt_stop                  # 401072b8
 	.align 4
 	.global dat_401072bc
 dat_401072bc:
@@ -673,11 +673,11 @@ dat_401072c0:
 	.align 4
 	.global dat_401072c4
 dat_401072c4:
-	.word fn_4023da34                       # 401072c4
+	.word pp_soft_wdt_feed                  # 401072c4
 	.align 4
 	.global dat_401072c8
 dat_401072c8:
-	.word fn_4023da7c                       # 401072c8
+	.word pp_soft_wdt_restart               # 401072c8
 
 	.align 4
 	.global fn_401072cc

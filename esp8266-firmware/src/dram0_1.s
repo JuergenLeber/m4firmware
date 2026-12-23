@@ -2,8 +2,8 @@
 # .dram0.seg1: 0x3ffe8880..0x3ffe959c (3356 bytes)
 
 	.section .dram0.seg1, "aw"
-	.global dat_3ffe8880
-dat_3ffe8880:
+	.global _rodata_start
+_rodata_start:
 	.ascii "2.2.1(cfd48f3)"
 	.byte 0x00, 0x00
 	.global dat_3ffe8890
@@ -959,11 +959,11 @@ dat_3ffe9514:
 dat_3ffe9524:
 	.ascii "ringbuf_free"
 	.byte 0x00
-	.global dat_3ffe9531
-dat_3ffe9531:
+	.global ethzero
+ethzero:
 	.byte 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-	.global dat_3ffe9537
-dat_3ffe9537:
+	.global ethbroadcast
+ethbroadcast:
 	.byte 0xff
 	.word 0xffffffff                       # 3ffe9538
 	.word 0x000000ff                       # 3ffe953c

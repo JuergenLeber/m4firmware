@@ -2,8 +2,8 @@
 # .dram0.seg0: 0x3ffe8000..0x3ffe8874 (2164 bytes)
 
 	.section .dram0.seg0, "aw"
-	.global dat_3ffe8000
-dat_3ffe8000:
+	.global _data_start
+_data_start:
 	.byte 0x1f
 	.global dat_3ffe8001
 dat_3ffe8001:
@@ -49,8 +49,8 @@ dat_3ffe8074:
 	.word 0x00000000                       # 3ffe807c
 	.word 0x00000000                       # 3ffe8080
 	.word 0x00000000                       # 3ffe8084
-	.global dat_3ffe8088
-dat_3ffe8088:
+	.global _impure_ptr
+_impure_ptr:
 	.word dat_3ffe8090                      # 3ffe8088
 	.word 0x00000000                       # 3ffe808c
 	.global dat_3ffe8090
@@ -329,8 +329,8 @@ dat_3ffe844c:
 	.word 0x00000000                       # 3ffe84b4
 	.word dat_3ffe94a0                      # 3ffe84b8
 	.word dat_3ffe94a0                      # 3ffe84bc
-	.global dat_3ffe84c0
-dat_3ffe84c0:
+	.global __ctype_ptr__
+__ctype_ptr__:
 	.word dat_3ffe8b48                      # 3ffe84c0
 	.global dat_3ffe84c4
 dat_3ffe84c4:
@@ -350,21 +350,25 @@ dat_3ffe84c4:
 	.word 0x00000000                       # 3ffe84f8
 	.word 0x00000000                       # 3ffe84fc
 	.word 0x00000000                       # 3ffe8500
-	.global dat_3ffe8504
-dat_3ffe8504:
+	.global soft_wdt_interval
+soft_wdt_interval:
 	.word 0x00186a00                       # 3ffe8504
-	.global dat_3ffe8508
-dat_3ffe8508:
+	.global NoiseTimerInterval
+NoiseTimerInterval:
 	.word 0x00170064                       # 3ffe8508
 	.word 0x000927c0                       # 3ffe850c
-	.global dat_3ffe8510
-dat_3ffe8510:
+	.global sleep_start_wait_time
+sleep_start_wait_time:
 	.word 0x000000f0                       # 3ffe8510
 	.word 0x3ffea154                       # 3ffe8514
+	.global CanDoFreqCal
+CanDoFreqCal:
 	.byte 0x01
-	.global dat_3ffe8519
-dat_3ffe8519:
+	.global test_freq_val_first
+test_freq_val_first:
 	.byte 0x01, 0x00, 0x00
+	.global tcb
+tcb:
 	.word 0x3fffdcb0                       # 3ffe851c
 	.global dat_3ffe8520
 dat_3ffe8520:
@@ -561,11 +565,11 @@ dat_3ffe87b4:
 	.global dat_3ffe87b8
 dat_3ffe87b8:
 	.word 0x00000002                       # 3ffe87b8
-	.global dat_3ffe87bc
-dat_3ffe87bc:
+	.global TmpSTAAPCloseAP
+TmpSTAAPCloseAP:
 	.word 0x00000001                       # 3ffe87bc
-	.global dat_3ffe87c0
-dat_3ffe87c0:
+	.global TestStaFreqCalValOK
+TestStaFreqCalValOK:
 	.word 0x00000001                       # 3ffe87c0
 	.global dat_3ffe87c4
 dat_3ffe87c4:
@@ -592,22 +596,26 @@ dat_3ffe87e0:
 	.global dat_3ffe87e4
 dat_3ffe87e4:
 	.word 0x000000ff                       # 3ffe87e4
-	.global dat_3ffe87e8
-dat_3ffe87e8:
+	.global default_hostname
+default_hostname:
 	.word 0x00000001                       # 3ffe87e8
 	.global dat_3ffe87ec
 dat_3ffe87ec:
 	.word 0x00000001                       # 3ffe87ec
+	.global bin_sum_len
+bin_sum_len:
 	.word 0xffffffff                       # 3ffe87f0
-	.global dat_3ffe87f4
-dat_3ffe87f4:
+	.global timer2_ms_flag
+timer2_ms_flag:
 	.byte 0x01
-	.global dat_3ffe87f5
-dat_3ffe87f5:
+	.global dhcps_flag
+dhcps_flag:
 	.byte 0x01
-	.global dat_3ffe87f6
-dat_3ffe87f6:
+	.global dhcpc_flag
+dhcpc_flag:
 	.byte 0x01, 0x01
+	.global reconnect_internal
+reconnect_internal:
 	.word 0x00000001                       # 3ffe87f8
 	.global dat_3ffe87fc
 dat_3ffe87fc:
@@ -615,24 +623,24 @@ dat_3ffe87fc:
 	.global dat_3ffe8800
 dat_3ffe8800:
 	.byte 0x55, 0x00
-	.global dat_3ffe8802
-dat_3ffe8802:
+	.global tx_rf_ana_gain
+tx_rf_ana_gain:
 	.byte 0xf0, 0x0b
 	.global dat_3ffe8804
 dat_3ffe8804:
-	.word fn_402546b0                       # 3ffe8804
-	.word fn_40255888                       # 3ffe8808
-	.word fn_4025457c                       # 3ffe880c
-	.word fn_4025db7c                       # 3ffe8810
+	.word chip_v6_rf_init                   # 3ffe8804
+	.word chip_v6_set_chanfreq              # 3ffe8808
+	.word chip_v6_set_chan                  # 3ffe880c
+	.word chip_v6_unset_chanfreq            # 3ffe8810
 	.word 0x400060ec                       # 3ffe8814
 	.word 0x400060d0                       # 3ffe8818
-	.word fn_4025778c                       # 3ffe881c
-	.word fn_4025db74                       # 3ffe8820
+	.word chip_v6_initialize_bb             # 3ffe881c
+	.word chip_v6_set_sense                 # 3ffe8820
 	.word 0x00000000                       # 3ffe8824
 	.word 0x00000000                       # 3ffe8828
 	.word 0x00000000                       # 3ffe882c
-	.global dat_3ffe8830
-dat_3ffe8830:
+	.global rx_gain_swp
+rx_gain_swp:
 	.word 0x04000000                       # 3ffe8830
 	.word 0x24002000                       # 3ffe8834
 	.word 0x2c002800                       # 3ffe8838
@@ -641,12 +649,14 @@ dat_3ffe8830:
 	.word 0x68006400                       # 3ffe8844
 	.word 0x74007000                       # 3ffe8848
 	.word 0x7c007800                       # 3ffe884c
+	.global test_rffreq_txcap
+test_rffreq_txcap:
 	.word 0x00030307                       # 3ffe8850
-	.global dat_3ffe8854
-dat_3ffe8854:
+	.global rfcal_bb_atten_init
+rfcal_bb_atten_init:
 	.word 0x0000003c                       # 3ffe8854
-	.global dat_3ffe8858
-dat_3ffe8858:
+	.global chip_version
+chip_version:
 	.word 0xffffffff                       # 3ffe8858
 	.global dat_3ffe885c
 dat_3ffe885c:
@@ -658,12 +668,12 @@ dat_3ffe8864:
 	.global dat_3ffe8868
 dat_3ffe8868:
 	.word 0x00000400                       # 3ffe8868
-	.global dat_3ffe886c
-dat_3ffe886c:
+	.global dhcps_lease_time
+dhcps_lease_time:
 	.word 0x00000078                       # 3ffe886c
 	.global dat_3ffe8870
 dat_3ffe8870:
 	.byte 0xff
-	.global dat_3ffe8871
-dat_3ffe8871:
+	.global _data_end
+_data_end:
 	.byte 0x00, 0x00, 0x00

@@ -13,7 +13,7 @@ dat_40100000:
 call_user_start:
 	l32r a2, dat_40100000                   # 40100004
 	wsr.vecbase a2                          # 40100007
-	call0 fn_40104890                       # 4010000a
+	call0 call_user_start_local             # 4010000a
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
@@ -80,7 +80,7 @@ fn_40100070:
 	.align 4
 	.global dat_40100090
 dat_40100090:
-	.word dat_3ffe8088                      # 40100090
+	.word _impure_ptr                       # 40100090
 	.align 4
 	.global dat_40100094
 dat_40100094:
@@ -136,7 +136,7 @@ dat_401000c4:
 	.align 4
 	.global dat_401000c8
 dat_401000c8:
-	.word dat_3ffe84c0                      # 401000c8
+	.word __ctype_ptr__                     # 401000c8
 	.align 4
 	.global dat_401000cc
 dat_401000cc:
@@ -163,56 +163,56 @@ dat_401000e0:
 	.word 0x00ffffff                       # 401000e0
 
 	.align 4
-	.global fn_401000e4
-	.type fn_401000e4, @function
-fn_401000e4:
+	.global atoi
+	.type atoi, @function
+atoi:
 	addi a1, a1, -16                        # 401000e4
 	movi.n a3, 0                            # 401000e7
 	movi.n a4, 10                           # 401000e9
 	s32i.n a0, a1, 12                       # 401000eb
-	call0 fn_40100b8c                       # 401000ed
+	call0 execve                            # 401000ed
 	l32i.n a0, a1, 12                       # 401000f0
 	addi a1, a1, 16                         # 401000f2
 	ret.n                                   # 401000f5
 	.byte 0x00
 
 	.align 4
-	.global fn_401000f8
-	.type fn_401000f8, @function
-fn_401000f8:
+	.global _atoi_r
+	.type _atoi_r, @function
+_atoi_r:
 	addi a1, a1, -16                        # 401000f8
 	movi.n a4, 0                            # 401000fb
 	movi.n a5, 10                           # 401000fd
 	s32i.n a0, a1, 12                       # 401000ff
-	call0 fn_40100a4c                       # 40100101
+	call0 _execve_r                         # 40100101
 	l32i.n a0, a1, 12                       # 40100104
 	addi a1, a1, 16                         # 40100106
 	ret.n                                   # 40100109
 	.byte 0x00
 
 	.align 4
-	.global fn_4010010c
-	.type fn_4010010c, @function
-fn_4010010c:
+	.global gmtime
+	.type gmtime, @function
+gmtime:
 	l32r a3, dat_40100090                   # 4010010c
 	addi a1, a1, -16                        # 4010010f
 	l32i.n a3, a3, 0                        # 40100112
 	s32i.n a0, a1, 12                       # 40100114
 	addi a3, a3, 124                        # 40100116
-	call0 fn_40100124                       # 40100119
+	call0 gmtime_r                          # 40100119
 	l32i.n a0, a1, 12                       # 4010011c
 	addi a1, a1, 16                         # 4010011e
 	ret.n                                   # 40100121
 	.byte 0x00
 
 	.align 4
-	.global fn_40100124
-	.type fn_40100124, @function
-fn_40100124:
+	.global gmtime_r
+	.type gmtime_r, @function
+gmtime_r:
 	addi a1, a1, -16                        # 40100124
 	movi a4, 1                              # 40100127
 	s32i a0, a1, 12                         # 4010012a
-	call0 fn_40100758                       # 4010012d
+	call0 _mktm_r                           # 4010012d
 	l32i a0, a1, 12                         # 40100130
 	addi a1, a1, 16                         # 40100133
 	ret.n                                   # 40100136
@@ -232,7 +232,7 @@ fn_40100138:
 	movi.n a3, 59                           # 4010014c
 	bgeu a3, a2, loc_40100175               # 4010014e
 	movi.n a3, 60                           # 40100151
-	call0 fn_40100bac                       # 40100153
+	call0 div                               # 40100153
 	s32i.n a2, a1, 0                        # 40100156
 	s32i.n a3, a1, 4                        # 40100158
 	l32i.n a5, a13, 4                       # 4010015a
@@ -255,7 +255,7 @@ loc_40100175:
 	movi a3, 59                             # 40100178
 	bgeu a3, a2, loc_401001a5               # 4010017b
 	movi a3, 60                             # 4010017e
-	call0 fn_40100bac                       # 40100181
+	call0 div                               # 40100181
 	s32i.n a2, a1, 0                        # 40100184
 	s32i.n a3, a1, 4                        # 40100186
 	l32i.n a5, a13, 8                       # 40100188
@@ -279,7 +279,7 @@ loc_401001a5:
 	movi a3, 23                             # 401001a8
 	bgeu a3, a2, loc_401001d5               # 401001ab
 	movi a3, 24                             # 401001ae
-	call0 fn_40100bac                       # 401001b1
+	call0 div                               # 401001b1
 	s32i.n a2, a1, 0                        # 401001b4
 	s32i.n a3, a1, 4                        # 401001b6
 	l32i.n a5, a13, 12                      # 401001b8
@@ -303,7 +303,7 @@ loc_401001d5:
 	movi a3, 11                             # 401001d8
 	bgeu a3, a2, loc_40100202               # 401001db
 	movi a3, 12                             # 401001de
-	call0 fn_40100bac                       # 401001e1
+	call0 div                               # 401001e1
 	s32i.n a2, a1, 0                        # 401001e4
 	s32i.n a3, a1, 4                        # 401001e6
 	l32i.n a5, a13, 20                      # 401001e8
@@ -328,14 +328,14 @@ loc_40100202:
 	bnez.n a2, loc_4010022d                 # 4010020b
 	mov.n a2, a12                           # 4010020d
 	movi a3, 100                            # 4010020f
-	call0 fn_40106d7c                       # 40100212
+	call0 __modsi3                          # 40100212
 	movi.n a5, 29                           # 40100215
 	bnez.n a2, loc_4010022d                 # 40100217
 	movi a2, 0x76c                          # 40100219
 	movi a3, 0x190                          # 4010021c
 	add.n a2, a12, a2                       # 4010021f
 	s32i.n a5, a1, 16                       # 40100221
-	call0 fn_40106d7c                       # 40100223
+	call0 __modsi3                          # 40100223
 	l32i.n a5, a1, 16                       # 40100226
 	movi.n a3, 28                           # 40100228
 	movnez a5, a3, a2                       # 4010022a
@@ -369,13 +369,13 @@ loc_40100245:
 	bnez.n a3, loc_4010027d                 # 4010025f
 	movi a3, 100                            # 40100261
 	s32i.n a6, a1, 16                       # 40100264
-	call0 fn_40106d7c                       # 40100266
+	call0 __modsi3                          # 40100266
 	movi.n a5, 29                           # 40100269
 	l32i.n a6, a1, 16                       # 4010026b
 	bnez.n a2, loc_4010027d                 # 4010026d
 	add a2, a6, a15                         # 4010026f
 	movi a3, 0x190                          # 40100272
-	call0 fn_40106d7c                       # 40100275
+	call0 __modsi3                          # 40100275
 	movi.n a5, 28                           # 40100278
 	moveqz a5, a14, a2                      # 4010027a
 	.global loc_4010027d
@@ -415,13 +415,13 @@ loc_4010029c:
 	bnez.n a3, loc_401002d5                 # 401002b7
 	movi a3, 100                            # 401002b9
 	s32i.n a6, a1, 16                       # 401002bc
-	call0 fn_40106d7c                       # 401002be
+	call0 __modsi3                          # 401002be
 	movi.n a5, 29                           # 401002c1
 	l32i.n a6, a1, 16                       # 401002c3
 	bnez.n a2, loc_401002d5                 # 401002c5
 	add a2, a6, a15                         # 401002c7
 	movi a3, 0x190                          # 401002ca
-	call0 fn_40106d7c                       # 401002cd
+	call0 __modsi3                          # 401002cd
 	movi.n a5, 28                           # 401002d0
 	moveqz a5, a14, a2                      # 401002d2
 	.global loc_401002d5
@@ -490,12 +490,12 @@ fn_40100300:
 	bnez.n a2, loc_4010036e                 # 40100353
 	mov.n a2, a14                           # 40100355
 	movi a3, 100                            # 40100357
-	call0 fn_40106d7c                       # 4010035a
+	call0 __modsi3                          # 4010035a
 	bnez.n a2, loc_4010036c                 # 4010035d
 	movi a2, 0x76c                          # 4010035f
 	add.n a2, a14, a2                       # 40100362
 	movi a3, 0x190                          # 40100364
-	call0 fn_40106d7c                       # 40100367
+	call0 __modsi3                          # 40100367
 	bnez.n a2, loc_4010036e                 # 4010036a
 	.global loc_4010036c
 loc_4010036c:
@@ -521,14 +521,14 @@ loc_40100385:
 	mov.n a2, a5                            # 4010038d
 	movi a3, 100                            # 4010038f
 	s32i.n a5, a1, 8                        # 40100392
-	call0 fn_40106d7c                       # 40100394
+	call0 __modsi3                          # 40100394
 	movi a3, 0x16e                          # 40100397
 	l32i.n a5, a1, 8                        # 4010039a
 	bnez.n a2, loc_401003b4                 # 4010039c
 	movi a3, 0x76c                          # 4010039e
 	add.n a2, a5, a3                        # 401003a1
 	movi a3, 0x190                          # 401003a3
-	call0 fn_40106d7c                       # 401003a6
+	call0 __modsi3                          # 401003a6
 	movi a3, 0x16d                          # 401003a9
 	movi a4, 0x16e                          # 401003ac
 	l32i.n a5, a1, 8                        # 401003af
@@ -556,14 +556,14 @@ loc_401003cb:
 	or a2, a5, a5                           # 401003d4
 	movi a3, 100                            # 401003d7
 	s32i.n a5, a1, 8                        # 401003da
-	call0 fn_40106d7c                       # 401003dc
+	call0 __modsi3                          # 401003dc
 	movi a3, 0x16e                          # 401003df
 	l32i.n a5, a1, 8                        # 401003e2
 	bnez.n a2, loc_401003fc                 # 401003e4
 	movi a3, 0x76c                          # 401003e6
 	add.n a2, a5, a3                        # 401003e9
 	movi a3, 0x190                          # 401003eb
-	call0 fn_40106d7c                       # 401003ee
+	call0 __modsi3                          # 401003ee
 	movi a3, 0x16d                          # 401003f1
 	movi a4, 0x16e                          # 401003f4
 	l32i.n a5, a1, 8                        # 401003f7
@@ -586,14 +586,14 @@ loc_40100410:
 	bnez a2, loc_4010043d                   # 40100413
 	or a2, a14, a14                         # 40100416
 	movi a3, 100                            # 40100419
-	call0 fn_40106d7c                       # 4010041c
+	call0 __modsi3                          # 4010041c
 	movi a4, 0x16e                          # 4010041f
 	bnez.n a2, loc_40100440                 # 40100422
 	movi a2, 0x76c                          # 40100424
 	movi a3, 0x190                          # 40100427
 	add.n a2, a14, a2                       # 4010042a
 	s32i.n a4, a1, 12                       # 4010042c
-	call0 fn_40106d7c                       # 4010042e
+	call0 __modsi3                          # 4010042e
 	l32i.n a4, a1, 12                       # 40100431
 	movi a3, 0x16d                          # 40100433
 	movnez a4, a3, a2                       # 40100436
@@ -731,7 +731,7 @@ loc_40100515:
 	movi a4, 0x16c                          # 40100527
 	bnez a3, loc_40100594                   # 4010052a
 	movi a3, 100                            # 4010052d
-	call0 fn_40106d7c                       # 40100530
+	call0 __modsi3                          # 40100530
 	movi a4, 0x16d                          # 40100533
 	bnez a2, loc_40100594                   # 40100536
 	l32i.n a5, a1, 4                        # 40100539
@@ -739,7 +739,7 @@ loc_40100515:
 	movi a3, 0x190                          # 4010053e
 	add.n a2, a5, a2                        # 40100541
 	s32i.n a4, a1, 12                       # 40100543
-	call0 fn_40106d7c                       # 40100545
+	call0 __modsi3                          # 40100545
 	l32i.n a4, a1, 12                       # 40100548
 	movi a3, 0x16c                          # 4010054a
 	movnez a4, a3, a2                       # 4010054d
@@ -753,7 +753,7 @@ loc_40100554:
 	l32i a2, a1, 4                          # 4010055d
 	movi a3, 100                            # 40100560
 	s32i.n a5, a1, 8                        # 40100563
-	call0 fn_40106d7c                       # 40100565
+	call0 __modsi3                          # 40100565
 	movi a4, 0x16e                          # 40100568
 	l32i.n a5, a1, 8                        # 4010056b
 	bnez.n a2, loc_40100588                 # 4010056d
@@ -762,7 +762,7 @@ loc_40100554:
 	add.n a2, a3, a2                        # 40100574
 	movi a3, 0x190                          # 40100576
 	s32i.n a4, a1, 12                       # 40100579
-	call0 fn_40106d7c                       # 4010057b
+	call0 __modsi3                          # 4010057b
 	l32i.n a4, a1, 12                       # 4010057e
 	movi a3, 0x16d                          # 40100580
 	l32i.n a5, a1, 8                        # 40100583
@@ -799,7 +799,7 @@ loc_401005a4:
 	addi.n a2, a13, 4                       # 401005ab
 	s32i.n a5, a12, 32                      # 401005ad
 	movi.n a3, 7                            # 401005af
-	call0 fn_40106d7c                       # 401005b1
+	call0 __modsi3                          # 401005b1
 	bltz a2, loc_401005ba                   # 401005b4
 	j loc_401005bc                          # 401005b7
 	.global loc_401005ba
@@ -869,11 +869,11 @@ loc_401005fc:
 	movi a3, 100                            # 40100636
 	mov.n a2, a15                           # 40100639
 	s32i.n a6, a1, 28                       # 4010063b
-	call0 fn_40106d7c                       # 4010063d
+	call0 __modsi3                          # 4010063d
 	s32i.n a2, a1, 0                        # 40100640
 	movi a3, 0x190                          # 40100642
 	mov.n a2, a15                           # 40100645
-	call0 fn_40106d7c                       # 40100647
+	call0 __modsi3                          # 40100647
 	l32i.n a5, a1, 32                       # 4010064a
 	movi.n a3, 1                            # 4010064c
 	mov.n a14, a5                           # 4010064e
@@ -954,7 +954,7 @@ loc_401006cb:
 	s32i.n a8, a1, 20                       # 401006d7
 	s32i.n a9, a1, 12                       # 401006d9
 	s32i.n a10, a1, 24                      # 401006db
-	call0 fn_40106d7c                       # 401006dd
+	call0 __modsi3                          # 401006dd
 	l32i.n a3, a12, 20                      # 401006e0
 	l32i.n a7, a1, 16                       # 401006e2
 	sub a2, a3, a2                          # 401006e4
@@ -1020,9 +1020,9 @@ loc_40100742:
 	.byte 0x00
 
 	.align 4
-	.global fn_40100758
-	.type fn_40100758, @function
-fn_40100758:
+	.global _mktm_r
+	.type _mktm_r, @function
+_mktm_r:
 	addi a1, a1, -48                        # 40100758
 	s32i.n a0, a1, 44                       # 4010075b
 	s32i.n a4, a1, 8                        # 4010075d
@@ -1043,7 +1043,7 @@ fn_40100758:
 	l32r a3, dat_401000a4                   # 4010077f
 	mov.n a12, a2                           # 40100782
 	mov.n a2, a15                           # 40100784
-	call0 fn_40106d7c                       # 40100786
+	call0 __modsi3                          # 40100786
 	mov.n a15, a2                           # 40100789
 	l32r a2, dat_401000a4                   # 4010078b
 	j loc_40100797                          # 4010078e
@@ -1062,7 +1062,7 @@ loc_40100797:
 	l32r a3, dat_401000b8                   # 401007a6
 	s32i.n a2, a14, 8                       # 401007a9
 	mov.n a2, a15                           # 401007ab
-	call0 fn_40106d7c                       # 401007ad
+	call0 __modsi3                          # 401007ad
 	movi.n a3, 60                           # 401007b0
 	mov.n a15, a2                           # 401007b2
 	l32r a0, dat_401000b4                   # 401007b4
@@ -1070,11 +1070,11 @@ loc_40100797:
 	s32i.n a2, a14, 4                       # 401007ba
 	movi.n a3, 60                           # 401007bc
 	mov.n a2, a15                           # 401007be
-	call0 fn_40106d7c                       # 401007c0
+	call0 __modsi3                          # 401007c0
 	s32i.n a2, a14, 0                       # 401007c3
 	movi.n a3, 7                            # 401007c5
 	addi.n a2, a12, 4                       # 401007c7
-	call0 fn_40106d7c                       # 401007c9
+	call0 __modsi3                          # 401007c9
 	bltz a2, loc_401007d2                   # 401007cc
 	j loc_401007d4                          # 401007cf
 	.global loc_401007d2
@@ -1092,14 +1092,14 @@ loc_401007de:
 	bnez a2, loc_401007f1                   # 401007e1
 	movi a3, 100                            # 401007e4
 	or a2, a13, a13                         # 401007e7
-	call0 fn_40106d7c                       # 401007ea
+	call0 __modsi3                          # 401007ea
 	movi.n a3, 1                            # 401007ed
 	bnez.n a2, loc_40100800                 # 401007ef
 	.global loc_401007f1
 loc_401007f1:
 	movi a3, 0x190                          # 401007f1
 	or a2, a13, a13                         # 401007f4
-	call0 fn_40106d7c                       # 401007f7
+	call0 __modsi3                          # 401007f7
 	movi a3, 1                              # 401007fa
 	movnez a3, a15, a2                      # 401007fd
 	.global loc_40100800
@@ -1119,14 +1119,14 @@ loc_40100816:
 	bnez.n a2, loc_40100829                 # 4010081b
 	movi a3, 100                            # 4010081d
 	mov.n a2, a13                           # 40100820
-	call0 fn_40106d7c                       # 40100822
+	call0 __modsi3                          # 40100822
 	movi.n a3, 1                            # 40100825
 	bnez.n a2, loc_40100836                 # 40100827
 	.global loc_40100829
 loc_40100829:
 	movi a3, 0x190                          # 40100829
 	mov.n a2, a13                           # 4010082c
-	call0 fn_40106d7c                       # 4010082e
+	call0 __modsi3                          # 4010082e
 	movi.n a3, 1                            # 40100831
 	movnez a3, a15, a2                      # 40100833
 	.global loc_40100836
@@ -1237,10 +1237,10 @@ loc_401008ec:
 	l32r a3, dat_401000b8                   # 401008ec
 	or a2, a4, a4                           # 401008ef
 	s32i.n a4, a1, 12                       # 401008f2
-	call0 fn_40106d7c                       # 401008f4
+	call0 __modsi3                          # 401008f4
 	movi.n a3, 60                           # 401008f7
 	mov.n a13, a2                           # 401008f9
-	call0 fn_40106d7c                       # 401008fb
+	call0 __modsi3                          # 401008fb
 	l32i.n a12, a14, 0                      # 401008fe
 	movi.n a3, 60                           # 40100900
 	sub a12, a12, a2                        # 40100902
@@ -1380,7 +1380,7 @@ loc_401009ea:
 	movi a2, 0x76b                          # 401009f9
 	movi a3, 100                            # 401009fc
 	add.n a2, a12, a2                       # 401009ff
-	call0 fn_40106d7c                       # 40100a01
+	call0 __modsi3                          # 40100a01
 	movi.n a3, 1                            # 40100a04
 	bnez.n a2, loc_40100a1d                 # 40100a06
 	.global loc_40100a08
@@ -1388,7 +1388,7 @@ loc_40100a08:
 	movi a2, 0x76b                          # 40100a08
 	movi a3, 0x190                          # 40100a0b
 	add a2, a12, a2                         # 40100a0e
-	call0 fn_40106d7c                       # 40100a11
+	call0 __modsi3                          # 40100a11
 	movi a3, 0                              # 40100a14
 	movi a4, 1                              # 40100a17
 	moveqz a3, a4, a2                       # 40100a1a
@@ -1425,9 +1425,9 @@ loc_40100a3a:
 	.byte 0x00
 
 	.align 4
-	.global fn_40100a4c
-	.type fn_40100a4c, @function
-fn_40100a4c:
+	.global _execve_r
+	.type _execve_r, @function
+_execve_r:
 	addi a1, a1, -64                        # 40100a4c
 	s32i.n a2, a1, 4                        # 40100a4f
 	l32r a2, dat_401000c8                   # 40100a51
@@ -1603,9 +1603,9 @@ loc_40100b7a:
 	.byte 0x00
 
 	.align 4
-	.global fn_40100b8c
-	.type fn_40100b8c, @function
-fn_40100b8c:
+	.global execve
+	.type execve, @function
+execve:
 	mov.n a7, a2                            # 40100b8c
 	l32r a2, dat_40100090                   # 40100b8e
 	mov.n a6, a3                            # 40100b91
@@ -1615,16 +1615,16 @@ fn_40100b8c:
 	mov.n a3, a7                            # 40100b9a
 	mov.n a4, a6                            # 40100b9c
 	s32i a0, a1, 12                         # 40100b9e
-	call0 fn_40100a4c                       # 40100ba1
+	call0 _execve_r                         # 40100ba1
 	l32i.n a0, a1, 12                       # 40100ba4
 	addi a1, a1, 16                         # 40100ba6
 	ret.n                                   # 40100ba9
 	.byte 0x00
 
 	.align 4
-	.global fn_40100bac
-	.type fn_40100bac, @function
-fn_40100bac:
+	.global div
+	.type div, @function
+div:
 	addi a1, a1, -32                        # 40100bac
 	s32i a0, a1, 28                         # 40100baf
 	s32i a12, a1, 24                        # 40100bb2
@@ -1637,7 +1637,7 @@ fn_40100bac:
 	mov.n a3, a13                           # 40100bc4
 	mov.n a12, a2                           # 40100bc6
 	mov.n a2, a14                           # 40100bc8
-	call0 fn_40106d7c                       # 40100bca
+	call0 __modsi3                          # 40100bca
 	mov.n a3, a2                            # 40100bcd
 	bltz a14, loc_40100bdd                  # 40100bcf
 	bgez a2, loc_40100be4                   # 40100bd2
@@ -1704,7 +1704,7 @@ dat_40100c2c:
 	.align 4
 	.global dat_40100c30
 dat_40100c30:
-	.word dat_3ffe8504                      # 40100c30
+	.word soft_wdt_interval                 # 40100c30
 	.align 4
 	.global dat_40100c34
 dat_40100c34:
@@ -1716,12 +1716,12 @@ dat_40100c38:
 	.align 4
 	.global dat_40100c3c
 dat_40100c3c:
-	.word fn_4024f674                       # 40100c3c
+	.word system_restart_local              # 40100c3c
 
 	.align 4
-	.global fn_40100c40
-	.type fn_40100c40, @function
-fn_40100c40:
+	.global pp_soft_wdt_feed_local
+	.type pp_soft_wdt_feed_local, @function
+pp_soft_wdt_feed_local:
 	l32r a2, dat_40100c24                   # 40100c40
 	rsr.exccause a8                         # 40100c43
 	addi a1, a1, -32                        # 40100c46
@@ -1747,14 +1747,14 @@ fn_40100c40:
 	movi.n a4, 28                           # 40100c7a
 	s32i a9, a0, 0x130                      # 40100c7c
 	s32i.n a9, a1, 0                        # 40100c7f
-	call0 fn_401057b8                       # 40100c81
+	call0 system_rtc_mem_write              # 40100c81
 	l32r a0, dat_40100c34                   # 40100c84
 	callx0 a0                               # 40100c87
 	l32r a2, dat_40100c2c                   # 40100c8a
 	l32i.n a2, a2, 0                        # 40100c8d
 	l32r a0, dat_40100c38                   # 40100c8f
 	callx0 a0                               # 40100c92
-	call0 fn_401047dc                       # 40100c95
+	call0 Cache_Read_Enable_New             # 40100c95
 	l32r a0, dat_40100c3c                   # 40100c98
 	callx0 a0                               # 40100c9b
 	j loc_40100ccb                          # 40100c9e
@@ -1767,15 +1767,15 @@ loc_40100ca1:
 	movi.n a4, 28                           # 40100cad
 	s32i.n a3, a1, 0                        # 40100caf
 	mov.n a3, a1                            # 40100cb1
-	call0 fn_401057b8                       # 40100cb3
+	call0 system_rtc_mem_write              # 40100cb3
 	l32r a2, dat_40100c30                   # 40100cb6
 	l32i.n a2, a2, 0                        # 40100cb9
-	call0 fn_401023c8                       # 40100cbb
+	call0 wDev_MacTim1Arm                   # 40100cbb
 	movi.n a2, 12                           # 40100cbe
 	l32r a4, dat_40100c24                   # 40100cc0
 	movi.n a3, 1                            # 40100cc3
 	s8i a3, a4, 0                           # 40100cc5
-	call0 fn_40101358                       # 40100cc8
+	call0 pp_post                           # 40100cc8
 	.global loc_40100ccb
 loc_40100ccb:
 	l32i.n a0, a1, 28                       # 40100ccb
@@ -1788,9 +1788,9 @@ dat_40100cd4:
 	.word 0x40000f80                       # 40100cd4
 
 	.align 4
-	.global fn_40100cd8
-	.type fn_40100cd8, @function
-fn_40100cd8:
+	.global ppProcessTxQ
+	.type ppProcessTxQ, @function
+ppProcessTxQ:
 	addi a1, a1, -16                        # 40100cd8
 	s32i a13, a1, 8                         # 40100cdb
 	s32i a12, a1, 4                         # 40100cde
@@ -1799,7 +1799,7 @@ fn_40100cd8:
 	l32r a0, dat_40100c34                   # 40100ce6
 	callx0 a0                               # 40100ce9
 	mov.n a2, a12                           # 40100cec
-	call0 fn_40103194                       # 40100cee
+	call0 lmacIsIdle                        # 40100cee
 	bnez.n a2, loc_40100cfe                 # 40100cf1
 	l32r a0, dat_40100cd4                   # 40100cf3
 	callx0 a0                               # 40100cf6
@@ -1834,7 +1834,7 @@ loc_40100d31:
 	callx0 a0                               # 40100d34
 	mov.n a3, a12                           # 40100d37
 	mov.n a2, a13                           # 40100d39
-	call0 fn_401045e8                       # 40100d3b
+	call0 lmacTxFrame                       # 40100d3b
 	movi.n a2, 0                            # 40100d3e
 	.global loc_40100d40
 loc_40100d40:
@@ -1846,9 +1846,9 @@ loc_40100d40:
 	.byte 0x00
 
 	.align 4
-	.global fn_40100d4c
-	.type fn_40100d4c, @function
-fn_40100d4c:
+	.global ppFetchTxQFirstAvail
+	.type ppFetchTxQFirstAvail, @function
+ppFetchTxQFirstAvail:
 	bgeui a2, 8, loc_40100d7b               # 40100d4c
 	l32r a4, dat_40100c30                   # 40100d4f
 	l32i.n a4, a4, 16                       # 40100d52
@@ -1887,9 +1887,9 @@ loc_40100d88:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40100d8c
-	.type fn_40100d8c, @function
-fn_40100d8c:
+	.global ppDequeueTxQ
+	.type ppDequeueTxQ, @function
+ppDequeueTxQ:
 	bgeui a2, 8, loc_40100dae               # 40100d8c
 	l32r a4, dat_40100c30                   # 40100d8f
 	l32i.n a4, a4, 16                       # 40100d92
@@ -1916,9 +1916,9 @@ loc_40100db0:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40100db4
-	.type fn_40100db4, @function
-fn_40100db4:
+	.global ppRollBackTxQ
+	.type ppRollBackTxQ, @function
+ppRollBackTxQ:
 	l32i.n a4, a2, 36                       # 40100db4
 	l32r a6, dat_40100c30                   # 40100db6
 	l32i.n a4, a4, 0                        # 40100db9
@@ -1941,9 +1941,9 @@ loc_40100dd5:
 	.byte 0x00
 
 	.align 4
-	.global fn_40100dd8
-	.type fn_40100dd8, @function
-fn_40100dd8:
+	.global ppRecordBarRRC
+	.type ppRecordBarRRC, @function
+ppRecordBarRRC:
 	l32r a4, dat_40100c30                   # 40100dd8
 	l32i.n a4, a4, 16                       # 40100ddb
 	slli a5, a2, 5                          # 40100ddd
@@ -1953,9 +1953,9 @@ fn_40100dd8:
 	.byte 0x00
 
 	.align 4
-	.global fn_40100de8
-	.type fn_40100de8, @function
-fn_40100de8:
+	.global ppTxqUpdateBitmap
+	.type ppTxqUpdateBitmap, @function
+ppTxqUpdateBitmap:
 	l32r a8, dat_40100c30                   # 40100de8
 	l32i.n a8, a8, 16                       # 40100deb
 	slli a9, a2, 5                          # 40100ded
@@ -1986,9 +1986,9 @@ dat_40100e10:
 	.word 0x400024cc                       # 40100e10
 
 	.align 4
-	.global fn_40100e14
-	.type fn_40100e14, @function
-fn_40100e14:
+	.global ppEnqueueTxDone
+	.type ppEnqueueTxDone, @function
+ppEnqueueTxDone:
 	addi a1, a1, -16                        # 40100e14
 	s32i.n a0, a1, 0                        # 40100e17
 	bnez.n a2, loc_40100e2d                 # 40100e19
@@ -2015,9 +2015,9 @@ loc_40100e2d:
 	ret.n                                   # 40100e46
 
 	.align 4
-	.global fn_40100e48
-	.type fn_40100e48, @function
-fn_40100e48:
+	.global ppEnqueueRxq
+	.type ppEnqueueRxq, @function
+ppEnqueueRxq:
 	l32r a4, dat_40100c30                   # 40100e48
 	addi a3, a2, 32                         # 40100e4b
 	l32i.n a4, a4, 16                       # 40100e4e
@@ -2097,12 +2097,12 @@ loc_40100ebc:
 loc_40100ece:
 	or a2, a12, a12                         # 40100ece
 	s32i a0, a12, 32                        # 40100ed1
-	call0 fn_40104090                       # 40100ed4
+	call0 lmacMSDUAged                      # 40100ed4
 	beqz a2, loc_40100ead                   # 40100ed7
 	mov.n a3, a12                           # 40100eda
 	l32i.n a2, a1, 0                        # 40100edc
 	movi.n a4, 0                            # 40100ede
-	call0 fn_40103968                       # 40100ee0
+	call0 lmacDiscardAgedMSDU               # 40100ee0
 	l32r a5, dat_40100c30                   # 40100ee3
 	l32i.n a5, a5, 16                       # 40100ee6
 	add.n a5, a5, a13                       # 40100ee8
@@ -2276,7 +2276,7 @@ loc_4010100d:
 	movi.n a2, 8                            # 40101043
 	and a4, a4, a6                          # 40101045
 	s32i.n a4, a0, 0                        # 40101048
-	call0 fn_40101358                       # 4010104a
+	call0 pp_post                           # 4010104a
 	l32i.n a2, a1, 12                       # 4010104d
 	l32i.n a4, a1, 0                        # 4010104f
 	movi.n a8, -1                           # 40101051
@@ -2589,7 +2589,7 @@ loc_401012c3:
 	l32i.n a2, a12, 36                      # 40101309
 	l32i.n a2, a2, 4                        # 4010130b
 	extui a2, a2, 20, 3                     # 4010130d
-	call0 fn_40101358                       # 40101310
+	call0 pp_post                           # 40101310
 	movi.n a0, 0                            # 40101313
 	j loc_40101267                          # 40101315
 	.global loc_40101318
@@ -2611,9 +2611,9 @@ loc_40101329:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40101330
-	.type fn_40101330, @function
-fn_40101330:
+	.global ppDiscardMPDU
+	.type ppDiscardMPDU, @function
+ppDiscardMPDU:
 	movi.n a4, 0                            # 40101330
 	addi a1, a1, -16                        # 40101332
 	s32i.n a0, a1, 0                        # 40101335
@@ -2621,9 +2621,9 @@ fn_40101330:
 	movi.n a0, 4                            # 40101339
 	s32i.n a4, a3, 16                       # 4010133b
 	s8i a0, a3, 15                          # 4010133d
-	call0 fn_40100e14                       # 40101340
+	call0 ppEnqueueTxDone                   # 40101340
 	movi.n a2, 4                            # 40101343
-	call0 fn_40101358                       # 40101345
+	call0 pp_post                           # 40101345
 	l32i.n a0, a1, 0                        # 40101348
 	addi a1, a1, 16                         # 4010134a
 	ret.n                                   # 4010134d
@@ -2638,9 +2638,9 @@ dat_40101354:
 	.word 0x40000e24                       # 40101354
 
 	.align 4
-	.global fn_40101358
-	.type fn_40101358, @function
-fn_40101358:
+	.global pp_post
+	.type pp_post, @function
+pp_post:
 	addi a1, a1, -16                        # 40101358
 	s32i.n a12, a1, 8                       # 4010135b
 	s32i.n a0, a1, 4                        # 4010135d
@@ -2706,9 +2706,9 @@ loc_401013d9:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_401013e4
-	.type fn_401013e4, @function
-fn_401013e4:
+	.global pp_post2
+	.type pp_post2, @function
+pp_post2:
 	addi a1, a1, -16                        # 401013e4
 	s32i.n a0, a1, 0                        # 401013e7
 	l32r a0, dat_40100c30                   # 401013e9
@@ -2733,9 +2733,9 @@ dat_40101408:
 	.word 0x00000d07                       # 40101408
 
 	.align 4
-	.global fn_4010140c
-	.type fn_4010140c, @function
-fn_4010140c:
+	.global ppCalTxop
+	.type ppCalTxop, @function
+ppCalTxop:
 	addi a1, a1, -16                        # 4010140c
 	s32i.n a12, a1, 12                      # 4010140f
 	s32i.n a0, a1, 8                        # 40101411
@@ -2804,9 +2804,9 @@ dat_40101488:
 	.word 0x007fffff                       # 40101488
 
 	.align 4
-	.global fn_4010148c
-	.type fn_4010148c, @function
-fn_4010148c:
+	.global ppCalFrameTimes
+	.type ppCalFrameTimes, @function
+ppCalFrameTimes:
 	addi a1, a1, -16                        # 4010148c
 	s32i a12, a1, 4                         # 4010148f
 	s32i a0, a1, 0                          # 40101492
@@ -2815,7 +2815,7 @@ fn_4010148c:
 	l32i.n a2, a0, 0                        # 4010149a
 	bbci a2, 25, loc_401014aa               # 4010149c
 	l8ui a2, a0, 8                          # 4010149f
-	call0 fn_40101584                       # 401014a2
+	call0 RC_GetBlockAckTime                # 401014a2
 	l32i.n a0, a12, 36                      # 401014a5
 	j loc_401014c0                          # 401014a7
 	.global loc_401014aa
@@ -2823,7 +2823,7 @@ loc_401014aa:
 	bbsi a2, 16, loc_401014be               # 401014aa
 	bbsi a2, 7, loc_401014be                # 401014ad
 	l8ui a2, a0, 8                          # 401014b0
-	call0 fn_40101538                       # 401014b3
+	call0 RC_GetAckTime                     # 401014b3
 	l32i.n a0, a12, 36                      # 401014b6
 	j loc_401014c0                          # 401014b8
 	.byte 0x00, 0x00, 0x00
@@ -2846,7 +2846,7 @@ loc_401014c0:
 	extui a4, a4, 23, 9                     # 401014e0
 	add.n a3, a3, a5                        # 401014e3
 	extui a3, a3, 0, 16                     # 401014e5
-	call0 fn_4010154c                       # 401014e8
+	call0 RC_GetCtsTime                     # 401014e8
 	l32i.n a0, a1, 0                        # 401014eb
 	l32i.n a8, a12, 36                      # 401014ed
 	l32i.n a12, a1, 4                       # 401014ef
@@ -2906,9 +2906,9 @@ dat_40101534:
 	.word dat_3ffe8520                      # 40101534
 
 	.align 4
-	.global fn_40101538
-	.type fn_40101538, @function
-fn_40101538:
+	.global RC_GetAckTime
+	.type RC_GetAckTime, @function
+RC_GetAckTime:
 	l32r a3, dat_40101518                   # 40101538
 	addx8 a2, a2, a3                        # 4010153b
 	l32r a3, dat_40101534                   # 4010153e
@@ -2918,9 +2918,9 @@ fn_40101538:
 	ret.n                                   # 4010154a
 
 	.align 4
-	.global fn_4010154c
-	.type fn_4010154c, @function
-fn_4010154c:
+	.global RC_GetCtsTime
+	.type RC_GetCtsTime, @function
+RC_GetCtsTime:
 	addi a1, a1, -32                        # 4010154c
 	s32i.n a3, a1, 0                        # 4010154f
 	s32i.n a4, a1, 4                        # 40101551
@@ -2950,9 +2950,9 @@ loc_40101572:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40101584
-	.type fn_40101584, @function
-fn_40101584:
+	.global RC_GetBlockAckTime
+	.type RC_GetBlockAckTime, @function
+RC_GetBlockAckTime:
 	addi a1, a1, -16                        # 40101584
 	s32i.n a12, a1, 12                      # 40101587
 	s32i.n a0, a1, 8                        # 40101589
@@ -3205,7 +3205,7 @@ dat_401016d4:
 	.align 4
 	.global dat_401016d8
 dat_401016d8:
-	.word fn_4023f650                       # 401016d8
+	.word phytype2mode                      # 401016d8
 
 	.align 4
 	.global fn_401016dc
@@ -3332,9 +3332,9 @@ loc_401017bf:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_401017d0
-	.type fn_401017d0, @function
-fn_401017d0:
+	.global rcUpdateTxDone
+	.type rcUpdateTxDone, @function
+rcUpdateTxDone:
 	addi a1, a1, -16                        # 401017d0
 	s32i.n a0, a1, 0                        # 401017d3
 	beqz a2, loc_40101853                   # 401017d5
@@ -3401,9 +3401,9 @@ loc_4010185a:
 	.byte 0x00
 
 	.align 4
-	.global fn_40101864
-	.type fn_40101864, @function
-fn_40101864:
+	.global rcUpdateRxDone
+	.type rcUpdateRxDone, @function
+rcUpdateRxDone:
 	l8ui a6, a3, 0                          # 40101864
 	slli a4, a6, 24                         # 40101867
 	srai a3, a4, 24                         # 4010186a
@@ -3482,9 +3482,9 @@ dat_401018dc:
 	.word dat_3ffe8560                      # 401018dc
 
 	.align 4
-	.global fn_401018e0
-	.type fn_401018e0, @function
-fn_401018e0:
+	.global rcGetSched
+	.type rcGetSched, @function
+rcGetSched:
 	l32r a6, dat_401016cc                   # 401018e0
 	addi a1, a1, -16                        # 401018e3
 	s32i.n a0, a1, 0                        # 401018e6
@@ -3506,7 +3506,7 @@ loc_40101904:
 	s32i a2, a1, 8                          # 40101904
 	bnez a0, loc_40101918                   # 40101907
 	l32r a2, dat_401018c8                   # 4010190a
-	call0 fn_4010554c                       # 4010190d
+	call0 os_printf_plus                    # 4010190d
 	l32i a2, a1, 8                          # 40101910
 	l32r a6, dat_401016cc                   # 40101913
 	l32i.n a3, a2, 0                        # 40101916
@@ -3605,9 +3605,9 @@ dat_401019c4:
 	.word 0x3ffee414                       # 401019c4
 
 	.align 4
-	.global fn_401019c8
-	.type fn_401019c8, @function
-fn_401019c8:
+	.global rcGetRate
+	.type rcGetRate, @function
+rcGetRate:
 	l32i.n a10, a3, 0                       # 401019c8
 	addi a1, a1, -16                        # 401019ca
 	srli a5, a10, 6                         # 401019cd
@@ -4303,9 +4303,9 @@ loc_40101ebf:
 	j loc_40101d5e                          # 40101ed9
 
 	.align 4
-	.global fn_40101edc
-	.type fn_40101edc, @function
-fn_40101edc:
+	.global rcReachRetryLimit
+	.type rcReachRetryLimit, @function
+rcReachRetryLimit:
 	l8ui a3, a2, 4                          # 40101edc
 	l32r a4, dat_401019c4                   # 40101edf
 	movi.n a2, 1                            # 40101ee2
@@ -4319,9 +4319,9 @@ loc_40101eef:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_40101ef4
-	.type fn_40101ef4, @function
-fn_40101ef4:
+	.global trc_NeedRTS
+	.type trc_NeedRTS, @function
+trc_NeedRTS:
 	l32i.n a5, a2, 36                       # 40101ef4
 	l8ui a5, a5, 8                          # 40101ef6
 	beqz.n a5, loc_40101f3b                 # 40101ef9
@@ -4520,7 +4520,7 @@ fn_4010204c:
 	mov.n a13, a5                           # 40102062
 	mov.n a14, a4                           # 40102064
 	s32i.n a9, a1, 8                        # 40102066
-	call0 fn_40103134                       # 40102068
+	call0 esf_rx_buf_alloc                  # 40102068
 	mov.n a12, a2                           # 4010206b
 	bnez.n a2, loc_40102079                 # 4010206d
 	mov.n a3, a13                           # 4010206f
@@ -4554,7 +4554,7 @@ loc_40102079:
 	s16i a0, a12, 24                        # 401020ae
 	call0 fn_40101fb8                       # 401020b1
 	mov.n a2, a12                           # 401020b4
-	call0 fn_40104784                       # 401020b6
+	call0 lmacRxDone                        # 401020b6
 	.global loc_401020b9
 loc_401020b9:
 	l32i.n a12, a1, 16                      # 401020b9
@@ -4590,7 +4590,7 @@ fn_401020cc:
 	mov.n a3, a13                           # 401020eb
 	l32i.n a12, a1, 8                       # 401020ed
 	l32i.n a13, a1, 12                      # 401020ef
-	call0 fn_4010296c                       # 401020f1
+	call0 wDev_AppendRxBlocks               # 401020f1
 	l32i.n a0, a1, 4                        # 401020f4
 	addi a1, a1, 16                         # 401020f6
 	ret.n                                   # 401020f9
@@ -4616,7 +4616,7 @@ fn_401020fc:
 	sub a0, a0, a4                          # 4010211a
 	s8i a0, a3, 4                           # 4010211d
 	mov.n a3, a6                            # 40102120
-	call0 fn_40102ab0                       # 40102122
+	call0 wDev_AppendRxAmpduLensBlocks      # 40102122
 	l32i.n a0, a1, 0                        # 40102125
 	addi a1, a1, 16                         # 40102127
 	ret.n                                   # 4010212a
@@ -4635,7 +4635,7 @@ dat_40102134:
 	.align 4
 	.global dat_40102138
 dat_40102138:
-	.word dat_3ffe87c0                      # 40102138
+	.word TestStaFreqCalValOK               # 40102138
 	.align 4
 	.global dat_4010213c
 dat_4010213c:
@@ -4669,7 +4669,7 @@ fn_40102148:
 	l32i.n a14, a13, 4                      # 40102167
 	mov.n a12, a2                           # 40102169
 	extui a14, a14, 27, 1                   # 4010216b
-	call0 fn_401047a0                       # 4010216e
+	call0 chm_get_current_channel           # 4010216e
 	mov.n a15, a2                           # 40102171
 	bnez.n a2, loc_40102187                 # 40102173
 	l32r a2, dat_4010212c                   # 40102175
@@ -4700,7 +4700,7 @@ loc_40102187:
 	l8ui a6, a6, 0                          # 401021b4
 	s32i a7, a1, 36                         # 401021b7
 	bnei a6, 1, loc_401021e5                # 401021ba
-	call0 fn_401068c8                       # 401021bd
+	call0 phy_get_bb_freqoffset             # 401021bd
 	l32i.n a7, a1, 36                       # 401021c0
 	movi a8, 0x12b                          # 401021c2
 	slli a0, a2, 16                         # 401021c5
@@ -4959,9 +4959,9 @@ dat_401023a4:
 	.word 0x3ffed718                       # 401023a4
 
 	.align 4
-	.global fn_401023a8
-	.type fn_401023a8, @function
-fn_401023a8:
+	.global wDev_MacTim1SetFunc
+	.type wDev_MacTim1SetFunc, @function
+wDev_MacTim1SetFunc:
 	l32r a6, dat_401000c0                   # 401023a8
 	l32r a5, dat_401023a0                   # 401023ab
 	memw                                    # 401023ae
@@ -4975,9 +4975,9 @@ fn_401023a8:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_401023c8
-	.type fn_401023c8, @function
-fn_401023c8:
+	.global wDev_MacTim1Arm
+	.type wDev_MacTim1Arm, @function
+wDev_MacTim1Arm:
 	addi a1, a1, -16                        # 401023c8
 	s32i.n a2, a1, 4                        # 401023cb
 	s32i.n a0, a1, 0                        # 401023cd
@@ -5217,7 +5217,7 @@ loc_40102594:
 	l32r a3, dat_40102454                   # 401025a4
 	bnone a12, a3, loc_401025bd             # 401025a7
 	mov.n a2, a14                           # 401025aa
-	call0 fn_4010366c                       # 401025ac
+	call0 lmacProcessTXStartData            # 401025ac
 	l32r a5, dat_40102458                   # 401025af
 	l32r a4, dat_40102454                   # 401025b2
 	and a12, a12, a5                        # 401025b5
@@ -5236,7 +5236,7 @@ loc_401025bd:
 	beqz a4, loc_40102784                   # 401025d3
 	addi a5, a0, -5                         # 401025d6
 	bnez a5, loc_401026dc                   # 401025d9
-	call0 fn_40104458                       # 401025dc
+	call0 lmacProcessAckTimeout             # 401025dc
 	.global loc_401025df
 loc_401025df:
 	l32r a7, dat_4010245c                   # 401025df
@@ -5260,16 +5260,16 @@ loc_401025f6:
 	.global loc_40102605
 loc_40102605:
 	mov.n a2, a0                            # 40102605
-	call0 fn_4010366c                       # 40102607
+	call0 lmacProcessTXStartData            # 40102607
 	.global loc_4010260a
 loc_4010260a:
 	bbci a12, 29, loc_40102610              # 4010260a
-	call0 fn_40103fac                       # 4010260d
+	call0 lmacProcessAllTxTimeout           # 4010260d
 	.global loc_40102610
 loc_40102610:
 	bbci a12, 20, loc_40102619              # 40102610
 	or a1, a1, a1                           # 40102613
-	call0 fn_40103fc0                       # 40102616
+	call0 lmacProcessCollisions             # 40102616
 	.global loc_40102619
 loc_40102619:
 	bbci a12, 9, loc_40102627               # 40102619
@@ -5441,7 +5441,7 @@ loc_40102758:
 loc_4010275b:
 	extui a3, a15, 0, 8                     # 4010275b
 	mov.n a2, a14                           # 4010275e
-	call0 fn_40103818                       # 40102760
+	call0 lmacProcessTxSuccess              # 40102760
 	j loc_401025df                          # 40102763
 	.byte 0x00, 0x00, 0x00
 	.global loc_40102769
@@ -5455,7 +5455,7 @@ loc_40102769:
 	.global loc_40102779
 loc_40102779:
 	mov.n a2, a14                           # 40102779
-	call0 fn_40104420                       # 4010277b
+	call0 lmacProcessCtsTimeout             # 4010277b
 	j loc_401025df                          # 4010277e
 	.byte 0x00, 0x00, 0x00
 	.global loc_40102784
@@ -5481,9 +5481,9 @@ dat_401027a4:
 	.word 0xc0000000                       # 401027a4
 
 	.align 4
-	.global fn_401027a8
-	.type fn_401027a8, @function
-fn_401027a8:
+	.global wDev_EnableTransmit
+	.type wDev_EnableTransmit, @function
+wDev_EnableTransmit:
 	l32r a8, dat_401016d4                   # 401027a8
 	extui a9, a4, 0, 10                     # 401027ab
 	movi.n a7, -24                          # 401027ae
@@ -5507,9 +5507,9 @@ fn_401027a8:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_401027e0
-	.type fn_401027e0, @function
-fn_401027e0:
+	.global wDev_DisableTransmit
+	.type wDev_DisableTransmit, @function
+wDev_DisableTransmit:
 	movi.n a4, -24                          # 401027e0
 	l32r a5, dat_401016d4                   # 401027e2
 	mul16s a4, a4, a2                       # 401027e5
@@ -5524,9 +5524,9 @@ fn_401027e0:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40102800
-	.type fn_40102800, @function
-fn_40102800:
+	.global Tx_Copy2Queue
+	.type Tx_Copy2Queue, @function
+Tx_Copy2Queue:
 	l32r a8, dat_401000b0                   # 40102800
 	movi.n a4, -24                          # 40102803
 	l32r a3, dat_401016d4                   # 40102805
@@ -5553,14 +5553,14 @@ fn_40102800:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40102844
-	.type fn_40102844, @function
-fn_40102844:
+	.global wDev_ProcessCollision
+	.type wDev_ProcessCollision, @function
+wDev_ProcessCollision:
 	addi a1, a1, -16                        # 40102844
 	s32i.n a12, a1, 4                       # 40102847
 	s32i.n a0, a1, 0                        # 40102849
 	mov.n a12, a2                           # 4010284b
-	call0 fn_401027e0                       # 4010284d
+	call0 wDev_DisableTransmit              # 4010284d
 	l32r a2, dat_4010245c                   # 40102850
 	addx4 a2, a12, a2                       # 40102853
 	l32i a0, a2, 96                         # 40102856
@@ -5573,9 +5573,9 @@ fn_40102844:
 	.byte 0x00
 
 	.align 4
-	.global fn_40102868
-	.type fn_40102868, @function
-fn_40102868:
+	.global wDev_GetTxqCollisions
+	.type wDev_GetTxqCollisions, @function
+wDev_GetTxqCollisions:
 	l32r a2, dat_401016d4                   # 40102868
 	memw                                    # 4010286b
 	l32i a2, a2, 0x2c0                      # 4010286e
@@ -5588,9 +5588,9 @@ dat_40102878:
 	.word 0xfffff000                       # 40102878
 
 	.align 4
-	.global fn_4010287c
-	.type fn_4010287c, @function
-fn_4010287c:
+	.global wDev_ClearTxqCollisions
+	.type wDev_ClearTxqCollisions, @function
+wDev_ClearTxqCollisions:
 	l32r a4, dat_40102878                   # 4010287c
 	l32r a3, dat_401016d4                   # 4010287f
 	memw                                    # 40102882
@@ -5606,9 +5606,9 @@ dat_40102894:
 	.word 0x40000000                       # 40102894
 
 	.align 4
-	.global fn_40102898
-	.type fn_40102898, @function
-fn_40102898:
+	.global wDev_SetWaitingQueue
+	.type wDev_SetWaitingQueue, @function
+wDev_SetWaitingQueue:
 	movi.n a8, -16                          # 40102898
 	extui a7, a2, 0, 4                      # 4010289a
 	l32r a5, dat_401016d4                   # 4010289d
@@ -5637,9 +5637,9 @@ fn_40102898:
 	.byte 0x00
 
 	.align 4
-	.global fn_401028e0
-	.type fn_401028e0, @function
-fn_401028e0:
+	.global wDev_ClearWaitingQueue
+	.type wDev_ClearWaitingQueue, @function
+wDev_ClearWaitingQueue:
 	movi.n a4, -20                          # 401028e0
 	l32r a5, dat_401016d4                   # 401028e2
 	mul16s a4, a4, a2                       # 401028e5
@@ -5658,9 +5658,9 @@ dat_40102900:
 	.word 0x3ff20000                       # 40102900
 
 	.align 4
-	.global fn_40102904
-	.type fn_40102904, @function
-fn_40102904:
+	.global wDev_SetFrameAckType
+	.type wDev_SetFrameAckType, @function
+wDev_SetFrameAckType:
 	extui a8, a2, 7, 1                      # 40102904
 	extui a7, a2, 2, 2                      # 40102907
 	addx2 a7, a7, a8                        # 4010290a
@@ -5710,9 +5710,9 @@ dat_40102968:
 	.word 0x50000000                       # 40102968
 
 	.align 4
-	.global fn_4010296c
-	.type fn_4010296c, @function
-fn_4010296c:
+	.global wDev_AppendRxBlocks
+	.type wDev_AppendRxBlocks, @function
+wDev_AppendRxBlocks:
 	addi a1, a1, -16                        # 4010296c
 	s32i.n a0, a1, 0                        # 4010296f
 	s32i.n a13, a1, 8                       # 40102971
@@ -5860,9 +5860,9 @@ loc_40102aa4:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40102ab0
-	.type fn_40102ab0, @function
-fn_40102ab0:
+	.global wDev_AppendRxAmpduLensBlocks
+	.type wDev_AppendRxAmpduLensBlocks, @function
+wDev_AppendRxAmpduLensBlocks:
 	addi a1, a1, -16                        # 40102ab0
 	s32i.n a3, a1, 0                        # 40102ab3
 	s32i.n a0, a1, 4                        # 40102ab5
@@ -5973,9 +5973,9 @@ dat_40102b8c:
 	.word 0x400018b4                       # 40102b8c
 
 	.align 4
-	.global fn_40102b90
-	.type fn_40102b90, @function
-fn_40102b90:
+	.global wDev_Get_KeyEntry
+	.type wDev_Get_KeyEntry, @function
+wDev_Get_KeyEntry:
 	l32r a10, dat_40102b84                  # 40102b90
 	mov.n a9, a2                            # 40102b93
 	addi a1, a1, -16                        # 40102b95
@@ -6022,9 +6022,9 @@ loc_40102be7:
 	.byte 0x00
 
 	.align 4
-	.global fn_40102c00
-	.type fn_40102c00, @function
-fn_40102c00:
+	.global wDev_GetBAInfo
+	.type wDev_GetBAInfo, @function
+wDev_GetBAInfo:
 	l32r a6, dat_40101fb0                   # 40102c00
 	memw                                    # 40102c03
 	l32i a9, a6, 0x374                      # 40102c06
@@ -6048,9 +6048,9 @@ dat_40102c30:
 	.word 0x3ffeaab0                       # 40102c30
 
 	.align 4
-	.global fn_40102c34
-	.type fn_40102c34, @function
-fn_40102c34:
+	.global wDevDisableRx
+	.type wDevDisableRx, @function
+wDevDisableRx:
 	l32r a6, dat_401000c4                   # 40102c34
 	l32r a5, dat_40101fb0                   # 40102c37
 	memw                                    # 40102c3a
@@ -6129,14 +6129,14 @@ loc_40102cbb:
 	movi a2, 12                             # 40102cbb
 	l32r a3, dat_40102c70                   # 40102cbe
 	movi a4, 0x7d6                          # 40102cc1
-	call0 fn_40105334                       # 40102cc4
+	call0 pvPortMalloc                      # 40102cc4
 	or a12, a2, a2                          # 40102cc7
 	beqz a2, loc_40102cb0                   # 40102cca
 	mov.n a3, a13                           # 40102ccd
 	movi.n a4, 12                           # 40102ccf
 	l32r a0, dat_40102b8c                   # 40102cd1
 	callx0 a0                               # 40102cd4
-	call0 fn_401047a0                       # 40102cd7
+	call0 chm_get_current_channel           # 40102cd7
 	bnez.n a2, loc_40102cee                 # 40102cda
 	l32r a2, dat_4010212c                   # 40102cdc
 	l32r a3, dat_40102130                   # 40102cdf
@@ -6170,7 +6170,7 @@ loc_40102d1c:
 	movi.n a2, 32                           # 40102d1f
 	movi.n a3, 9                            # 40102d21
 	mov.n a4, a12                           # 40102d23
-	call0 fn_401013e4                       # 40102d25
+	call0 pp_post2                          # 40102d25
 	beqi a2, 1, loc_40102d2e                # 40102d28
 	j loc_40102cb0                          # 40102d2b
 	.global loc_40102d2e
@@ -6178,14 +6178,14 @@ loc_40102d2e:
 	mov.n a2, a12                           # 40102d2e
 	l32r a3, dat_40102c70                   # 40102d30
 	movi a4, 0x7e7                          # 40102d33
-	call0 fn_401053fc                       # 40102d36
+	call0 vPortFree                         # 40102d36
 	j loc_40102cb0                          # 40102d39
 	.global loc_40102d3c
 loc_40102d3c:
 	mov.n a2, a12                           # 40102d3c
 	l32r a3, dat_40102c70                   # 40102d3e
 	movi a4, 0x7e1                          # 40102d41
-	call0 fn_401053fc                       # 40102d44
+	call0 vPortFree                         # 40102d44
 	j loc_40102cb0                          # 40102d47
 	.byte 0x00, 0x00
 	.align 4
@@ -6290,14 +6290,14 @@ loc_40102e01:
 	l32r a3, dat_40102c70                   # 40102e0f
 	l32i.n a5, a5, 4                        # 40102e12
 	s32i.n a5, a1, 0                        # 40102e14
-	call0 fn_40105334                       # 40102e16
+	call0 pvPortMalloc                      # 40102e16
 	mov.n a13, a2                           # 40102e19
 	beqz a2, loc_40102de5                   # 40102e1b
 	l32i.n a3, a1, 0                        # 40102e1e
 	movi.n a4, 12                           # 40102e20
 	l32r a0, dat_40102b8c                   # 40102e22
 	callx0 a0                               # 40102e25
-	call0 fn_401047a0                       # 40102e28
+	call0 chm_get_current_channel           # 40102e28
 	bnez.n a2, loc_40102e3f                 # 40102e2b
 	l32r a2, dat_4010212c                   # 40102e2d
 	l32r a3, dat_40102130                   # 40102e30
@@ -6330,20 +6330,20 @@ loc_40102e68:
 	movi a2, 32                             # 40102e6b
 	movi a3, 9                              # 40102e6e
 	mov.n a4, a13                           # 40102e71
-	call0 fn_401013e4                       # 40102e73
+	call0 pp_post2                          # 40102e73
 	addi.n a8, a2, -1                       # 40102e76
 	bnez a8, loc_40102de5                   # 40102e78
 	mov.n a2, a13                           # 40102e7b
 	l32r a3, dat_40102c70                   # 40102e7d
 	l32r a4, dat_40102d54                   # 40102e80
-	call0 fn_401053fc                       # 40102e83
+	call0 vPortFree                         # 40102e83
 	j loc_40102de5                          # 40102e86
 	.global loc_40102e89
 loc_40102e89:
 	mov.n a2, a13                           # 40102e89
 	l32r a3, dat_40102c70                   # 40102e8b
 	l32r a4, dat_40102d58                   # 40102e8e
-	call0 fn_401053fc                       # 40102e91
+	call0 vPortFree                         # 40102e91
 	j loc_40102de5                          # 40102e94
 	.byte 0x00
 	.align 4
@@ -6420,7 +6420,7 @@ loc_40102ef4:
 	s32i.n a5, a1, 32                       # 40102f11
 	slli a2, a2, 1                          # 40102f13
 	addi a2, a2, 50                         # 40102f16
-	call0 fn_40105334                       # 40102f19
+	call0 pvPortMalloc                      # 40102f19
 	mov.n a15, a2                           # 40102f1c
 	bnez a2, loc_40102fdd                   # 40102f1e
 	mov.n a3, a13                           # 40102f21
@@ -6442,14 +6442,14 @@ loc_40102f37:
 	beqz a4, loc_40102f57                   # 40102f46
 	movi a2, 128                            # 40102f49
 	l32r a4, dat_40102e9c                   # 40102f4c
-	call0 fn_40105334                       # 40102f4f
+	call0 pvPortMalloc                      # 40102f4f
 	mov.n a15, a2                           # 40102f52
 	j loc_40102f61                          # 40102f54
 	.global loc_40102f57
 loc_40102f57:
 	movi.n a2, 60                           # 40102f57
 	l32r a4, dat_40102ea0                   # 40102f59
-	call0 fn_40105334                       # 40102f5c
+	call0 pvPortMalloc                      # 40102f5c
 	mov.n a15, a2                           # 40102f5f
 	.global loc_40102f61
 loc_40102f61:
@@ -6504,7 +6504,7 @@ loc_40102fbc:
 	call0 fn_401020cc                       # 40102fc2
 	.global loc_40102fc5
 loc_40102fc5:
-	call0 fn_401047a0                       # 40102fc5
+	call0 chm_get_current_channel           # 40102fc5
 	bnez a2, loc_401030d3                   # 40102fc8
 	l32r a2, dat_4010212c                   # 40102fcb
 	l32r a3, dat_40102130                   # 40102fce
@@ -6642,12 +6642,12 @@ loc_401030d3:
 	s32i.n a3, a15, 8                       # 401030eb
 	mov.n a4, a15                           # 401030ed
 	movi.n a3, 9                            # 401030ef
-	call0 fn_401013e4                       # 401030f1
+	call0 pp_post2                          # 401030f1
 	bnei a2, 1, loc_40103102                # 401030f4
 	mov.n a2, a15                           # 401030f7
 	l32r a3, dat_40102c70                   # 401030f9
 	l32r a4, dat_40102ea8                   # 401030fc
-	call0 fn_401053fc                       # 401030ff
+	call0 vPortFree                         # 401030ff
 	.global loc_40103102
 loc_40103102:
 	l32i.n a12, a1, 12                      # 40103102
@@ -6677,9 +6677,9 @@ dat_40103130:
 	.word 0x3ffed920                       # 40103130
 
 	.align 4
-	.global fn_40103134
-	.type fn_40103134, @function
-fn_40103134:
+	.global esf_rx_buf_alloc
+	.type esf_rx_buf_alloc, @function
+esf_rx_buf_alloc:
 	addi a1, a1, -16                        # 40103134
 	s32i.n a0, a1, 0                        # 40103137
 	bnei a2, 8, loc_40103148                # 40103139
@@ -6724,9 +6724,9 @@ dat_4010317c:
 	.word 0x3ffee410                       # 4010317c
 
 	.align 4
-	.global fn_40103180
-	.type fn_40103180, @function
-fn_40103180:
+	.global lmacIsActive
+	.type lmacIsActive, @function
+lmacIsActive:
 	l32r a3, dat_4010317c                   # 40103180
 	l8ui a3, a3, 0                          # 40103183
 	movi.n a2, 1                            # 40103186
@@ -6742,9 +6742,9 @@ dat_40103190:
 	.word 0x3ffee440                       # 40103190
 
 	.align 4
-	.global fn_40103194
-	.type fn_40103194, @function
-fn_40103194:
+	.global lmacIsIdle
+	.type lmacIsIdle, @function
+lmacIsIdle:
 	movi.n a3, 1                            # 40103194
 	l32r a5, dat_40103190                   # 40103196
 	addx8 a4, a2, a2                        # 40103199
@@ -6785,11 +6785,11 @@ loc_401031d1:
 loc_401031d4:
 	or a2, a3, a3                           # 401031d4
 	movi a3, 3                              # 401031d7
-	call0 fn_40102904                       # 401031da
+	call0 wDev_SetFrameAckType              # 401031da
 	l32i.n a3, a1, 0                        # 401031dd
 	s8i a2, a3, 16                          # 401031df
 	movi.n a2, 10                           # 401031e2
-	call0 fn_40102898                       # 401031e4
+	call0 wDev_SetWaitingQueue              # 401031e4
 	l32i.n a0, a1, 4                        # 401031e7
 	addi a1, a1, 16                         # 401031e9
 	ret.n                                   # 401031ec
@@ -6817,9 +6817,9 @@ loc_4010320d:
 loc_40103210:
 	or a2, a3, a3                           # 40103210
 	l8ui a3, a9, 16                         # 40103213
-	call0 fn_40102904                       # 40103216
+	call0 wDev_SetFrameAckType              # 40103216
 	movi a2, 10                             # 40103219
-	call0 fn_401028e0                       # 4010321c
+	call0 wDev_ClearWaitingQueue            # 4010321c
 	l32i.n a0, a1, 0                        # 4010321f
 	addi a1, a1, 16                         # 40103221
 	ret.n                                   # 40103224
@@ -6855,7 +6855,7 @@ dat_40103244:
 	.align 4
 	.global dat_40103248
 dat_40103248:
-	.word fn_4023eec0                       # 40103248
+	.word ppGetTxQFirstAvail_Locked         # 40103248
 
 	.align 4
 	.global fn_4010324c
@@ -6972,7 +6972,7 @@ loc_40103325:
 	s32i.n a0, a1, 48                       # 40103330
 	bbci a10, 8, loc_4010334a               # 40103332
 	l8ui a2, a8, 8                          # 40103335
-	call0 fn_40101538                       # 40103338
+	call0 RC_GetAckTime                     # 40103338
 	l32i.n a0, a1, 48                       # 4010333b
 	l32i.n a6, a1, 44                       # 4010333d
 	l32i.n a8, a0, 36                       # 4010333f
@@ -7262,7 +7262,7 @@ loc_4010358e:
 	extui a2, a9, 2, 4                      # 4010358e
 	l32i.n a3, a1, 0                        # 40103591
 	l16ui a4, a12, 24                       # 40103593
-	call0 fn_4010140c                       # 40103596
+	call0 ppCalTxop                         # 40103596
 	l32i.n a7, a1, 40                       # 40103599
 	l32i.n a0, a1, 48                       # 4010359b
 	l32i.n a6, a1, 44                       # 4010359d
@@ -7335,9 +7335,9 @@ loc_4010360e:
 	.byte 0x00
 
 	.align 4
-	.global fn_40103618
-	.type fn_40103618, @function
-fn_40103618:
+	.global lmacSetAcParam
+	.type lmacSetAcParam, @function
+lmacSetAcParam:
 	addi a1, a1, -32                        # 40103618
 	s32i.n a2, a1, 0                        # 4010361b
 	s32i.n a3, a1, 4                        # 4010361d
@@ -7378,9 +7378,9 @@ loc_40103657:
 	.byte 0x00
 
 	.align 4
-	.global fn_4010366c
-	.type fn_4010366c, @function
-fn_4010366c:
+	.global lmacProcessTXStartData
+	.type lmacProcessTXStartData, @function
+lmacProcessTXStartData:
 	l32r a6, dat_4010317c                   # 4010366c
 	addi a5, a2, -10                        # 4010366f
 	movi.n a4, 1                            # 40103672
@@ -7428,7 +7428,7 @@ loc_401036d0:
 	movi.n a5, 2                            # 401036d2
 	s8i a5, a0, 17                          # 401036d4
 	call0 fn_40103718                       # 401036d7
-	call0 fn_40103fc0                       # 401036da
+	call0 lmacProcessCollisions             # 401036da
 	.global loc_401036dd
 loc_401036dd:
 	l32i.n a0, a1, 4                        # 401036dd
@@ -7539,7 +7539,7 @@ loc_401037a0:
 	.global loc_401037a5
 loc_401037a5:
 	extui a2, a0, 2, 4                      # 401037a5
-	call0 fn_40100d4c                       # 401037a8
+	call0 ppFetchTxQFirstAvail              # 401037a8
 	l32i a4, a1, 0                          # 401037ab
 	l32i a4, a4, 36                         # 401037ae
 	l32i a0, a4, 0                          # 401037b1
@@ -7561,7 +7561,7 @@ loc_401037d6:
 	bbci a0, 13, loc_40103766               # 401037d6
 	bbsi a0, 12, loc_40103766               # 401037d9
 	extui a2, a0, 2, 4                      # 401037dc
-	call0 fn_40100d4c                       # 401037df
+	call0 ppFetchTxQFirstAvail              # 401037df
 	beqz a2, loc_40103766                   # 401037e2
 	l32r a6, dat_4010317c                   # 401037e5
 	movi a3, 1                              # 401037e8
@@ -7581,20 +7581,20 @@ loc_401037ff:
 	l8ui a2, a12, 4                         # 4010380b
 	movi.n a3, 0                            # 4010380e
 	movi.n a4, 0                            # 40103810
-	call0 fn_401027a8                       # 40103812
+	call0 wDev_EnableTransmit               # 40103812
 	j loc_40103766                          # 40103815
 
 	.align 4
-	.global fn_40103818
-	.type fn_40103818, @function
-fn_40103818:
+	.global lmacProcessTxSuccess
+	.type lmacProcessTxSuccess, @function
+lmacProcessTxSuccess:
 	addi a1, a1, -16                        # 40103818
 	s32i.n a12, a1, 4                       # 4010381b
 	s32i.n a0, a1, 0                        # 4010381d
 	mov.n a12, a3                           # 4010381f
-	call0 fn_40103180                       # 40103821
+	call0 lmacIsActive                      # 40103821
 	beqz a2, loc_401038cb                   # 40103824
-	call0 fn_40103180                       # 40103827
+	call0 lmacIsActive                      # 40103827
 	bnez.n a2, loc_4010383e                 # 4010382a
 	l32r a2, dat_401031ac                   # 4010382c
 	l32r a3, dat_401031b0                   # 4010382f
@@ -7736,7 +7736,7 @@ loc_40103935:
 	bbci a0, 13, loc_4010394d               # 4010393b
 	bbsi a0, 12, loc_4010394d               # 4010393e
 	extui a2, a0, 2, 4                      # 40103941
-	call0 fn_40100d8c                       # 40103944
+	call0 ppDequeueTxQ                      # 40103944
 	or a12, a2, a2                          # 40103947
 	bnez a2, loc_40103911                   # 4010394a
 	.global loc_4010394d
@@ -7760,9 +7760,9 @@ fn_4010395c:
 	.byte 0x00
 
 	.align 4
-	.global fn_40103968
-	.type fn_40103968, @function
-fn_40103968:
+	.global lmacDiscardAgedMSDU
+	.type lmacDiscardAgedMSDU, @function
+lmacDiscardAgedMSDU:
 	mov.n a5, a4                            # 40103968
 	addi a1, a1, -16                        # 4010396a
 	movi.n a4, 4                            # 4010396d
@@ -7774,9 +7774,9 @@ fn_40103968:
 	.byte 0x00
 
 	.align 4
-	.global fn_4010397c
-	.type fn_4010397c, @function
-fn_4010397c:
+	.global lmacRecycleMPDU
+	.type lmacRecycleMPDU, @function
+lmacRecycleMPDU:
 	mov.n a6, a2                            # 4010397c
 	addi a1, a1, -16                        # 4010397e
 	s32i.n a0, a1, 0                        # 40103981
@@ -7825,7 +7825,7 @@ loc_401039bf:
 	extui a3, a6, 4, 4                      # 401039d7
 	addi.n a3, a3, 2                        # 401039da
 	extui a3, a3, 0, 8                      # 401039dc
-	call0 fn_40100dd8                       # 401039df
+	call0 ppRecordBarRRC                    # 401039df
 	l32i.n a4, a1, 0                        # 401039e2
 	l32i.n a4, a4, 36                       # 401039e4
 	movi.n a2, 32                           # 401039e6
@@ -7860,7 +7860,7 @@ loc_40103a13:
 loc_40103a25:
 	movi.n a4, 1                            # 40103a25
 	mov.n a3, a0                            # 40103a27
-	call0 fn_40103968                       # 40103a29
+	call0 lmacDiscardAgedMSDU               # 40103a29
 	.global loc_40103a2c
 loc_40103a2c:
 	l32i.n a0, a1, 4                        # 40103a2c
@@ -7899,7 +7899,7 @@ fn_40103a44:
 	l32i.n a2, a2, 36                       # 40103a5e
 	l32i.n a2, a2, 0                        # 40103a60
 	extui a2, a2, 2, 4                      # 40103a62
-	call0 fn_40100d4c                       # 40103a65
+	call0 ppFetchTxQFirstAvail              # 40103a65
 	s32i.n a2, a12, 0                       # 40103a68
 	j loc_40103a71                          # 40103a6a
 	.global loc_40103a6d
@@ -7954,7 +7954,7 @@ loc_40103ab2:
 loc_40103ab8:
 	l32r a2, dat_4010317c                   # 40103ab8
 	l32i a2, a2, 36                         # 40103abb
-	call0 fn_40100db4                       # 40103abe
+	call0 ppRollBackTxQ                     # 40103abe
 	movi a3, 12                             # 40103ac1
 	l32i.n a0, a1, 0                        # 40103ac4
 	s8i a3, a12, 18                         # 40103ac6
@@ -8061,7 +8061,7 @@ loc_40103b78:
 	movnez a3, a5, a8                       # 40103b86
 	call0 fn_401031f0                       # 40103b89
 	l32i.n a2, a13, 36                      # 40103b8c
-	call0 fn_40100db4                       # 40103b8e
+	call0 ppRollBackTxQ                     # 40103b8e
 	mov.n a2, a12                           # 40103b91
 	movi.n a3, 0                            # 40103b93
 	movi.n a9, 3                            # 40103b95
@@ -8178,13 +8178,13 @@ loc_40103c59:
 	l8ui a2, a12, 4                         # 40103c74
 	l32i.n a10, a13, 36                     # 40103c77
 	s32i.n a10, a12, 0                      # 40103c79
-	call0 fn_40102800                       # 40103c7b
+	call0 Tx_Copy2Queue                     # 40103c7b
 	mov.n a2, a12                           # 40103c7e
 	movi.n a4, 0                            # 40103c80
 	s8i a15, a12, 18                        # 40103c82
 	s8i a14, a12, 17                        # 40103c85
 	l32i.n a3, a13, 40                      # 40103c88
-	call0 fn_4010397c                       # 40103c8a
+	call0 lmacRecycleMPDU                   # 40103c8a
 	movi.n a0, 1                            # 40103c8d
 	movi.n a14, 1                           # 40103c8f
 	j loc_40103bf2                          # 40103c91
@@ -8200,7 +8200,7 @@ loc_40103c94:
 	addi.n a3, a1, 2                        # 40103ca7
 	addi.n a4, a1, 4                        # 40103ca9
 	addi.n a5, a1, 8                        # 40103cab
-	call0 fn_40102c00                       # 40103cad
+	call0 wDev_GetBAInfo                    # 40103cad
 	l32i.n a0, a13, 40                      # 40103cb0
 	l32i.n a5, a1, 8                        # 40103cb2
 	l32i.n a0, a0, 36                       # 40103cb4
@@ -8211,7 +8211,7 @@ loc_40103c94:
 	extui a6, a6, 27, 1                     # 40103cc0
 	bnez a6, loc_40103dac                   # 40103cc3
 	movi.n a6, 0                            # 40103cc6
-	call0 fn_40100de8                       # 40103cc8
+	call0 ppTxqUpdateBitmap                 # 40103cc8
 	j loc_40103dba                          # 40103ccb
 	.global loc_40103cce
 loc_40103cce:
@@ -8247,7 +8247,7 @@ loc_40103cf9:
 	movi.n a5, 4                            # 40103d07
 	s8i a5, a12, 18                         # 40103d09
 	l32i.n a3, a13, 40                      # 40103d0c
-	call0 fn_4010397c                       # 40103d0e
+	call0 lmacRecycleMPDU                   # 40103d0e
 	movi.n a14, 1                           # 40103d11
 	.global loc_40103d13
 loc_40103d13:
@@ -8289,7 +8289,7 @@ loc_40103d46:
 	extui a3, a0, 4, 4                      # 40103d57
 	addi.n a3, a3, 2                        # 40103d5a
 	extui a3, a3, 0, 8                      # 40103d5c
-	call0 fn_40100dd8                       # 40103d5f
+	call0 ppRecordBarRRC                    # 40103d5f
 	l32i.n a4, a1, 12                       # 40103d62
 	l32i.n a4, a4, 36                       # 40103d64
 	movi.n a2, 32                           # 40103d66
@@ -8329,7 +8329,7 @@ loc_40103dac:
 	srli a6, a6, 4                          # 40103daf
 	addi.n a6, a6, 1                        # 40103db2
 	extui a6, a6, 0, 8                      # 40103db4
-	call0 fn_40100de8                       # 40103db7
+	call0 ppTxqUpdateBitmap                 # 40103db7
 	.global loc_40103dba
 loc_40103dba:
 	l32i.n a4, a13, 40                      # 40103dba
@@ -8361,7 +8361,7 @@ loc_40103dec:
 	movi.n a6, 3                            # 40103df0
 	s8i a6, a12, 18                         # 40103df2
 	l32i.n a3, a13, 40                      # 40103df5
-	call0 fn_4010397c                       # 40103df7
+	call0 lmacRecycleMPDU                   # 40103df7
 	.global loc_40103dfa
 loc_40103dfa:
 	movi.n a14, 0                           # 40103dfa
@@ -8520,9 +8520,9 @@ dat_40103f40:
 	.word 0xf000ffff                       # 40103f40
 
 	.align 4
-	.global fn_40103f44
-	.type fn_40103f44, @function
-fn_40103f44:
+	.global lmacProcessTxTimeout
+	.type lmacProcessTxTimeout, @function
+lmacProcessTxTimeout:
 	addi a1, a1, -32                        # 40103f44
 	s32i.n a0, a1, 0                        # 40103f47
 	s32i.n a15, a1, 16                      # 40103f49
@@ -8571,28 +8571,28 @@ loc_40103f9c:
 	.byte 0x00
 
 	.align 4
-	.global fn_40103fac
-	.type fn_40103fac, @function
-fn_40103fac:
+	.global lmacProcessAllTxTimeout
+	.type lmacProcessAllTxTimeout, @function
+lmacProcessAllTxTimeout:
 	movi a2, 14                             # 40103fac
 	addi a1, a1, -16                        # 40103faf
 	s32i a0, a1, 0                          # 40103fb2
-	call0 fn_40101358                       # 40103fb5
+	call0 pp_post                           # 40103fb5
 	l32i a0, a1, 0                          # 40103fb8
 	addi a1, a1, 16                         # 40103fbb
 	ret.n                                   # 40103fbe
 
 	.align 4
-	.global fn_40103fc0
-	.type fn_40103fc0, @function
-fn_40103fc0:
+	.global lmacProcessCollisions
+	.type lmacProcessCollisions, @function
+lmacProcessCollisions:
 	addi a1, a1, -32                        # 40103fc0
 	s32i a12, a1, 4                         # 40103fc3
 	s32i a13, a1, 8                         # 40103fc6
 	s32i a14, a1, 12                        # 40103fc9
 	s32i.n a15, a1, 16                      # 40103fcc
 	s32i.n a0, a1, 0                        # 40103fce
-	call0 fn_40102868                       # 40103fd0
+	call0 wDev_GetTxqCollisions             # 40103fd0
 	mov.n a12, a2                           # 40103fd3
 	beqz.n a2, loc_4010400e                 # 40103fd5
 	movi.n a15, 1                           # 40103fd7
@@ -8601,9 +8601,9 @@ fn_40103fc0:
 loc_40103fdc:
 	extui a14, a13, 0, 8                    # 40103fdc
 	or a2, a14, a14                         # 40103fdf
-	call0 fn_40102844                       # 40103fe2
+	call0 wDev_ProcessCollision             # 40103fe2
 	or a2, a14, a14                         # 40103fe5
-	call0 fn_40104020                       # 40103fe8
+	call0 lmacProcessCollision              # 40103fe8
 	movi.n a0, -1                           # 40103feb
 	ssl a13                                 # 40103fed
 	sll a2, a15                             # 40103ff0
@@ -8617,7 +8617,7 @@ loc_40103ff9:
 	neg a13, a13                            # 40104002
 	addi a13, a13, 31                       # 40104005
 	bgez a13, loc_40103fdc                  # 40104008
-	call0 fn_4010287c                       # 4010400b
+	call0 wDev_ClearTxqCollisions           # 4010400b
 	.global loc_4010400e
 loc_4010400e:
 	l32i.n a12, a1, 4                       # 4010400e
@@ -8630,9 +8630,9 @@ loc_4010400e:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_40104020
-	.type fn_40104020, @function
-fn_40104020:
+	.global lmacProcessCollision
+	.type lmacProcessCollision, @function
+lmacProcessCollision:
 	addi a1, a1, -16                        # 40104020
 	s32i.n a0, a1, 0                        # 40104023
 	bltui a2, 8, loc_4010403a               # 40104025
@@ -8688,9 +8688,9 @@ loc_40104087:
 	.byte 0x00
 
 	.align 4
-	.global fn_40104090
-	.type fn_40104090, @function
-fn_40104090:
+	.global lmacMSDUAged
+	.type lmacMSDUAged, @function
+lmacMSDUAged:
 	l32r a4, dat_401016d4                   # 40104090
 	memw                                    # 40104093
 	l32i a4, a4, 0x200                      # 40104096
@@ -8807,7 +8807,7 @@ loc_40104174:
 	j loc_40104174                          # 40104174
 	.global loc_40104177
 loc_40104177:
-	call0 fn_40101edc                       # 40104177
+	call0 rcReachRetryLimit                 # 40104177
 	l32r a0, dat_4010317c                   # 4010417a
 	bnez a2, loc_40104199                   # 4010417d
 	l32i a6, a13, 36                        # 40104180
@@ -8816,7 +8816,7 @@ loc_40104177:
 	extui a6, a6, 8, 6                      # 40104189
 	bgeu a6, a7, loc_40104199               # 4010418c
 	mov.n a2, a13                           # 4010418f
-	call0 fn_40104090                       # 40104191
+	call0 lmacMSDUAged                      # 40104191
 	l32r a0, dat_4010317c                   # 40104194
 	beqz.n a2, loc_401041c1                 # 40104197
 	.global loc_40104199
@@ -8902,13 +8902,13 @@ fn_40104218:
 	beqz.n a3, loc_4010426b                 # 40104231
 	beqz a2, loc_401042b4                   # 40104233
 	l8ui a2, a12, 4                         # 40104236
-	call0 fn_40102800                       # 40104239
+	call0 Tx_Copy2Queue                     # 40104239
 	l8ui a2, a12, 4                         # 4010423c
 	movi.n a3, 1                            # 4010423f
 	movi.n a4, 0                            # 40104241
 	s8i a3, a12, 17                         # 40104243
 	movi.n a3, 0                            # 40104246
-	call0 fn_401027a8                       # 40104248
+	call0 wDev_EnableTransmit               # 40104248
 	movi.n a2, 1                            # 4010424b
 	j loc_40104262                          # 4010424d
 	.global loc_40104250
@@ -8919,7 +8919,7 @@ loc_40104250:
 	mov.n a2, a12                           # 40104257
 	movi.n a4, 1                            # 40104259
 	mov.n a3, a0                            # 4010425b
-	call0 fn_40103968                       # 4010425d
+	call0 lmacDiscardAgedMSDU               # 4010425d
 	.global loc_40104260
 loc_40104260:
 	movi.n a2, 0                            # 40104260
@@ -8939,13 +8939,13 @@ loc_4010426b:
 	s32i.n a5, a1, 0                        # 40104279
 	extui a7, a7, 23, 9                     # 4010427b
 	s16i a7, a12, 22                        # 4010427e
-	call0 fn_401019c8                       # 40104281
+	call0 rcGetRate                         # 40104281
 	l32i.n a2, a12, 0                       # 40104284
 	l32i.n a6, a2, 36                       # 40104286
 	l32i.n a9, a1, 0                        # 40104288
 	l8ui a8, a6, 8                          # 4010428a
 	beq a8, a9, loc_40104297                # 4010428d
-	call0 fn_4010148c                       # 40104290
+	call0 ppCalFrameTimes                   # 40104290
 	l32i.n a6, a12, 0                       # 40104293
 	l32i.n a6, a6, 36                       # 40104295
 	.global loc_40104297
@@ -8968,7 +8968,7 @@ loc_401042b4:
 	call0 fn_40103a34                       # 401042b8
 	l32i.n a2, a12, 0                       # 401042bb
 	l8ui a3, a12, 4                         # 401042bd
-	call0 fn_401045e8                       # 401042c0
+	call0 lmacTxFrame                       # 401042c0
 	movi.n a2, 0                            # 401042c3
 	j loc_40104262                          # 401042c5
 	.global loc_401042c8
@@ -8979,10 +8979,10 @@ loc_401042c8:
 	l32i a3, a12, 0                         # 401042d1
 	l32i.n a2, a3, 28                       # 401042d4
 	l32i.n a3, a3, 36                       # 401042d6
-	call0 fn_401019c8                       # 401042d8
+	call0 rcGetRate                         # 401042d8
 	l32i.n a2, a12, 0                       # 401042db
 	l8ui a3, a12, 4                         # 401042dd
-	call0 fn_401045e8                       # 401042e0
+	call0 lmacTxFrame                       # 401042e0
 	movi.n a2, 0                            # 401042e3
 	j loc_40104262                          # 401042e5
 	.align 4
@@ -9065,7 +9065,7 @@ loc_40104383:
 loc_40104386:
 	l32i a2, a13, 40                        # 40104386
 	l32i a2, a2, 36                         # 40104389
-	call0 fn_40101edc                       # 4010438c
+	call0 rcReachRetryLimit                 # 4010438c
 	bnez a2, loc_401043a6                   # 4010438f
 	l32i.n a2, a13, 40                      # 40104392
 	l32i.n a3, a2, 36                       # 40104394
@@ -9073,7 +9073,7 @@ loc_40104386:
 	l8ui a4, a13, 12                        # 40104398
 	extui a3, a3, 14, 6                     # 4010439b
 	bgeu a3, a4, loc_401043a6               # 4010439e
-	call0 fn_40104090                       # 401043a1
+	call0 lmacMSDUAged                      # 401043a1
 	beqz.n a2, loc_401043ce                 # 401043a4
 	.global loc_401043a6
 loc_401043a6:
@@ -9140,9 +9140,9 @@ loc_4010440f:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40104420
-	.type fn_40104420, @function
-fn_40104420:
+	.global lmacProcessCtsTimeout
+	.type lmacProcessCtsTimeout, @function
+lmacProcessCtsTimeout:
 	addx8 a3, a2, a2                        # 40104420
 	addi a1, a1, -16                        # 40104423
 	l32r a4, dat_40103190                   # 40104426
@@ -9172,14 +9172,14 @@ loc_4010444f:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40104458
-	.type fn_40104458, @function
-fn_40104458:
+	.global lmacProcessAckTimeout
+	.type lmacProcessAckTimeout, @function
+lmacProcessAckTimeout:
 	addi a1, a1, -16                        # 40104458
 	s32i.n a0, a1, 0                        # 4010445b
-	call0 fn_40103180                       # 4010445d
+	call0 lmacIsActive                      # 4010445d
 	beqz a2, loc_401044a8                   # 40104460
-	call0 fn_40103180                       # 40104463
+	call0 lmacIsActive                      # 40104463
 	bnez.n a2, loc_4010447a                 # 40104466
 	l32r a2, dat_401031ac                   # 40104468
 	l32r a3, dat_401031b0                   # 4010446b
@@ -9239,9 +9239,9 @@ fn_401044bc:
 	s32i.n a13, a1, 8                       # 401044c3
 	mov.n a12, a2                           # 401044c5
 	mov.n a13, a3                           # 401044c7
-	call0 fn_40103180                       # 401044c9
+	call0 lmacIsActive                      # 401044c9
 	beqz a2, loc_40104537                   # 401044cc
-	call0 fn_40103180                       # 401044cf
+	call0 lmacIsActive                      # 401044cf
 	bnez.n a2, loc_401044e6                 # 401044d2
 	l32r a2, dat_401031ac                   # 401044d4
 	l32r a3, dat_401031b0                   # 401044d7
@@ -9277,7 +9277,7 @@ loc_4010450f:
 	beq a12, a3, loc_40104542               # 40104512
 	l32r a2, dat_401044b8                   # 40104515
 	mov.n a3, a12                           # 40104518
-	call0 fn_4010554c                       # 4010451a
+	call0 os_printf_plus                    # 4010451a
 	l32r a2, dat_401031ac                   # 4010451d
 	l32r a3, dat_401031b0                   # 40104520
 	movi a4, 0x55a                          # 40104523
@@ -9290,7 +9290,7 @@ loc_4010452c:
 	.global loc_40104532
 loc_40104532:
 	mov.n a2, a13                           # 40104532
-	call0 fn_40104420                       # 40104534
+	call0 lmacProcessCtsTimeout             # 40104534
 	.global loc_40104537
 loc_40104537:
 	l32i.n a12, a1, 4                       # 40104537
@@ -9321,9 +9321,9 @@ fn_4010455c:
 	s32i.n a12, a1, 4                       # 4010455f
 	s32i.n a0, a1, 0                        # 40104561
 	mov.n a12, a2                           # 40104563
-	call0 fn_40103180                       # 40104565
+	call0 lmacIsActive                      # 40104565
 	beqz a2, loc_401045bc                   # 40104568
-	call0 fn_40103180                       # 4010456b
+	call0 lmacIsActive                      # 4010456b
 	bnez.n a2, loc_40104582                 # 4010456e
 	l32r a2, dat_401031ac                   # 40104570
 	l32r a3, dat_401031b0                   # 40104573
@@ -9350,7 +9350,7 @@ loc_40104590:
 loc_4010459c:
 	l32r a2, dat_40104558                   # 4010459c
 	mov.n a3, a12                           # 4010459f
-	call0 fn_4010554c                       # 401045a1
+	call0 os_printf_plus                    # 401045a1
 	l32r a2, dat_401031ac                   # 401045a4
 	l32r a3, dat_401031b0                   # 401045a7
 	movi a4, 0x583                          # 401045aa
@@ -9362,7 +9362,7 @@ loc_401045b3:
 	.byte 0x00, 0x00, 0x00
 	.global loc_401045b9
 loc_401045b9:
-	call0 fn_40104458                       # 401045b9
+	call0 lmacProcessAckTimeout             # 401045b9
 	.global loc_401045bc
 loc_401045bc:
 	l32i.n a12, a1, 4                       # 401045bc
@@ -9388,9 +9388,9 @@ dat_401045e4:
 	.word 0x03ffefff                       # 401045e4
 
 	.align 4
-	.global fn_401045e8
-	.type fn_401045e8, @function
-fn_401045e8:
+	.global lmacTxFrame
+	.type lmacTxFrame, @function
+lmacTxFrame:
 	addi a1, a1, -16                        # 401045e8
 	s32i.n a12, a1, 4                       # 401045eb
 	s32i.n a0, a1, 0                        # 401045ed
@@ -9510,7 +9510,7 @@ loc_401046de:
 	and a4, a4, a5                          # 401046fd
 	extui a4, a4, 0, 16                     # 40104700
 	l32i.n a12, a1, 4                       # 40104703
-	call0 fn_401027a8                       # 40104705
+	call0 wDev_EnableTransmit               # 40104705
 	l32i.n a0, a1, 0                        # 40104708
 	addi a1, a1, 16                         # 4010470a
 	ret.n                                   # 4010470d
@@ -9532,7 +9532,7 @@ fn_40104710:
 	l8ui a2, a12, 4                         # 40104727
 	s8i a0, a12, 17                         # 4010472a
 	l32i.n a12, a1, 4                       # 4010472d
-	call0 fn_401027a8                       # 4010472f
+	call0 wDev_EnableTransmit               # 4010472f
 	l32i.n a0, a1, 0                        # 40104732
 	addi a1, a1, 16                         # 40104734
 	ret.n                                   # 40104737
@@ -9547,28 +9547,28 @@ fn_4010473c:
 	s32i.n a12, a1, 8                       # 40104741
 	s32i.n a0, a1, 4                        # 40104743
 	mov.n a12, a2                           # 40104745
-	call0 fn_40100e14                       # 40104747
+	call0 ppEnqueueTxDone                   # 40104747
 	l32i.n a3, a12, 36                      # 4010474a
 	l32i.n a0, a3, 0                        # 4010474c
 	bbci a0, 9, loc_40104759                # 4010474e
 	bbsi a0, 28, loc_40104759               # 40104751
 	l32i.n a2, a12, 28                      # 40104754
-	call0 fn_401017d0                       # 40104756
+	call0 rcUpdateTxDone                    # 40104756
 	.global loc_40104759
 loc_40104759:
 	movi.n a2, 4                            # 40104759
-	call0 fn_40101358                       # 4010475b
+	call0 pp_post                           # 4010475b
 	l32i.n a0, a1, 0                        # 4010475e
 	beqz.n a0, loc_40104778                 # 40104760
 	l32i.n a2, a12, 36                      # 40104762
 	l32i.n a2, a2, 4                        # 40104764
 	extui a2, a2, 20, 3                     # 40104766
-	call0 fn_40103194                       # 40104769
+	call0 lmacIsIdle                        # 40104769
 	beqz.n a2, loc_40104778                 # 4010476c
 	l32i.n a2, a12, 36                      # 4010476e
 	l32i.n a2, a2, 4                        # 40104770
 	extui a2, a2, 20, 3                     # 40104772
-	call0 fn_40101358                       # 40104775
+	call0 pp_post                           # 40104775
 	.global loc_40104778
 loc_40104778:
 	l32i.n a12, a1, 8                       # 40104778
@@ -9578,14 +9578,14 @@ loc_40104778:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_40104784
-	.type fn_40104784, @function
-fn_40104784:
+	.global lmacRxDone
+	.type lmacRxDone, @function
+lmacRxDone:
 	addi a1, a1, -16                        # 40104784
 	s32i a0, a1, 0                          # 40104787
-	call0 fn_40100e48                       # 4010478a
+	call0 ppEnqueueRxq                      # 4010478a
 	movi a2, 5                              # 4010478d
-	call0 fn_40101358                       # 40104790
+	call0 pp_post                           # 40104790
 	l32i.n a0, a1, 0                        # 40104793
 	addi a1, a1, 16                         # 40104795
 	ret.n                                   # 40104798
@@ -9596,9 +9596,9 @@ dat_4010479c:
 	.word 0x3ffeeed0                       # 4010479c
 
 	.align 4
-	.global fn_401047a0
-	.type fn_401047a0, @function
-fn_401047a0:
+	.global chm_get_current_channel
+	.type chm_get_current_channel, @function
+chm_get_current_channel:
 	l32r a2, dat_4010479c                   # 401047a0
 	l32i a2, a2, 76                         # 401047a3
 	ret.n                                   # 401047a6
@@ -9640,9 +9640,9 @@ dat_401047d8:
 	.word 0x40004678                       # 401047d8
 
 	.align 4
-	.global fn_401047dc
-	.type fn_401047dc, @function
-fn_401047dc:
+	.global Cache_Read_Enable_New
+	.type Cache_Read_Enable_New, @function
+Cache_Read_Enable_New:
 	addi a1, a1, -16                        # 401047dc
 	s32i.n a0, a1, 0                        # 401047df
 	l32r a0, dat_401047d4                   # 401047e1
@@ -9678,9 +9678,9 @@ dat_40104814:
 	.word 0x3ffef55c                       # 40104814
 
 	.align 4
-	.global fn_40104818
-	.type fn_40104818, @function
-fn_40104818:
+	.global NmiTimSetFunc
+	.type NmiTimSetFunc, @function
+NmiTimSetFunc:
 	movi.n a7, -32                          # 40104818
 	movi.n a6, 15                           # 4010481a
 	l32r a5, dat_40104810                   # 4010481c
@@ -9695,9 +9695,9 @@ fn_40104818:
 	ret.n                                   # 40104836
 
 	.align 4
-	.global fn_40104838
-	.type fn_40104838, @function
-fn_40104838:
+	.global NMI_Handler
+	.type NMI_Handler, @function
+NMI_Handler:
 	movi.n a4, -32                          # 40104838
 	movi.n a3, 14                           # 4010483a
 	addi a1, a1, -16                        # 4010483c
@@ -9721,7 +9721,7 @@ loc_40104844:
 	.global loc_40104869
 loc_40104869:
 	movi a2, 8                              # 40104869
-	call0 fn_40106de0                       # 4010486c
+	call0 xthal_set_intclear                # 4010486c
 	movi a6, -2                             # 4010486f
 	l32r a5, dat_40100c28                   # 40104872
 	memw                                    # 40104875
@@ -9739,9 +9739,9 @@ dat_4010488c:
 	.word 0x40000e04                       # 4010488c
 
 	.align 4
-	.global fn_40104890
-	.type fn_40104890, @function
-fn_40104890:
+	.global call_user_start_local
+	.type call_user_start_local, @function
+call_user_start_local:
 	addi a1, a1, -16                        # 40104890
 	s32i.n a0, a1, 0                        # 40104893
 	call0 fn_40104bb0                       # 40104895
@@ -9753,9 +9753,9 @@ fn_40104890:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_401048a8
-	.type fn_401048a8, @function
-fn_401048a8:
+	.global esp_crc8
+	.type esp_crc8, @function
+esp_crc8:
 	movi.n a5, 0                            # 401048a8
 	movi a8, 140                            # 401048aa
 	.global loc_401048ad
@@ -9865,7 +9865,7 @@ loc_4010494f:
 	l8ui a10, a2, 0                         # 40104969
 	s8i a10, a1, 2                          # 4010496c
 	mov.n a2, a1                            # 4010496f
-	call0 fn_401048a8                       # 40104971
+	call0 esp_crc8                          # 40104971
 	extui a4, a12, 24, 8                    # 40104974
 	beq a2, a4, loc_40104944                # 40104977
 	movi.n a2, 0                            # 4010497a
@@ -9965,9 +9965,9 @@ loc_40104a32:
 	.byte 0x00
 
 	.align 4
-	.global fn_40104a48
-	.type fn_40104a48, @function
-fn_40104a48:
+	.global wdt_feed
+	.type wdt_feed, @function
+wdt_feed:
 	movi a2, 0                              # 40104a48
 	movi a4, 28                             # 40104a4b
 	rsr.exccause a9                         # 40104a4e
@@ -9985,7 +9985,7 @@ fn_40104a48:
 	s32i.n a5, a1, 44                       # 40104a6c
 	rsr.depc a0                             # 40104a6e
 	s32i.n a0, a1, 48                       # 40104a71
-	call0 fn_40105810                       # 40104a73
+	call0 system_rtc_mem_read               # 40104a73
 	movi.n a5, 1                            # 40104a76
 	l32r a6, dat_40100c28                   # 40104a78
 	memw                                    # 40104a7b
@@ -10006,7 +10006,7 @@ fn_40104a48:
 	movi.n a2, 0                            # 40104a9b
 	mov.n a3, a1                            # 40104a9d
 	movi.n a4, 28                           # 40104a9f
-	call0 fn_401057b8                       # 40104aa1
+	call0 system_rtc_mem_write              # 40104aa1
 	l32i.n a0, a1, 52                       # 40104aa4
 	addi a1, a1, 64                         # 40104aa6
 	ret.n                                   # 40104aa9
@@ -10028,7 +10028,7 @@ fn_40104ab0:
 	l32i.n a2, a2, 0                        # 40104abe
 	l32r a0, dat_40100c38                   # 40104ac0
 	callx0 a0                               # 40104ac3
-	call0 fn_401047dc                       # 40104ac6
+	call0 Cache_Read_Enable_New             # 40104ac6
 	l32r a0, dat_40104aac                   # 40104ac9
 	callx0 a0                               # 40104acc
 	l32i.n a0, a1, 0                        # 40104acf
@@ -10055,7 +10055,7 @@ fn_40104ae0:
 	s32i.n a15, a1, 20                      # 40104aec
 	s32i.n a2, a1, 0                        # 40104aee
 	s32i.n a0, a1, 4                        # 40104af0
-	call0 fn_4010576c                       # 40104af2
+	call0 system_get_time                   # 40104af2
 	mov.n a15, a2                           # 40104af5
 	l32r a13, dat_40104ad8                  # 40104af7
 	l32r a12, dat_40104adc                  # 40104afa
@@ -10065,7 +10065,7 @@ fn_40104ae0:
 	.global loc_40104b06
 loc_40104b06:
 	or a1, a1, a1                           # 40104b06
-	call0 fn_4010576c                       # 40104b09
+	call0 system_get_time                   # 40104b09
 	movi a0, 125                            # 40104b0c
 	sub a2, a2, a15                         # 40104b0f
 	bltu a14, a2, loc_40104b2c              # 40104b12
@@ -10185,7 +10185,7 @@ dat_40104ba8:
 	.align 4
 	.global dat_40104bac
 dat_40104bac:
-	.word fn_40250e70                       # 40104bac
+	.word system_get_checksum               # 40104bac
 
 	.align 4
 	.global fn_40104bb0
@@ -10202,7 +10202,7 @@ fn_40104bb0:
 	memw                                    # 40104bc8
 	l32i a12, a13, 0x118                    # 40104bcb
 	extui a12, a12, 16, 3                   # 40104bce
-	call0 fn_40106938                       # 40104bd1
+	call0 phy_get_bb_evm                    # 40104bd1
 	l32r a2, dat_40104b7c                   # 40104bd4
 	l32r a0, dat_40104b9c                   # 40104bd7
 	callx0 a0                               # 40104bda
@@ -10336,7 +10336,7 @@ loc_40104d05:
 	s8i a2, a4, 0                           # 40104d0d
 	.global loc_40104d10
 loc_40104d10:
-	call0 fn_401047dc                       # 40104d10
+	call0 Cache_Read_Enable_New             # 40104d10
 	l32r a0, dat_40104ba0                   # 40104d13
 	callx0 a0                               # 40104d16
 	l32r a2, dat_40104b7c                   # 40104d19
@@ -10452,11 +10452,11 @@ loc_40104de4:
 	.align 4
 	.global dat_40104df0
 dat_40104df0:
-	.word fn_402145c4                       # 40104df0
+	.word ieee80211_output_pbuf             # 40104df0
 	.align 4
 	.global dat_40104df4
 dat_40104df4:
-	.word fn_40249068                       # 40104df4
+	.word pbuf_alloc                        # 40104df4
 	.align 4
 	.global dat_40104df8
 dat_40104df8:
@@ -10464,7 +10464,7 @@ dat_40104df8:
 	.align 4
 	.global dat_40104dfc
 dat_40104dfc:
-	.word fn_40248fe8                       # 40104dfc
+	.word pbuf_free                         # 40104dfc
 
 	.align 4
 	.global fn_40104e00
@@ -10542,7 +10542,7 @@ fn_40104e6c:
 	beqz.n a0, loc_40104e88                 # 40104e7e
 	l32r a2, dat_40104e64                   # 40104e80
 	mov.n a3, a12                           # 40104e83
-	call0 fn_4010554c                       # 40104e85
+	call0 os_printf_plus                    # 40104e85
 	.global loc_40104e88
 loc_40104e88:
 	l32r a0, dat_40100c28                   # 40104e88
@@ -10558,7 +10558,7 @@ loc_40104e88:
 	beqz a3, loc_40104eb4                   # 40104ea6
 	l32r a2, dat_40104e68                   # 40104ea9
 	mov.n a3, a12                           # 40104eac
-	call0 fn_4010554c                       # 40104eae
+	call0 os_printf_plus                    # 40104eae
 	l32r a0, dat_40100c28                   # 40104eb1
 	.global loc_40104eb4
 loc_40104eb4:
@@ -10572,7 +10572,7 @@ loc_40104eb4:
 	.align 4
 	.global dat_40104ec4
 dat_40104ec4:
-	.word dat_3ffe87f4                      # 40104ec4
+	.word timer2_ms_flag                    # 40104ec4
 	.align 4
 	.global dat_40104ec8
 dat_40104ec8:
@@ -10601,7 +10601,7 @@ fn_40104ecc:
 	beqz.n a0, loc_40104f02                 # 40104ef8
 	l32r a2, dat_40104ec8                   # 40104efa
 	mov.n a3, a12                           # 40104efd
-	call0 fn_4010554c                       # 40104eff
+	call0 os_printf_plus                    # 40104eff
 	.global loc_40104f02
 loc_40104f02:
 	add.n a2, a13, a14                      # 40104f02
@@ -10632,9 +10632,9 @@ loc_40104f26:
 	.byte 0x00
 
 	.align 4
-	.global fn_40104f34
-	.type fn_40104f34, @function
-fn_40104f34:
+	.global ets_timer_setfn
+	.type ets_timer_setfn, @function
+ets_timer_setfn:
 	s32i.n a3, a2, 12                       # 40104f34
 	s32i.n a4, a2, 16                       # 40104f36
 	movi.n a5, -1                           # 40104f38
@@ -10691,7 +10691,7 @@ loc_40104f79:
 	l32r a2, dat_40104f44                   # 40104f7e
 	mov.n a3, a13                           # 40104f81
 	l32i.n a4, a12, 4                       # 40104f83
-	call0 fn_4010554c                       # 40104f85
+	call0 os_printf_plus                    # 40104f85
 	.global loc_40104f88
 loc_40104f88:
 	l32i.n a3, a12, 4                       # 40104f88
@@ -10711,12 +10711,12 @@ loc_40104f9d:
 	l32r a2, dat_40104f48                   # 40104fa3
 	mov.n a3, a14                           # 40104fa6
 	mov.n a4, a12                           # 40104fa8
-	call0 fn_4010554c                       # 40104faa
+	call0 os_printf_plus                    # 40104faa
 	l8ui a5, a15, 0                         # 40104fad
 	beqz.n a5, loc_40104fba                 # 40104fb0
 	l32r a2, dat_40104f4c                   # 40104fb2
 	mov.n a3, a13                           # 40104fb5
-	call0 fn_4010554c                       # 40104fb7
+	call0 os_printf_plus                    # 40104fb7
 	.global loc_40104fba
 loc_40104fba:
 	l32i.n a6, a1, 20                       # 40104fba
@@ -10734,7 +10734,7 @@ loc_40104fc9:
 	beqz a8, loc_40104fdd                   # 40104fd2
 	l32r a2, dat_40104f50                   # 40104fd5
 	mov.n a3, a13                           # 40104fd8
-	call0 fn_4010554c                       # 40104fda
+	call0 os_printf_plus                    # 40104fda
 	.global loc_40104fdd
 loc_40104fdd:
 	mov.n a2, a13                           # 40104fdd
@@ -10764,9 +10764,9 @@ loc_40104fff:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_4010500c
-	.type fn_4010500c, @function
-fn_4010500c:
+	.global ets_timer_disarm
+	.type ets_timer_disarm, @function
+ets_timer_disarm:
 	addi a1, a1, -16                        # 4010500c
 	s32i.n a12, a1, 4                       # 4010500f
 	s32i.n a0, a1, 0                        # 40105011
@@ -10893,9 +10893,9 @@ dat_401050b4:
 	.word 0x000f4240                       # 401050b4
 
 	.align 4
-	.global fn_401050b8
-	.type fn_401050b8, @function
-fn_401050b8:
+	.global ets_timer_arm_new
+	.type ets_timer_arm_new, @function
+ets_timer_arm_new:
 	addi a1, a1, -32                        # 401050b8
 	s32i.n a15, a1, 24                      # 401050bb
 	s32i.n a4, a1, 0                        # 401050bd
@@ -10908,7 +10908,7 @@ fn_401050b8:
 	l32i.n a0, a2, 0                        # 401050cb
 	mov.n a14, a5                           # 401050cd
 	beqi a0, -1, loc_401050d5               # 401050cf
-	call0 fn_4010500c                       # 401050d2
+	call0 ets_timer_disarm                  # 401050d2
 	.global loc_401050d5
 loc_401050d5:
 	l32i a2, a13, 12                        # 401050d5
@@ -10916,7 +10916,7 @@ loc_401050d5:
 	bnez a2, loc_401050ea                   # 401050db
 	or a3, a13, a13                         # 401050de
 	l32r a2, dat_40105078                   # 401050e1
-	call0 fn_4010554c                       # 401050e4
+	call0 os_printf_plus                    # 401050e4
 	j loc_401051ba                          # 401050e7
 	.global loc_401050ea
 loc_401050ea:
@@ -10931,7 +10931,7 @@ loc_401050ea:
 	.global loc_40105100
 loc_40105100:
 	l32r a2, dat_40105080                   # 40105100
-	call0 fn_4010554c                       # 40105103
+	call0 os_printf_plus                    # 40105103
 	j loc_401051ba                          # 40105106
 	.byte 0x00, 0x00, 0x00
 	.global loc_4010510c
@@ -10940,7 +10940,7 @@ loc_4010510c:
 	l8ui a14, a15, 0                        # 4010510f
 	bgeu a6, a12, loc_40105121              # 40105112
 	l32r a2, dat_40105088                   # 40105115
-	call0 fn_4010554c                       # 40105118
+	call0 os_printf_plus                    # 40105118
 	j loc_401051ba                          # 4010511b
 	.byte 0x00, 0x00, 0x00
 	.global loc_40105121
@@ -10948,7 +10948,7 @@ loc_40105121:
 	beqz.n a14, loc_4010512e                # 40105121
 	l32r a2, dat_4010508c                   # 40105123
 	mov.n a3, a12                           # 40105126
-	call0 fn_4010554c                       # 40105128
+	call0 os_printf_plus                    # 40105128
 	l8ui a14, a15, 0                        # 4010512b
 	.global loc_4010512e
 loc_4010512e:
@@ -10981,7 +10981,7 @@ loc_40105166:
 	beqz a14, loc_40105172                  # 40105166
 	l32r a2, dat_40105098                   # 40105169
 	or a3, a12, a12                         # 4010516c
-	call0 fn_4010554c                       # 4010516f
+	call0 os_printf_plus                    # 4010516f
 	.global loc_40105172
 loc_40105172:
 	l32i a3, a1, 0                          # 40105172
@@ -10999,7 +10999,7 @@ loc_40105179:
 	beqz a14, loc_4010519e                  # 4010518e
 	l32r a2, dat_4010509c                   # 40105191
 	l32i.n a3, a1, 4                        # 40105194
-	call0 fn_4010554c                       # 40105196
+	call0 os_printf_plus                    # 40105196
 	l32i.n a0, a1, 4                        # 40105199
 	l8ui a14, a15, 0                        # 4010519b
 	.global loc_4010519e
@@ -11008,7 +11008,7 @@ loc_4010519e:
 	beqz a14, loc_401051ad                  # 401051a1
 	l32r a2, dat_401050a0                   # 401051a4
 	or a3, a12, a12                         # 401051a7
-	call0 fn_4010554c                       # 401051aa
+	call0 os_printf_plus                    # 401051aa
 	.global loc_401051ad
 loc_401051ad:
 	mov.n a3, a13                           # 401051ad
@@ -11030,7 +11030,7 @@ loc_401051c9:
 	l32r a2, dat_401050a4                   # 401051c9
 	bgeu a2, a12, loc_401051e1              # 401051cc
 	l32r a2, dat_401050a8                   # 401051cf
-	call0 fn_4010554c                       # 401051d2
+	call0 os_printf_plus                    # 401051d2
 	j loc_401051ba                          # 401051d5
 	.byte 0x00, 0x00, 0x00
 	.global loc_401051db
@@ -11043,7 +11043,7 @@ loc_401051e1:
 	beqz.n a4, loc_401051ee                 # 401051e4
 	l32r a2, dat_401050ac                   # 401051e6
 	mov.n a3, a12                           # 401051e9
-	call0 fn_4010554c                       # 401051eb
+	call0 os_printf_plus                    # 401051eb
 	.global loc_401051ee
 loc_401051ee:
 	beqz.n a12, loc_4010521f                # 401051ee
@@ -11075,9 +11075,9 @@ dat_40105224:
 	.word 0x3ffef5e0                       # 40105224
 
 	.align 4
-	.global fn_40105228
-	.type fn_40105228, @function
-fn_40105228:
+	.global prvInsertBlockIntoUsedList
+	.type prvInsertBlockIntoUsedList, @function
+prvInsertBlockIntoUsedList:
 	l32r a7, dat_40105224                   # 40105228
 	l32i.n a3, a2, 4                        # 4010522b
 	l32i.n a4, a7, 16                       # 4010522d
@@ -11104,7 +11104,7 @@ dat_40105248:
 	.align 4
 	.global dat_4010524c
 dat_4010524c:
-	.word fn_40250920                       # 4010524c
+	.word system_get_string_from_flash      # 4010524c
 	.align 4
 	.global dat_40105250
 dat_40105250:
@@ -11128,7 +11128,7 @@ fn_40105254:
 	l32r a0, dat_40100c38                   # 40105274
 	callx0 a0                               # 40105277
 	or a1, a1, a1                           # 4010527a
-	call0 fn_401047dc                       # 4010527d
+	call0 Cache_Read_Enable_New             # 4010527d
 	l32i.n a3, a12, 0                       # 40105280
 	l32r a13, dat_40100c28                  # 40105282
 	beqz a3, loc_401052cb                   # 40105285
@@ -11174,9 +11174,9 @@ loc_401052d1:
 	.byte 0x00
 
 	.align 4
-	.global fn_401052e0
-	.type fn_401052e0, @function
-fn_401052e0:
+	.global prvRemoveBlockFromUsedList
+	.type prvRemoveBlockFromUsedList, @function
+prvRemoveBlockFromUsedList:
 	l32r a7, dat_40105224                   # 401052e0
 	mov.n a6, a7                            # 401052e3
 	.global loc_401052e5
@@ -11204,9 +11204,9 @@ loc_401052f8:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_4010530c
-	.type fn_4010530c, @function
-fn_4010530c:
+	.global xPortWantedSizeAlign
+	.type xPortWantedSizeAlign, @function
+xPortWantedSizeAlign:
 	l32r a6, dat_40105224                   # 4010530c
 	l16ui a4, a6, 20                        # 4010530f
 	l16ui a3, a6, 22                        # 40105312
@@ -11234,9 +11234,9 @@ dat_40105330:
 	.word fn_4024f330                       # 40105330
 
 	.align 4
-	.global fn_40105334
-	.type fn_40105334, @function
-fn_40105334:
+	.global pvPortMalloc
+	.type pvPortMalloc, @function
+pvPortMalloc:
 	addi a1, a1, -32                        # 40105334
 	s32i.n a14, a1, 24                      # 40105337
 	s32i.n a3, a1, 8                        # 40105339
@@ -11256,7 +11256,7 @@ fn_40105334:
 loc_40105358:
 	beqz.n a12, loc_4010537d                # 40105358
 	mov.n a2, a12                           # 4010535a
-	call0 fn_4010530c                       # 4010535c
+	call0 xPortWantedSizeAlign              # 4010535c
 	mov.n a12, a2                           # 4010535f
 	beqz.n a2, loc_4010537d                 # 40105361
 	l32i.n a2, a14, 32                      # 40105363
@@ -11332,7 +11332,7 @@ loc_401053d2:
 	.global loc_401053ea
 loc_401053ea:
 	l32i.n a2, a1, 0                        # 401053ea
-	call0 fn_40105228                       # 401053ec
+	call0 prvInsertBlockIntoUsedList        # 401053ec
 	j loc_4010537f                          # 401053ef
 	.global loc_401053f2
 loc_401053f2:
@@ -11345,9 +11345,9 @@ dat_401053f8:
 	.word dat_3ffe9580                      # 401053f8
 
 	.align 4
-	.global fn_401053fc
-	.type fn_401053fc, @function
-fn_401053fc:
+	.global vPortFree
+	.type vPortFree, @function
+vPortFree:
 	addi a1, a1, -16                        # 401053fc
 	s32i.n a12, a1, 8                       # 401053ff
 	s32i.n a0, a1, 4                        # 40105401
@@ -11360,7 +11360,7 @@ fn_401053fc:
 	l32r a0, dat_40100c34                   # 40105412
 	callx0 a0                               # 40105415
 	l32i.n a2, a1, 0                        # 40105418
-	call0 fn_401052e0                       # 4010541a
+	call0 prvRemoveBlockFromUsedList        # 4010541a
 	bgez a2, loc_4010542e                   # 4010541d
 	mov.n a3, a12                           # 40105420
 	l32r a2, dat_401053f8                   # 40105422
@@ -11393,9 +11393,9 @@ dat_40105450:
 	.word 0x400018a4                       # 40105450
 
 	.align 4
-	.global fn_40105454
-	.type fn_40105454, @function
-fn_40105454:
+	.global pvPortCalloc
+	.type pvPortCalloc, @function
+pvPortCalloc:
 	mov.n a7, a3                            # 40105454
 	addi a1, a1, -16                        # 40105456
 	s32i.n a12, a1, 8                       # 40105459
@@ -11404,7 +11404,7 @@ fn_40105454:
 	mull a2, a2, a7                         # 4010545f
 	mov.n a4, a5                            # 40105462
 	s32i.n a2, a1, 0                        # 40105464
-	call0 fn_40105334                       # 40105466
+	call0 pvPortMalloc                      # 40105466
 	mov.n a12, a2                           # 40105469
 	beqz.n a2, loc_40105477                 # 4010546b
 	movi.n a3, 0                            # 4010546d
@@ -11421,9 +11421,9 @@ loc_40105477:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40105484
-	.type fn_40105484, @function
-fn_40105484:
+	.global pvPortZalloc
+	.type pvPortZalloc, @function
+pvPortZalloc:
 	mov.n a5, a4                            # 40105484
 	mov.n a7, a3                            # 40105486
 	addi a1, a1, -16                        # 40105488
@@ -11431,16 +11431,16 @@ fn_40105484:
 	mov.n a3, a2                            # 4010548d
 	mov.n a4, a7                            # 4010548f
 	movi.n a2, 1                            # 40105491
-	call0 fn_40105454                       # 40105493
+	call0 pvPortCalloc                      # 40105493
 	l32i.n a0, a1, 0                        # 40105496
 	addi a1, a1, 16                         # 40105498
 	ret.n                                   # 4010549b
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_401054a0
-	.type fn_401054a0, @function
-fn_401054a0:
+	.global pvPortRealloc
+	.type pvPortRealloc, @function
+pvPortRealloc:
 	addi a1, a1, -32                        # 401054a0
 	s32i.n a13, a1, 12                      # 401054a3
 	s32i.n a0, a1, 4                        # 401054a5
@@ -11455,7 +11455,7 @@ fn_401054a0:
 	l32i.n a15, a1, 24                      # 401054b7
 	mov.n a2, a3                            # 401054b9
 	mov.n a3, a15                           # 401054bb
-	call0 fn_40105334                       # 401054bd
+	call0 pvPortMalloc                      # 401054bd
 	mov.n a13, a2                           # 401054c0
 	beqz.n a2, loc_401054d9                 # 401054c2
 	beqz.n a12, loc_401054d9                # 401054c4
@@ -11466,7 +11466,7 @@ fn_401054a0:
 	mov.n a4, a14                           # 401054d0
 	mov.n a3, a15                           # 401054d2
 	mov.n a2, a12                           # 401054d4
-	call0 fn_401053fc                       # 401054d6
+	call0 vPortFree                         # 401054d6
 	.global loc_401054d9
 loc_401054d9:
 	l32i.n a0, a1, 4                        # 401054d9
@@ -11540,7 +11540,7 @@ dat_40105538:
 	.align 4
 	.global dat_4010553c
 dat_4010553c:
-	.word fn_4024f3b0                       # 4010553c
+	.word system_get_os_print               # 4010553c
 	.align 4
 	.global dat_40105540
 dat_40105540:
@@ -11548,16 +11548,16 @@ dat_40105540:
 	.align 4
 	.global dat_40105544
 dat_40105544:
-	.word fn_40250778                       # 40105544
+	.word system_get_free_heap_size         # 40105544
 	.align 4
 	.global dat_40105548
 dat_40105548:
 	.word 0x40001f00                       # 40105548
 
 	.align 4
-	.global fn_4010554c
-	.type fn_4010554c, @function
-fn_4010554c:
+	.global os_printf_plus
+	.type os_printf_plus, @function
+os_printf_plus:
 	movi a8, 176                            # 4010554c
 	sub a1, a1, a8                          # 4010554f
 	s32i a12, a1, 120                       # 40105552
@@ -11598,7 +11598,7 @@ loc_4010557c:
 	extui a12, a12, 0, 16                   # 401055b3
 	addi.n a2, a12, 1                       # 401055b6
 	s32i a2, a1, 104                        # 401055b8
-	call0 fn_4010530c                       # 401055bb
+	call0 xPortWantedSizeAlign              # 401055bb
 	mov.n a13, a2                           # 401055be
 	l32r a0, dat_40105544                   # 401055c0
 	callx0 a0                               # 401055c3
@@ -11641,7 +11641,7 @@ loc_4010560f:
 	l32i a2, a1, 104                        # 4010560f
 	movi a4, 112                            # 40105612
 	or a3, a0, a0                           # 40105615
-	call0 fn_40105334                       # 40105618
+	call0 pvPortMalloc                      # 40105618
 	or a13, a2, a2                          # 4010561b
 	movi a8, 0                              # 4010561e
 	s32i a8, a1, 108                        # 40105621
@@ -11673,7 +11673,7 @@ loc_40105624:
 	mov.n a2, a13                           # 40105663
 	l32r a3, dat_40105538                   # 40105665
 	movi a4, 127                            # 40105668
-	call0 fn_401053fc                       # 4010566b
+	call0 vPortFree                         # 4010566b
 	j loc_401055fc                          # 4010566e
 	.byte 0x00, 0x00, 0x00
 	.align 4
@@ -11686,9 +11686,9 @@ dat_40105678:
 	.word 0x400047f0                       # 40105678
 
 	.align 4
-	.global fn_4010567c
-	.type fn_4010567c, @function
-fn_4010567c:
+	.global system_restart_core
+	.type system_restart_core, @function
+system_restart_core:
 	l32r a2, dat_40100c2c                   # 4010567c
 	addi a1, a1, -16                        # 4010567f
 	s32i.n a0, a1, 0                        # 40105682
@@ -11781,7 +11781,7 @@ loc_401056f4:
 	movi.n a4, 28                           # 4010574a
 	s32i a9, a12, 0x130                     # 4010574c
 	s32i.n a9, a1, 0                        # 4010574f
-	call0 fn_401057b8                       # 40105751
+	call0 system_rtc_mem_write              # 40105751
 	l32r a10, dat_40104b94                  # 40105754
 	memw                                    # 40105757
 	s32i a10, a12, 0x108                    # 4010575a
@@ -11796,9 +11796,9 @@ dat_40105768:
 	.word 0x3ffeab38                       # 40105768
 
 	.align 4
-	.global fn_4010576c
-	.type fn_4010576c, @function
-fn_4010576c:
+	.global system_get_time
+	.type system_get_time, @function
+system_get_time:
 	l32r a3, dat_40105768                   # 4010576c
 	l32r a2, dat_401016d4                   # 4010576f
 	l32i.n a3, a3, 0                        # 40105772
@@ -11818,7 +11818,7 @@ fn_40105780:
 	bltui a2, 3, loc_40105799               # 40105789
 	l32r a2, fn_40105780                    # 4010578c
 	movi.n a3, 3                            # 4010578f
-	call0 fn_4010554c                       # 40105791
+	call0 os_printf_plus                    # 40105791
 	.global loc_40105794
 loc_40105794:
 	movi.n a2, 0                            # 40105794
@@ -11844,9 +11844,9 @@ dat_401057b4:
 	.word 0x60000e00                       # 401057b4
 
 	.align 4
-	.global fn_401057b8
-	.type fn_401057b8, @function
-fn_401057b8:
+	.global system_rtc_mem_write
+	.type system_rtc_mem_write, @function
+system_rtc_mem_write:
 	movi a5, 191                            # 401057b8
 	bltu a5, a2, loc_401057d3               # 401057bb
 	beqz.n a3, loc_401057d3                 # 401057be
@@ -11893,9 +11893,9 @@ loc_4010580a:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40105810
-	.type fn_40105810, @function
-fn_40105810:
+	.global system_rtc_mem_read
+	.type system_rtc_mem_read, @function
+system_rtc_mem_read:
 	movi a5, 191                            # 40105810
 	bltu a5, a2, loc_4010582b               # 40105813
 	beqz.n a3, loc_4010582b                 # 40105816
@@ -11951,7 +11951,7 @@ dat_4010586c:
 	.align 4
 	.global dat_40105870
 dat_40105870:
-	.word fn_40104838                       # 40105870
+	.word NMI_Handler                       # 40105870
 
 	.align 4
 	.global fn_40105874
@@ -12057,9 +12057,9 @@ dat_40105950:
 	.word 0xfffdffff                       # 40105950
 
 	.align 4
-	.global fn_40105954
-	.type fn_40105954, @function
-fn_40105954:
+	.global Cache_Read_Disable_2
+	.type Cache_Read_Disable_2, @function
+Cache_Read_Disable_2:
 	movi a6, 0xfffffeff                     # 40105954
 	l32r a3, dat_40104980                   # 40105957
 	l32r a5, dat_40104810                   # 4010595a
@@ -12088,9 +12088,9 @@ loc_4010597d:
 	.byte 0x00
 
 	.align 4
-	.global fn_40105990
-	.type fn_40105990, @function
-fn_40105990:
+	.global Cache_Read_Enable_2
+	.type Cache_Read_Enable_2, @function
+Cache_Read_Enable_2:
 	l32r a7, dat_40103e48                   # 40105990
 	l32r a3, dat_40104810                   # 40105993
 	l32r a6, dat_40104980                   # 40105996
@@ -12137,13 +12137,13 @@ dat_401059d4:
 	.word 0x00003f1f                       # 401059d4
 
 	.align 4
-	.global fn_401059d8
-	.type fn_401059d8, @function
-fn_401059d8:
+	.global spi_flash_get_unique_id
+	.type spi_flash_get_unique_id, @function
+spi_flash_get_unique_id:
 	addi a1, a1, -16                        # 401059d8
 	s32i a2, a1, 0                          # 401059db
 	s32i a0, a1, 4                          # 401059de
-	call0 fn_40105954                       # 401059e1
+	call0 Cache_Read_Disable_2              # 401059e1
 	l32r a2, dat_40100c2c                   # 401059e4
 	l32i a2, a2, 0                          # 401059e7
 	l32r a0, dat_40100c38                   # 401059ea
@@ -12269,7 +12269,7 @@ loc_40105ad9:
 	l32i.n a2, a2, 0                        # 40105b2a
 	l32r a0, dat_40100c38                   # 40105b2c
 	callx0 a0                               # 40105b2f
-	call0 fn_40105990                       # 40105b32
+	call0 Cache_Read_Enable_2               # 40105b32
 	movi.n a2, 1                            # 40105b35
 	l32i.n a0, a1, 4                        # 40105b37
 	addi a1, a1, 16                         # 40105b39
@@ -12277,9 +12277,9 @@ loc_40105ad9:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40105b40
-	.type fn_40105b40, @function
-fn_40105b40:
+	.global spi_flash_get_id
+	.type spi_flash_get_id, @function
+spi_flash_get_id:
 	addi a1, a1, -16                        # 40105b40
 	s32i.n a0, a1, 0                        # 40105b43
 	l32r a0, dat_40105678                   # 40105b45
@@ -12310,7 +12310,7 @@ loc_40105b78:
 	l32i a7, a0, 64                         # 40105b7e
 	and a7, a7, a8                          # 40105b81
 	s32i a7, a1, 4                          # 40105b84
-	call0 fn_401047dc                       # 40105b87
+	call0 Cache_Read_Enable_New             # 40105b87
 	l32i a2, a1, 4                          # 40105b8a
 	l32i a0, a1, 0                          # 40105b8d
 	addi a1, a1, 16                         # 40105b90
@@ -12322,20 +12322,20 @@ dat_40105b98:
 	.word 0x400043c8                       # 40105b98
 
 	.align 4
-	.global fn_40105b9c
-	.type fn_40105b9c, @function
-fn_40105b9c:
+	.global spi_flash_read_status
+	.type spi_flash_read_status, @function
+spi_flash_read_status:
 	addi a1, a1, -16                        # 40105b9c
 	s32i a2, a1, 0                          # 40105b9f
 	s32i a0, a1, 4                          # 40105ba2
-	call0 fn_40105954                       # 40105ba5
+	call0 Cache_Read_Disable_2              # 40105ba5
 	l32r a2, dat_40100c2c                   # 40105ba8
 	l32i.n a3, a1, 0                        # 40105bab
 	l32i.n a2, a2, 0                        # 40105bad
 	l32r a0, dat_40105b98                   # 40105baf
 	callx0 a0                               # 40105bb2
 	s32i.n a2, a1, 8                        # 40105bb5
-	call0 fn_40105990                       # 40105bb7
+	call0 Cache_Read_Enable_2               # 40105bb7
 	l32i.n a2, a1, 8                        # 40105bba
 	l32i.n a0, a1, 4                        # 40105bbc
 	addi a1, a1, 16                         # 40105bbe
@@ -12344,7 +12344,7 @@ fn_40105b9c:
 	.align 4
 	.global dat_40105bc4
 dat_40105bc4:
-	.word fn_4023da34                       # 40105bc4
+	.word pp_soft_wdt_feed                  # 40105bc4
 	.align 4
 	.global dat_40105bc8
 dat_40105bc8:
@@ -12355,15 +12355,15 @@ dat_40105bcc:
 	.word 0x40004400                       # 40105bcc
 
 	.align 4
-	.global fn_40105bd0
-	.type fn_40105bd0, @function
-fn_40105bd0:
+	.global spi_flash_write_status
+	.type spi_flash_write_status, @function
+spi_flash_write_status:
 	addi a1, a1, -16                        # 40105bd0
 	s32i a2, a1, 0                          # 40105bd3
 	s32i a0, a1, 4                          # 40105bd6
 	l32r a0, dat_40105bc4                   # 40105bd9
 	callx0 a0                               # 40105bdc
-	call0 fn_40105954                       # 40105bdf
+	call0 Cache_Read_Disable_2              # 40105bdf
 	l32r a2, dat_40100c2c                   # 40105be2
 	l32i a2, a2, 0                          # 40105be5
 	l32r a0, dat_40100c38                   # 40105be8
@@ -12389,7 +12389,7 @@ loc_40105c00:
 	l32i a2, a2, 0                          # 40105c15
 	l32r a0, dat_40100c38                   # 40105c18
 	callx0 a0                               # 40105c1b
-	call0 fn_40105990                       # 40105c1e
+	call0 Cache_Read_Enable_2               # 40105c1e
 	movi.n a2, 0                            # 40105c21
 	.global loc_40105c23
 loc_40105c23:
@@ -12411,16 +12411,16 @@ dat_40105c34:
 	.word 0x70000000                       # 40105c34
 
 	.align 4
-	.global fn_40105c38
-	.type fn_40105c38, @function
-fn_40105c38:
+	.global flash_gd25q32c_read_status
+	.type flash_gd25q32c_read_status, @function
+flash_gd25q32c_read_status:
 	addi a1, a1, -32                        # 40105c38
 	s32i a13, a1, 24                        # 40105c3b
 	s32i a14, a1, 28                        # 40105c3e
 	s32i a12, a1, 20                        # 40105c41
 	s32i.n a0, a1, 16                       # 40105c44
 	mov.n a12, a2                           # 40105c46
-	call0 fn_40105954                       # 40105c48
+	call0 Cache_Read_Disable_2              # 40105c48
 	l32r a2, dat_40100c2c                   # 40105c4b
 	l32i.n a2, a2, 0                        # 40105c4e
 	l32r a0, dat_40100c38                   # 40105c50
@@ -12496,7 +12496,7 @@ loc_40105cf3:
 loc_40105cfb:
 	or a3, a12, a12                         # 40105cfb
 	l32r a2, dat_40105c30                   # 40105cfe
-	call0 fn_4010554c                       # 40105d01
+	call0 os_printf_plus                    # 40105d01
 	movi a6, 0                              # 40105d04
 	.global loc_40105d07
 loc_40105d07:
@@ -12568,7 +12568,7 @@ loc_40105d85:
 	callx0 a0                               # 40105da8
 	l32i.n a13, a1, 24                      # 40105dab
 	l32i.n a14, a1, 28                      # 40105dad
-	call0 fn_40105990                       # 40105daf
+	call0 Cache_Read_Enable_2               # 40105daf
 	mov.n a2, a12                           # 40105db2
 	l32i.n a0, a1, 16                       # 40105db4
 	l32i.n a12, a1, 20                      # 40105db6
@@ -12589,9 +12589,9 @@ dat_40105dc8:
 	.word 0x000e0000                       # 40105dc8
 
 	.align 4
-	.global fn_40105dcc
-	.type fn_40105dcc, @function
-fn_40105dcc:
+	.global flash_gd25q32c_write_status
+	.type flash_gd25q32c_write_status, @function
+flash_gd25q32c_write_status:
 	addi a1, a1, -48                        # 40105dcc
 	s32i a13, a1, 28                        # 40105dcf
 	s32i a14, a1, 32                        # 40105dd2
@@ -12599,7 +12599,7 @@ fn_40105dcc:
 	s32i.n a12, a1, 24                      # 40105dd8
 	s32i.n a0, a1, 20                       # 40105dda
 	mov.n a12, a2                           # 40105ddc
-	call0 fn_40105954                       # 40105dde
+	call0 Cache_Read_Disable_2              # 40105dde
 	l32r a2, dat_40100c2c                   # 40105de1
 	l32i.n a2, a2, 0                        # 40105de4
 	l32r a0, dat_40100c38                   # 40105de6
@@ -12675,7 +12675,7 @@ loc_40105e89:
 loc_40105e91:
 	l32r a2, dat_40105dc0                   # 40105e91
 	movi a3, 0                              # 40105e94
-	call0 fn_4010554c                       # 40105e97
+	call0 os_printf_plus                    # 40105e97
 	movi a7, 0                              # 40105e9a
 	.global loc_40105e9d
 loc_40105e9d:
@@ -12748,7 +12748,7 @@ loc_40105f24:
 	l32i.n a12, a1, 24                      # 40105f44
 	l32i.n a13, a1, 28                      # 40105f46
 	l32i.n a14, a1, 32                      # 40105f48
-	call0 fn_40105990                       # 40105f4a
+	call0 Cache_Read_Enable_2               # 40105f4a
 	l32i.n a0, a1, 20                       # 40105f4d
 	addi a1, a1, 48                         # 40105f4f
 	ret.n                                   # 40105f52
@@ -12770,12 +12770,12 @@ dat_40105f60:
 	.word 0x0000bf83                       # 40105f60
 
 	.align 4
-	.global fn_40105f64
-	.type fn_40105f64, @function
-fn_40105f64:
+	.global spi_flash_check_wr_protect
+	.type spi_flash_check_wr_protect, @function
+spi_flash_check_wr_protect:
 	addi a1, a1, -16                        # 40105f64
 	s32i.n a0, a1, 4                        # 40105f67
-	call0 fn_40105b40                       # 40105f69
+	call0 spi_flash_get_id                  # 40105f69
 	movi a3, 157                            # 40105f6c
 	extui a0, a2, 0, 8                      # 40105f6f
 	movi.n a4, 0                            # 40105f72
@@ -12788,10 +12788,10 @@ fn_40105f64:
 	beq a2, a6, loc_40105fb4                # 40105f85
 	beq a2, a7, loc_40105fb4                # 40105f88
 	mov.n a2, a1                            # 40105f8b
-	call0 fn_40105b9c                       # 40105f8d
+	call0 spi_flash_read_status             # 40105f8d
 	bnez a2, loc_40105fd0                   # 40105f90
 	movi.n a2, 1                            # 40105f93
-	call0 fn_40105c38                       # 40105f95
+	call0 flash_gd25q32c_read_status        # 40105f95
 	l32r a8, dat_40105f5c                   # 40105f98
 	l32i.n a0, a1, 0                        # 40105f9b
 	slli a2, a2, 8                          # 40105f9d
@@ -12800,12 +12800,12 @@ fn_40105f64:
 	l32r a2, dat_40105f60                   # 40105fa6
 	and a2, a0, a2                          # 40105fa9
 	s32i.n a2, a1, 0                        # 40105fac
-	call0 fn_40105bd0                       # 40105fae
+	call0 spi_flash_write_status            # 40105fae
 	j loc_40105fd0                          # 40105fb1
 	.global loc_40105fb4
 loc_40105fb4:
 	or a2, a1, a1                           # 40105fb4
-	call0 fn_40105b9c                       # 40105fb7
+	call0 spi_flash_read_status             # 40105fb7
 	bnez a2, loc_40105fd0                   # 40105fba
 	l32i.n a0, a1, 0                        # 40105fbd
 	movi a3, 124                            # 40105fbf
@@ -12813,7 +12813,7 @@ loc_40105fb4:
 	movi.n a2, 0                            # 40105fc5
 	movi a3, 131                            # 40105fc7
 	and a3, a0, a3                          # 40105fca
-	call0 fn_40105dcc                       # 40105fcd
+	call0 flash_gd25q32c_write_status       # 40105fcd
 	.global loc_40105fd0
 loc_40105fd0:
 	l32i.n a0, a1, 4                        # 40105fd0
@@ -12822,7 +12822,7 @@ loc_40105fd0:
 	.global loc_40105fd7
 loc_40105fd7:
 	or a2, a1, a1                           # 40105fd7
-	call0 fn_40105b9c                       # 40105fda
+	call0 spi_flash_read_status             # 40105fda
 	bnez a2, loc_40105fd0                   # 40105fdd
 	l32i a0, a1, 0                          # 40105fe0
 	movi.n a4, 60                           # 40105fe3
@@ -12830,7 +12830,7 @@ loc_40105fd7:
 	movi.n a2, 0                            # 40105fe8
 	movi a3, 195                            # 40105fea
 	and a3, a0, a3                          # 40105fed
-	call0 fn_40105dcc                       # 40105ff0
+	call0 flash_gd25q32c_write_status       # 40105ff0
 	j loc_40105fd0                          # 40105ff3
 	.byte 0x00, 0x00
 	.align 4
@@ -12840,16 +12840,16 @@ dat_40105ff8:
 	.align 4
 	.global dat_40105ffc
 dat_40105ffc:
-	.word fn_4024fbf4                       # 40105ffc
+	.word spi_flash_erase_sector_check      # 40105ffc
 	.align 4
 	.global dat_40106000
 dat_40106000:
 	.word 0x40004a00                       # 40106000
 
 	.align 4
-	.global fn_40106004
-	.type fn_40106004, @function
-fn_40106004:
+	.global spi_flash_erase_sector
+	.type spi_flash_erase_sector, @function
+spi_flash_erase_sector:
 	addi a1, a1, -16                        # 40106004
 	s32i.n a0, a1, 0                        # 40106007
 	l32r a0, dat_40105ff8                   # 40106009
@@ -12864,15 +12864,15 @@ fn_40106004:
 	j loc_4010603d                          # 40106020
 	.global loc_40106023
 loc_40106023:
-	call0 fn_40105f64                       # 40106023
+	call0 spi_flash_check_wr_protect        # 40106023
 	l32r a0, dat_40105bc4                   # 40106026
 	callx0 a0                               # 40106029
-	call0 fn_40105954                       # 4010602c
+	call0 Cache_Read_Disable_2              # 4010602c
 	or a2, a12, a12                         # 4010602f
 	l32r a0, dat_40106000                   # 40106032
 	callx0 a0                               # 40106035
 	mov.n a12, a2                           # 40106038
-	call0 fn_40105990                       # 4010603a
+	call0 Cache_Read_Enable_2               # 4010603a
 	.global loc_4010603d
 loc_4010603d:
 	mov.n a2, a12                           # 4010603d
@@ -12886,12 +12886,12 @@ dat_40106048:
 	.word 0x400044c0                       # 40106048
 
 	.align 4
-	.global fn_4010604c
-	.type fn_4010604c, @function
-fn_4010604c:
+	.global spi_flash_enable_qmode
+	.type spi_flash_enable_qmode, @function
+spi_flash_enable_qmode:
 	addi a1, a1, -16                        # 4010604c
 	s32i a0, a1, 4                          # 4010604f
-	call0 fn_40105954                       # 40106052
+	call0 Cache_Read_Disable_2              # 40106052
 	l32r a2, dat_40100c2c                   # 40106055
 	l32i a2, a2, 0                          # 40106058
 	l32r a0, dat_40106048                   # 4010605b
@@ -12901,7 +12901,7 @@ fn_4010604c:
 	l32i.n a2, a2, 0                        # 40106066
 	l32r a0, dat_40100c38                   # 40106068
 	callx0 a0                               # 4010606b
-	call0 fn_40105990                       # 4010606e
+	call0 Cache_Read_Enable_2               # 4010606e
 	l32i.n a2, a1, 0                        # 40106071
 	l32i.n a0, a1, 4                        # 40106073
 	addi a1, a1, 16                         # 40106075
@@ -12913,9 +12913,9 @@ dat_4010607c:
 	.word 0x40004a4c                       # 4010607c
 
 	.align 4
-	.global fn_40106080
-	.type fn_40106080, @function
-fn_40106080:
+	.global spi_flash_write
+	.type spi_flash_write, @function
+spi_flash_write:
 	addi a1, a1, -16                        # 40106080
 	s32i.n a0, a1, 4                        # 40106083
 	s32i.n a2, a1, 0                        # 40106085
@@ -12929,7 +12929,7 @@ fn_40106080:
 	.global loc_40106096
 loc_40106096:
 	or a1, a1, a1                           # 40106096
-	call0 fn_40105f64                       # 40106099
+	call0 spi_flash_check_wr_protect        # 40106099
 	movi.n a0, 3                            # 4010609c
 	bnone a0, a12, loc_401060a9             # 4010609e
 	movi.n a0, 4                            # 401060a1
@@ -12939,14 +12939,14 @@ loc_40106096:
 loc_401060a9:
 	l32r a0, dat_40105bc4                   # 401060a9
 	callx0 a0                               # 401060ac
-	call0 fn_40105954                       # 401060af
+	call0 Cache_Read_Disable_2              # 401060af
 	or a4, a12, a12                         # 401060b2
 	or a3, a13, a13                         # 401060b5
 	l32i.n a2, a1, 0                        # 401060b8
 	l32r a0, dat_4010607c                   # 401060ba
 	callx0 a0                               # 401060bd
 	mov.n a12, a2                           # 401060c0
-	call0 fn_40105990                       # 401060c2
+	call0 Cache_Read_Enable_2               # 401060c2
 	mov.n a2, a12                           # 401060c5
 	.global loc_401060c7
 loc_401060c7:
@@ -12962,9 +12962,9 @@ dat_401060d4:
 	.word 0x3ffefa40                       # 401060d4
 
 	.align 4
-	.global fn_401060d8
-	.type fn_401060d8, @function
-fn_401060d8:
+	.global spi_flash_read
+	.type spi_flash_read, @function
+spi_flash_read:
 	addi a1, a1, -16                        # 401060d8
 	s32i.n a0, a1, 0                        # 401060db
 	s32i.n a12, a1, 4                       # 401060dd
@@ -12981,14 +12981,14 @@ loc_401060f0:
 	l32r a7, dat_401060d4                   # 401060f0
 	l32i a7, a7, 0                          # 401060f3
 	bnez a7, loc_40106110                   # 401060f6
-	call0 fn_40105954                       # 401060f9
+	call0 Cache_Read_Disable_2              # 401060f9
 	mov.n a4, a13                           # 401060fc
 	mov.n a3, a12                           # 401060fe
 	mov.n a2, a14                           # 40106100
 	l32r a0, dat_401047ac                   # 40106102
 	callx0 a0                               # 40106105
 	mov.n a12, a2                           # 40106108
-	call0 fn_40105990                       # 4010610a
+	call0 Cache_Read_Enable_2               # 4010610a
 	j loc_40106120                          # 4010610d
 	.global loc_40106110
 loc_40106110:
@@ -13041,19 +13041,19 @@ fn_40106144:
 	s32i.n a0, a1, 4                        # 4010614f
 	movi.n a13, 0                           # 40106151
 	s32i.n a13, a1, 0                       # 40106153
-	call0 fn_40105b9c                       # 40106155
+	call0 spi_flash_read_status             # 40106155
 	bnez.n a2, loc_4010616a                 # 40106158
 	l32i.n a0, a1, 0                        # 4010615a
 	bbci a0, 6, loc_4010616a                # 4010615c
 	l32r a2, dat_40106130                   # 4010615f
-	call0 fn_4010554c                       # 40106162
+	call0 os_printf_plus                    # 40106162
 	.global loc_40106165
 loc_40106165:
 	movi.n a2, 1                            # 40106165
 	j loc_401062c6                          # 40106167
 	.global loc_4010616a
 loc_4010616a:
-	call0 fn_40105954                       # 4010616a
+	call0 Cache_Read_Disable_2              # 4010616a
 	l32r a2, dat_40100c2c                   # 4010616d
 	l32i a2, a2, 0                          # 40106170
 	l32r a0, dat_40100c38                   # 40106173
@@ -13171,25 +13171,25 @@ loc_4010627c:
 	s32i.n a0, a12, 28                      # 40106292
 	l32r a0, dat_40100c38                   # 40106294
 	callx0 a0                               # 40106297
-	call0 fn_40105990                       # 4010629a
+	call0 Cache_Read_Enable_2               # 4010629a
 	mov.n a2, a1                            # 4010629d
-	call0 fn_40105b9c                       # 4010629f
+	call0 spi_flash_read_status             # 4010629f
 	bnez.n a2, loc_401062b2                 # 401062a2
 	l32i.n a12, a1, 0                       # 401062a4
 	bbci a12, 6, loc_401062be               # 401062a6
 	l32r a2, dat_40106138                   # 401062a9
-	call0 fn_4010554c                       # 401062ac
+	call0 os_printf_plus                    # 401062ac
 	j loc_40106165                          # 401062af
 	.global loc_401062b2
 loc_401062b2:
 	l32r a2, dat_4010613c                   # 401062b2
-	call0 fn_4010554c                       # 401062b5
+	call0 os_printf_plus                    # 401062b5
 	j loc_401062c4                          # 401062b8
 	.byte 0x00, 0x00, 0x00
 	.global loc_401062be
 loc_401062be:
 	l32r a2, dat_40106140                   # 401062be
-	call0 fn_4010554c                       # 401062c1
+	call0 os_printf_plus                    # 401062c1
 	.global loc_401062c4
 loc_401062c4:
 	movi.n a2, 0                            # 401062c4
@@ -13219,17 +13219,17 @@ dat_401062e0:
 	.word dat_4025d760                      # 401062e0
 
 	.align 4
-	.global fn_401062e4
-	.type fn_401062e4, @function
-fn_401062e4:
+	.global flash_gd25q32c_enable_QIO_mode
+	.type flash_gd25q32c_enable_QIO_mode, @function
+flash_gd25q32c_enable_QIO_mode:
 	movi a2, 1                              # 401062e4
 	addi a1, a1, -16                        # 401062e7
 	s32i a0, a1, 0                          # 401062ea
-	call0 fn_40105c38                       # 401062ed
+	call0 flash_gd25q32c_read_status        # 401062ed
 	mov.n a3, a2                            # 401062f0
 	bbci a2, 1, loc_40106312                # 401062f2
 	l32r a2, dat_401062d4                   # 401062f5
-	call0 fn_4010554c                       # 401062f8
+	call0 os_printf_plus                    # 401062f8
 	.global loc_401062fb
 loc_401062fb:
 	movi.n a2, 1                            # 401062fb
@@ -13237,7 +13237,7 @@ loc_401062fb:
 	.global loc_40106300
 loc_40106300:
 	l32r a2, dat_401062d8                   # 40106300
-	call0 fn_4010554c                       # 40106303
+	call0 os_printf_plus                    # 40106303
 	movi a2, 0                              # 40106306
 	.global loc_40106309
 loc_40106309:
@@ -13247,15 +13247,15 @@ loc_40106309:
 	.global loc_40106312
 loc_40106312:
 	l32r a2, dat_401062dc                   # 40106312
-	call0 fn_4010554c                       # 40106315
+	call0 os_printf_plus                    # 40106315
 	movi.n a2, 1                            # 40106318
 	movi.n a3, 2                            # 4010631a
-	call0 fn_40105dcc                       # 4010631c
+	call0 flash_gd25q32c_write_status       # 4010631c
 	movi.n a2, 1                            # 4010631f
-	call0 fn_40105c38                       # 40106321
+	call0 flash_gd25q32c_read_status        # 40106321
 	bbci a2, 1, loc_40106300                # 40106324
 	l32r a2, dat_401062e0                   # 40106327
-	call0 fn_4010554c                       # 4010632a
+	call0 os_printf_plus                    # 4010632a
 	j loc_401062fb                          # 4010632d
 	.align 4
 	.global dat_40106330
@@ -13272,7 +13272,7 @@ dat_40106334:
 fn_40106338:
 	addi a1, a1, -16                        # 40106338
 	s32i.n a0, a1, 0                        # 4010633b
-	call0 fn_40105b40                       # 4010633d
+	call0 spi_flash_get_id                  # 4010633d
 	movi a3, 157                            # 40106340
 	extui a0, a2, 0, 8                      # 40106343
 	beq a0, a3, loc_40106369                # 40106346
@@ -13284,7 +13284,7 @@ fn_40106338:
 	beq a0, a5, loc_401063a5                # 40106358
 	l32r a2, dat_40105f58                   # 4010635b
 	beq a0, a2, loc_401063a5                # 4010635e
-	call0 fn_4010604c                       # 40106361
+	call0 spi_flash_enable_qmode            # 40106361
 	j loc_40106371                          # 40106364
 	.byte 0x00, 0x00
 	.global loc_40106369
@@ -13320,14 +13320,14 @@ loc_4010639e:
 	ret.n                                   # 401063a3
 	.global loc_401063a5
 loc_401063a5:
-	call0 fn_401062e4                       # 401063a5
+	call0 flash_gd25q32c_enable_QIO_mode    # 401063a5
 	j loc_4010636f                          # 401063a8
 	.byte 0x00
 
 	.align 4
-	.global fn_401063ac
-	.type fn_401063ac, @function
-fn_401063ac:
+	.global isxdigit
+	.type isxdigit, @function
+isxdigit:
 	l32r a3, dat_401000c8                   # 401063ac
 	l32i.n a3, a3, 0                        # 401063af
 	add.n a2, a3, a2                        # 401063b1
@@ -13343,12 +13343,12 @@ dat_401063c0:
 	.align 4
 	.global dat_401063c4
 dat_401063c4:
-	.word fn_40253484                       # 401063c4
+	.word phy_init                          # 401063c4
 
 	.align 4
-	.global fn_401063c8
-	.type fn_401063c8, @function
-fn_401063c8:
+	.global register_phy_ops
+	.type register_phy_ops, @function
+register_phy_ops:
 	movi.n a3, 0                            # 401063c8
 	addi a1, a1, -16                        # 401063ca
 	mov.n a5, a2                            # 401063cd
@@ -13364,18 +13364,18 @@ fn_401063c8:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_401063e8
-	.type fn_401063e8, @function
-fn_401063e8:
+	.global register_get_phy_addr
+	.type register_get_phy_addr, @function
+register_get_phy_addr:
 	l32r a3, dat_401063c0                   # 401063e8
 	s32i.n a2, a3, 0                        # 401063eb
 	ret.n                                   # 401063ed
 	.byte 0x00
 
 	.align 4
-	.global fn_401063f0
-	.type fn_401063f0, @function
-fn_401063f0:
+	.global phy_change_channel
+	.type phy_change_channel, @function
+phy_change_channel:
 	addi a1, a1, -16                        # 401063f0
 	s32i.n a0, a1, 0                        # 401063f3
 	l32r a0, dat_401063c0                   # 401063f5
@@ -13434,9 +13434,9 @@ dat_40106434:
 	.word 0xffdfffff                       # 40106434
 
 	.align 4
-	.global fn_40106438
-	.type fn_40106438, @function
-fn_40106438:
+	.global phy_adc_read_fast
+	.type phy_adc_read_fast, @function
+phy_adc_read_fast:
 	mov.n a10, a3                           # 40106438
 	movi.n a6, 2                            # 4010643a
 	l32r a8, dat_40106414                   # 4010643c
@@ -13688,9 +13688,9 @@ dat_40106688:
 	.word 0x000b4000                       # 40106688
 
 	.align 4
-	.global fn_4010668c
-	.type fn_4010668c, @function
-fn_4010668c:
+	.global set_cca
+	.type set_cca, @function
+set_cca:
 	l32r a7, dat_40106680                   # 4010668c
 	l32r a6, dat_40106684                   # 4010668f
 	l32r a5, dat_40102454                   # 40106692
@@ -13739,12 +13739,12 @@ dat_401066ec:
 	.align 4
 	.global dat_401066f0
 dat_401066f0:
-	.word fn_40256260                       # 401066f0
+	.word read_hw_noisefloor                # 401066f0
 
 	.align 4
-	.global fn_401066f4
-	.type fn_401066f4, @function
-fn_401066f4:
+	.global phy_debug_print
+	.type phy_debug_print, @function
+phy_debug_print:
 	addi a1, a1, -32                        # 401066f4
 	s32i a0, a1, 16                         # 401066f7
 	l32r a0, dat_401066f0                   # 401066fa
@@ -13762,7 +13762,7 @@ fn_401066f4:
 	slli a5, a5, 24                         # 4010671e
 	srai a5, a5, 24                         # 40106721
 	s32i a0, a1, 0                          # 40106724
-	call0 fn_4010554c                       # 40106727
+	call0 os_printf_plus                    # 40106727
 	l32i.n a0, a1, 16                       # 4010672a
 	addi a1, a1, 32                         # 4010672c
 	ret.n                                   # 4010672f
@@ -13770,20 +13770,20 @@ fn_401066f4:
 	.align 4
 	.global dat_40106734
 dat_40106734:
-	.word dat_3ffe8854                      # 40106734
+	.word rfcal_bb_atten_init               # 40106734
 	.align 4
 	.global dat_40106738
 dat_40106738:
-	.word fn_4025a41c                       # 40106738
+	.word ram_rfcal_pwrctrl                 # 40106738
 	.align 4
 	.global dat_4010673c
 dat_4010673c:
-	.word fn_40258fdc                       # 4010673c
+	.word meas_tone_pwr_db                  # 4010673c
 
 	.align 4
-	.global fn_40106740
-	.type fn_40106740, @function
-fn_40106740:
+	.global tx_pwr_backoff_old
+	.type tx_pwr_backoff_old, @function
+tx_pwr_backoff_old:
 	movi.n a4, 1                            # 40106740
 	movi.n a5, 31                           # 40106742
 	movi.n a8, 0                            # 40106744
@@ -13936,9 +13936,9 @@ loc_4010688c:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_40106894
-	.type fn_40106894, @function
-fn_40106894:
+	.global unsign_to_sign
+	.type unsign_to_sign, @function
+unsign_to_sign:
 	movi.n a6, 1                            # 40106894
 	addi.n a5, a3, -1                       # 40106896
 	addi a1, a1, -16                        # 40106898
@@ -13968,9 +13968,9 @@ dat_401068c4:
 	.word 0x3ffefba4                       # 401068c4
 
 	.align 4
-	.global fn_401068c8
-	.type fn_401068c8, @function
-fn_401068c8:
+	.global phy_get_bb_freqoffset
+	.type phy_get_bb_freqoffset, @function
+phy_get_bb_freqoffset:
 	addi a1, a1, -16                        # 401068c8
 	s32i.n a0, a1, 0                        # 401068cb
 	s32i.n a12, a1, 4                       # 401068cd
@@ -13986,7 +13986,7 @@ fn_401068c8:
 	bbci a2, 0, loc_40106908                # 401068e9
 	extui a2, a2, 8, 8                      # 401068ec
 	movi.n a3, 8                            # 401068ef
-	call0 fn_40106894                       # 401068f1
+	call0 unsign_to_sign                    # 401068f1
 	movi.n a0, 15                           # 401068f4
 	movi a3, 107                            # 401068f6
 	mul16s a2, a2, a3                       # 401068f9
@@ -14025,9 +14025,9 @@ dat_40106934:
 	.word 0xeab4d027                       # 40106934
 
 	.align 4
-	.global fn_40106938
-	.type fn_40106938, @function
-fn_40106938:
+	.global phy_get_bb_evm
+	.type phy_get_bb_evm, @function
+phy_get_bb_evm:
 	l32r a2, dat_40106680                   # 40106938
 	movi.n a8, 1                            # 4010693b
 	l32r a5, dat_4010641c                   # 4010693d
@@ -14068,9 +14068,9 @@ loc_40106989:
 	.byte 0x00
 
 	.align 4
-	.global fn_40106998
-	.type fn_40106998, @function
-fn_40106998:
+	.global pm_rtc_clock_cali
+	.type pm_rtc_clock_cali, @function
+pm_rtc_clock_cali:
 	addi a1, a1, -16                        # 40106998
 	s32i.n a0, a1, 0                        # 4010699b
 	s32i.n a13, a1, 8                       # 4010699d
@@ -14181,12 +14181,12 @@ dat_40106a60:
 	.align 4
 	.global dat_40106a64
 dat_40106a64:
-	.word fn_4025affc                       # 40106a64
+	.word pm_sdio_nidle                     # 40106a64
 
 	.align 4
-	.global fn_40106a68
-	.type fn_40106a68, @function
-fn_40106a68:
+	.global pm_goto_sleep
+	.type pm_goto_sleep, @function
+pm_goto_sleep:
 	l32r a4, dat_40106a54                   # 40106a68
 	addi a1, a1, -16                        # 40106a6b
 	s32i.n a0, a1, 8                        # 40106a6e
@@ -14323,9 +14323,9 @@ loc_40106bb1:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40106bb8
-	.type fn_40106bb8, @function
-fn_40106bb8:
+	.global clockgate_watchdog
+	.type clockgate_watchdog, @function
+clockgate_watchdog:
 	l32r a4, dat_40104810                   # 40106bb8
 	beqz.n a2, loc_40106bd0                 # 40106bbb
 	movi.n a6, -9                           # 40106bbd
@@ -14409,9 +14409,9 @@ loc_40106c54:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40106c60
-	.type fn_40106c60, @function
-fn_40106c60:
+	.global __divsf3
+	.type __divsf3, @function
+__divsf3:
 	l32r a6, dat_401000dc                   # 40106c60
 	xor a7, a2, a3                          # 40106c63
 	ball a2, a6, loc_40106c40               # 40106c66
@@ -14505,9 +14505,9 @@ loc_40106d11:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_40106d1c
-	.type fn_40106d1c, @function
-fn_40106d1c:
+	.global __fixsfsi
+	.type __fixsfsi, @function
+__fixsfsi:
 	l32r a6, dat_401000dc                   # 40106d1c
 	ball a2, a6, loc_40106d45               # 40106d1f
 	extui a4, a2, 23, 8                     # 40106d22
@@ -14540,9 +14540,9 @@ loc_40106d58:
 	ret.n                                   # 40106d5a
 
 	.align 4
-	.global fn_40106d5c
-	.type fn_40106d5c, @function
-fn_40106d5c:
+	.global strchr
+	.type strchr, @function
+strchr:
 	extui a3, a3, 0, 8                      # 40106d5c
 	j loc_40106d64                          # 40106d5f
 	.global loc_40106d62
@@ -14577,9 +14577,9 @@ fn_40106d78:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_40106d7c
-	.type fn_40106d7c, @function
-fn_40106d7c:
+	.global __modsi3
+	.type __modsi3, @function
+__modsi3:
 	mov.n a7, a2                            # 40106d7c
 	abs a2, a2                              # 40106d7e
 	abs a3, a3                              # 40106d81
@@ -14624,9 +14624,9 @@ loc_40106dc1:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_40106dc8
-	.type fn_40106dc8, @function
-fn_40106dc8:
+	.global memchr
+	.type memchr, @function
+memchr:
 	extui a3, a3, 0, 8                      # 40106dc8
 	add.n a4, a2, a4                        # 40106dcb
 	j loc_40106dd8                          # 40106dcd
@@ -14645,17 +14645,17 @@ loc_40106ddd:
 	.byte 0x00
 
 	.align 4
-	.global fn_40106de0
-	.type fn_40106de0, @function
-fn_40106de0:
+	.global xthal_set_intclear
+	.type xthal_set_intclear, @function
+xthal_set_intclear:
 	wsr.intclear a2                         # 40106de0
 	ret.n                                   # 40106de3
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_40106de8
-	.type fn_40106de8, @function
-fn_40106de8:
+	.global __ashrdi3
+	.type __ashrdi3, @function
+__ashrdi3:
 	ssr a4                                  # 40106de8
 	bgei a4, 32, loc_40106df8               # 40106deb
 	src a2, a3, a2                          # 40106dee

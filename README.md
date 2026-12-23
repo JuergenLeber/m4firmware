@@ -38,7 +38,9 @@ tools/espdis.py     Xtensa LX106 disassembler -> reassemblable GNU as source
 tools/m4img.py      M4FIRM.BIN / ESPFIRM.BIN container (header + CRC)
 tools/espimg.py     ESP8266 flash image builder (ELF -> 0xE9 image + irom0)
 tools/webfs.py      ESP built-in web file system pack/unpack
+tools/sdkmatch.py   names ESP SDK functions/data by matching the SDK libraries
 */symbols.txt       names and classification overrides for the disassembler
+esp8266-firmware/symbols-sdk.txt   generated SDK names (make sdk-symbols)
 */src/              generated sources (+ embedded binaries)
 */link.ld           linker script with the original addresses
 esp8266-firmware/www/   web pages served by the ESP (packed at build time)
@@ -121,6 +123,26 @@ Things to know when changing code:
 * New code can also be written in C or as separate `.s` files. Place it in
   `.text.*` (STM32) or `.irom0.text.*` (ESP) and call it from the
   disassembly. The linker scripts put it after the original code.
+
+## ESP8266 SDK names
+
+`esp8266-firmware/symbols-sdk.txt` holds about 970 names (functions and
+some data) from the Espressif libraries the firmware was linked with. The
+version string `2.2.1(cfd48f3)` identifies them as `ESP8266_NONOS_SDK`
+commit `86acbd8` (branch `release/v2.2.x`, 22 Feb 2018, the same day as
+the SDK compile date in the image). The `v2.2.1` tag is a later rebuild
+(`6ab97e9`) and does **not** match.
+
+`make -C esp8266-firmware sdk-symbols` fetches the libraries into `.sdk/`
+and regenerates the file. `tools/sdkmatch.py` compares every SDK function
+with the image instruction by instruction. This tolerates the GNU ld
+relaxation present in the image: `l32r`+`callx0` turned into `call0`,
+removed literals, shifted branches, and narrow instructions widened for
+alignment. It then follows the relocations of matched functions to name
+their callees and the data they use. About 870 functions are confirmed by
+their body; the rest are named through relocations of confirmed callers.
+Functions without a name (`fn_<addr>`) are mostly Duke's own code, and
+some SDK functions that occur more than once and can't be told apart.
 
 ## How the disassemblers work
 
