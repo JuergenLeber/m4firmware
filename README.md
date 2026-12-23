@@ -182,6 +182,7 @@ version above 2.0.8 would replace the patched image.
 | `fix(esp): …Rom number…` | `www/roms.shtml` | "Rom number" uses the tag and field `m4` instead of `m4rm`, padded with 4 spaces to keep the file's length (see "ESP web interface") | 29 bytes of the page, its CRC32 in the web file system table, the M4 header CRC |
 | `fix(esp): …oversized ROM upload…` | `src/irom0.s`, `src/patches.s`, `Makefile` | an oversized ROM upload leaves ROM mode, so its slot is not marked (see "ESP uploads") | 6 code bytes at `0x4023bfe2`, 12 bytes appended to irom0, the M4 header size and CRC |
 | `fix(esp): …cartridge slot…` | `src/irom0.s` | the cartridge test compares the slot with 48 instead of 38 (see "ESP uploads") | 2 code bytes at `0x4023bfa6`, the M4 header CRC |
+| `fix(esp): …busy-wait…` | `src/irom0.s`, `src/patches.s` | `tcp_recv` gets `sock_recv_nowait`, which hands back what the STM32 can't take instead of waiting (see "ESP request handlers") | 3 bytes of the literal at `0x4023c7cc`, 264 bytes appended to irom0, the M4 header size and CRC |
 
 New code goes into `src/patches.s`, in section `.irom0.text.patch`, which
 `link.ld` places after the original irom0 code, so nothing else moves.
@@ -559,6 +560,49 @@ state)`:
 
 `sock_accept_cb` reports new connections, and `sock_recv_cb` sends the
 received data.
+
+**`sock_recv_cb` stops the ESP while the STM32's buffer is full.** It sends
+each `pbuf` in `NDAT` chunks of up to 1460 bytes:
+
+1. Before each chunk, it asks for the free space with `NPEK` and makes the
+   chunk no larger. The STM32 keeps a 4 KB receive buffer per socket
+   (`esp_msg_ndat`). It copies what fits and replies with the number of
+   bytes it took. `NPEK` replies `0x1000` minus what is used.
+2. When the STM32 takes less than the chunk, the ESP waits:
+   `ets_delay_us(240000)`, then asks `NPEK` again, until there is room.
+   The software watchdog is stopped meanwhile.
+3. After the whole `pbuf`, it calls `tcp_recved` and frees it.
+
+No data is lost, and step 3 gives TCP its flow control, but step 2 can run
+for as long as the CPC doesn't read. In the non-OS SDK nothing else runs
+during a callback: no Wi-Fi frames, beacons or pings are handled, and no
+TCP timers run. To the access point the station is dead. A mesh that
+steers clients may move it or drop it, and a long enough wait trips the
+ESP's hardware watchdog.
+
+**Fixed** in `src/patches.s` (see "Hand patches"). The `tcp_recv` literal
+at `0x4023c7cc`, which `req_net_socket` and `sock_accept_cb` both use, now
+points to `sock_recv_nowait`:
+
+* It sends what the STM32 has room for, as before. After each accepted
+  chunk, it moves that `pbuf`'s `payload` past the data, lowers `len` and
+  the `tot_len` of the `pbuf`s up to it, and calls `tcp_recved` for the
+  bytes.
+* When the STM32 has no room (or takes nothing, as after a checksum
+  error), it returns `ERR_MEM`. lwIP keeps the rest as
+  `pcb->refused_data` (`pcb +132`). It offers it again from `tcp_fasttmr`
+  every 250 ms, and before each new segment. It drops that segment's data
+  while the old data is still held, and the sender repeats it.
+* lwIP 1.4.0 reports a FIN to the callback (`p = NULL`) at once, even
+  when data is still held, and the original would close the socket then.
+  `sock_recv_nowait` instead marks the held `pbuf` with flag 0x20
+  (`PBUF_FLAG_TCP_FIN` in later lwIP, unused here). It runs the original
+  close handling (`sock_recv_cb` with `p = NULL`) once that data has
+  been delivered, after clearing `refused_data`, which it has just freed.
+* A FIN with nothing held goes straight to `sock_recv_cb`.
+
+The retry interval of 250 ms is close to the original's 240 ms, so
+throughput stays about the same.
 
 **RSSI is answered with the tag `NETS`.** `req_rssi` sends `stm_send('NETS',
 2, …)`. The STM32 sends every answer to `esp_msg_answer`, whatever its tag,

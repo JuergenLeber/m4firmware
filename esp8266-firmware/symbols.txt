@@ -38,7 +38,7 @@
 0x40221338  stm_mkdir                            # 'CMKD'
 0x4022136c  stm_chdir                            # 'CHGD'
 0x4023c7d4  sock_accept_cb                       # lwIP accept callback set by the ACCP request: 'SCKS' socket state to the STM32
-0x4023c9b8  sock_recv_cb                         # lwIP recv callback: 'NDAT' data and 'NPEK' free-space queries, tcp_recved
+0x4023c9b8  sock_recv_cb                         # lwIP recv callback: 'NDAT' data and 'NPEK' free-space queries, tcp_recved; waits in 240 ms steps while the STM32 is full (replaced by sock_recv_nowait in src/patches.s, still used for p = NULL)
 
 # Requests from the STM32 (see README "ESP request handlers"); names guessed
 # unless marked. The STM32 signals on GPIO; the ESP (HSPI master) clocks in

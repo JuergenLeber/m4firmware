@@ -42273,7 +42273,8 @@ dat_4023c7c8:
 	.align 4
 	.global dat_4023c7cc
 dat_4023c7cc:
-	.word sock_recv_cb                      # 4023c7cc
+	# fix: tcp_recv gets sock_recv_nowait (src/patches.s); was sock_recv_cb
+	.word sock_recv_nowait                  # 4023c7cc
 	.align 4
 	.global dat_4023c7d0
 dat_4023c7d0:
