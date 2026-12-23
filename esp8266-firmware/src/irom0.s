@@ -39366,7 +39366,7 @@ loc_4023b197:
 	.global loc_4023b19d
 loc_4023b19d:
 	mov.n a2, a13                           # 4023b19d
-	call0 fn_4023d278                       # 4023b19f
+	call0 ssi_time                          # 4023b19f
 	j loc_4023b217                          # 4023b1a2
 	.global loc_4023b1a5
 loc_4023b1a5:
@@ -43380,7 +43380,7 @@ ntp_recv_cb:
 	add.n a3, a4, a3                        # 4023d0d0
 	memw                                    # 4023d0d2
 	s32i.n a3, a2, 8                        # 4023d0d5
-	call0 fn_4023d2d8                       # 4023d0d7
+	call0 tm_eu_dst                         # 4023d0d7
 	l32i.n a2, a12, 0                       # 4023d0da
 	memw                                    # 4023d0dc
 	l32i.n a3, a2, 8                        # 4023d0df
@@ -43578,9 +43578,9 @@ dat_4023d274:
 	.word dat_3ffe9480                      # 4023d274
 
 	.align 4
-	.global fn_4023d278
-	.type fn_4023d278, @function
-fn_4023d278:
+	.global ssi_time
+	.type ssi_time, @function
+ssi_time:
 	addi a1, a1, -32                        # 4023d278
 	s32i a12, a1, 24                        # 4023d27b
 	s32i a0, a1, 28                         # 4023d27e
@@ -43631,9 +43631,9 @@ dat_4023d2d4:
 	.word fn_40100300                       # 4023d2d4
 
 	.align 4
-	.global fn_4023d2d8
-	.type fn_4023d2d8, @function
-fn_4023d2d8:
+	.global tm_eu_dst
+	.type tm_eu_dst, @function
+tm_eu_dst:
 	addi a1, a1, -16                        # 4023d2d8
 	s32i.n a12, a1, 8                       # 4023d2db
 	s32i.n a0, a1, 12                       # 4023d2dd

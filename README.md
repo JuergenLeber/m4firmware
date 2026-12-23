@@ -145,7 +145,9 @@ in the code mark it. To get back to the original image, check out
 `src/` from before the commit. To keep naming after a patch, run
 `make disasm` and then re-apply the patch commits with `git cherry-pick`
 or `git show <commit> -- esp8266-firmware/src esp8266-firmware/www | git apply`.
-`make disasm` also rewrites `www/` from the original image.
+`make disasm` also rewrites `www/` from the original image. It leaves
+`src/patches.s` alone, so for a commit that adds to that file, apply only
+its `src/irom0.s` part.
 
 **Installing ESPFIRM.BIN.** The STM32 never compares versions before
 flashing the ESP. At every start, `esp_flash_file("/ESPFIRM.BIN")`
@@ -627,16 +629,59 @@ missing. They send the config on only when the flag changes:
 | `/checkbox3.cgi` | lower ROM enabled (+12) | `stm_rom_config_set` |
 | `/checkbox4.cgi` | use only 16 slots (+20) | `stm_rom_config_set` |
 
-**SSI.** `ssi_handler` fills each `<!--#tag-->` with the start of an
-input element and the current value, for example `<input value="…"`.
-The page then completes the element: `<!--#ntp--> type="Text" name="ntp"/>`.
-The tags are:
+**SSI.** `ssi_handler` (`0x4023aff0`) fills each `<!--#tag-->`. Most tags
+become the start of an input element with the current value, for example
+`<input value="…"`. The page then completes the element:
+`<!--#ntp--> type="Text" name="ntp"/>`. The handler switches over the tag's
+index through `ssi_handler_cases`. `config` is the network config at
+`0x3ffefd58`, the block that `SETN` fills. `romconfig` is the ROM config
+that `stm_rom_config_get` (`GROM`) reads from the STM32 into `0x3fff07c8`.
 
-```
-tz name dhcp ip nm gw dns1 dns2 mac ver romn ssid pw time ntp gurl m4en m4 m4rb lwen lwsl rs16 rurl
-```
+| # | tag | page | inserts | from |
+|---|---|---|---|---|
+| 0 | `tz` | settings | `<input value="%d"` | config +136, the time zone in hours |
+| 1 | `name` | settings | `<input value="%s"` | config +0, the device name |
+| 2 | `dhcp` | settings | `<input checked` or `<input` | config +132 = 1. When DHCP is on, it also calls `wifi_get_ip_info(STATION_IF, config +112)`, so `ip`, `nm` and `gw`, which follow it on the page, show the current lease |
+| 3–7 | `ip` `nm` `gw` `dns1` `dns2` | settings | `<input value="%d.%d.%d.%d"` | config +112, +116, +120, +124, +128 |
+| 8 | `mac` | settings | `%02X:…:%02X`, text only | `wifi_get_macaddr(STATION_IF, config +190)` |
+| 9 | `ver` | settings | `2.0.8`, text only | constants in the code |
+| 10 | `romn` | roms (32 times) | the slot's name, text only | `stm_rom_name` (`CROM`) for slot `0x3ffe9c30`. That counter goes up by one per tag and wraps from 31 to 0 |
+| 11 | `ssid` | settings | `<input value="%s"` | config +16, 32 bytes. The byte at +48 is zeroed while the value is printed, because the SSID may fill all 32 bytes |
+| 12 | `pw` | settings | `<input value="%s"` | config +48, the Wi-Fi password, in clear text |
+| 13 | `time` | settings | `hh:mm:ss yyyy-mm-dd`, text only | `ssi_time`: it starts a new `ntp_request` and prints the last NTP time (`0x3fff0a08`). Before the first answer, it inserts nothing |
+| 14 | `ntp` | settings | `<input value="%s"` | config +140, the NTP server |
+| 15 | `gurl` | restart | `<meta content="10;url=http://%s` | config +0, the device name. It also calls `stm_m4_reset` (`MRES`), and the STM32 resets itself (`esp_msg_mres`) to use the new settings |
+| 16 | `m4en` | roms | `<input checked` or `<input` | romconfig +0 = 1, the M4 ROM. It also reads the ROM config, for this tag and the five that follow it |
+| 17 | `m4` | roms | `<input value="%d"` | romconfig +4, the M4 ROM's slot |
+| 18 | `m4rb` | roms | `<input value="%d"` | romconfig +8 |
+| 19 | `lwen` | roms | `<input checked` or `<input` | romconfig +12 = 1, the lower ROM |
+| 20 | `lwsl` | roms | `<input value="%d"` | romconfig +16, the lower ROM's slot |
+| 21 | `rs16` | roms | `<input checked` or `<input` | romconfig +20 = 1, "use only 16 slots" |
+| 22 | `rurl` | running | `<meta content="2;url=http://%s` | config +0, the device name |
+
+The two `meta` tags make the browser go back to the device by its name:
+`restart.shtml` goes to `/settings.shtml` after 10 seconds, and
+`running.shtml` goes to `/files.shtml` after 2 seconds. That only works
+when the name resolves on the local network.
 
 An unknown tag is replaced with `<b>tag</b>` (`http_send_data`).
+
+Some details of the tags:
+
+* **`romn`:** the counter is never reset. It assumes that every load of
+  `roms.shtml` reaches all 32 tags. After a load that stops early, the
+  names are shifted by that many slots until the counter wraps again.
+* **Time:** `ntp_recv_cb` turns the NTP time into a `struct tm` with
+  `gmtime` and adds the time zone hours. `tm_eu_dst` (`0x4023d2d8`) then
+  applies EU summer time, whatever the time zone: one hour more from the
+  last Sunday of March at 02:00 to the last Sunday of October at 01:00,
+  in local standard time. The end should be 02:00 (03:00 summer time), so
+  in the hour before the change, the clock is an hour behind. `ssi_time`
+  and `stm_send_time`, which sets the STM32's RTC, both show this time.
+* **No length checks:** `ssi_handler` ignores the buffer length it is
+  given and uses `ets_sprintf`. The longest values (the 63-character
+  password and the `meta` lines with a 31-character name) fit in lwIP's
+  default insert buffer of 192 bytes.
 
 **The "Rom number" field is broken.** In `roms.shtml`, the field for the
 M4 ROM slot uses the tag `<!--#m4rm-->` and the field name `m4rm`. The
