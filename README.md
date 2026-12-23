@@ -146,6 +146,33 @@ in the code mark it. To get back to the original image, check out
 `make disasm` and then re-apply the patch commits with `git cherry-pick`
 or `git show <commit> -- esp8266-firmware/src | git apply`.
 
+**Installing ESPFIRM.BIN.** The STM32 never compares versions before
+flashing the ESP. At every start, `esp_flash_file("/ESPFIRM.BIN")`
+(`0x080086a0`) runs, called from the start-up code right after `/M4FIRM.BIN`
+is deleted:
+
+1. It checks the file's CRC (header word 0, STM32 hardware CRC).
+2. It flashes the payload from offset 0x200 and writes the ESP's init
+   data.
+3. It reads the flash back and compares the CRC.
+4. It reports the result in `report.txt` and deletes the file.
+
+The header's version is only printed ("ESP firmware v%d.%d.%d found."). A
+patched build therefore needs no new version number. Copy
+`build/ESPFIRM.BIN` to the root of the SD card and restart the board.
+
+The version matters only for the online upgrade (`C_UPGRADE`).
+`version.bin` from spinpoint.org holds an M4 and an ESP version:
+
+* The M4 version is compared with the built-in 0x00020008.
+* The ESP version is compared with what the ESP reports through `EVER`.
+
+If either is newer, the file is downloaded to `/ESPFIRM.BIN` or
+`/M4FIRM.BIN` for the next start. The ESP's reported version comes from
+`stm_send_version`'s code (`08 00 02 00`), not from the container header.
+`make VERSION=…` does not change it. An online upgrade that offers an ESP
+version above 2.0.8 would replace the patched image.
+
 | commit | file | change | bytes that differ from the original |
 |---|---|---|---|
 | `fix(esp): …SETN…` | `src/iram0_3.s` | `req_setnetwork`: arg is a byte offset (see "ESP request handlers") | 7 code bytes, the ESP image checksum, the M4 header CRC |

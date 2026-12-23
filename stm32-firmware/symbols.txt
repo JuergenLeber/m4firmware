@@ -119,7 +119,7 @@
 0x08009f08  cmd_copyfile         # C_COPYFILE 0x432A
 0x08009fbe  cmd_copybuf          # C_COPYBUF 0x4329
 0x08009fe6  cmd_httpgetmem       # C_HTTPGETMEM 0x4328
-0x0800a02e  cmd_upgrade          # C_UPGRADE 0x4327
+0x0800a02e  cmd_upgrade          # C_UPGRADE 0x4327: version.bin words vs 0x00020008 and the ESP's EVER; downloads to /M4FIRM.BIN or /ESPFIRM.BIN
 0x0800a0a6  cmd_dskext           # C_DSKEXT 0x4330: |DSKX
 0x0800a0c6  cmd_ctrboot          # C_CTRBOOT 0x432E: |CTR (the bus loop jumps to cpc_bus_loop_ctr instead)
 0x0800a116  cmd_cmdrbtrun        # C_CMDRBTRUN 0x432D
@@ -234,6 +234,9 @@
 0x0800cf24  esp_msg_cctr         # 'CCTR': maps the cartridge in flash 0x08040000 as ROMs, cpc_reset
 0x0800d438  esp_msg_scks         # 'SCKS' (socket, state, ...): updates the M4 ROM's sockinfo (Z80 0xFF06)
 0x0800fe80  drive_eject          # (drive 0..3): clears the drive's mounted flag; 0xff if none
+
+# ESP firmware install (see README "Hand patches"). Names guessed.
+0x080086a0  esp_flash_file       # (path): ESP into ROM bootloader, hardware CRC of the file vs header word 0, flash from 0x200, init data, read-back CRC, report.txt, f_unlink(path); no version check
 
 # RTC (see README "Firmware RTC"): Duke's code on the LL RTC driver, set up
 # like ST's StdPeriph example RTC/RTC_LSI (LSI clock, frequency measured with

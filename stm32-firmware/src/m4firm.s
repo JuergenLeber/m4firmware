@@ -568,9 +568,9 @@ dat_0800869c:
 	.word 0x2000ef4c                         @ 0800869c
 
 	.thumb_func
-	.global sub_080086a0
-	.type sub_080086a0, %function
-sub_080086a0:
+	.global esp_flash_file
+	.type esp_flash_file, %function
+esp_flash_file:
 	push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}@ 080086a0
 	subw sp, sp, #0x454                     @ 080086a4
 	mov r1, r0                              @ 080086a8
@@ -34578,7 +34578,7 @@ loc_0801bda0:
 	bl sub_08008650                         @ 0801bda8
 	bl romconfig_load                       @ 0801bdac
 	ldr r0, dat_0801bf94                    @ 0801bdb0
-	bl sub_080086a0                         @ 0801bdb2
+	bl esp_flash_file                       @ 0801bdb2
 	ldr r0, dat_0801bf98                    @ 0801bdb6
 	bl sub_0800861c                         @ 0801bdb8
 	movs r0, #1                             @ 0801bdbc
