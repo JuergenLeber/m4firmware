@@ -81,8 +81,8 @@ order.
 
 * **Bootloader**: GCC/newlib-nano with semihosting stubs (librdimon), the
   STM32F4 Standard Peripheral Library 1.8.0 (misc, CRC, DMA, FLASH, GPIO,
-  RCC, SDIO, USART), an SDIO SD card driver, and FatFs R0.11a from
-  elm-chan.org (see below). It reads `/M4FIRM.BIN` from the SD card,
+  RCC, SDIO, USART), Tilen Majerle's SDIO SD card driver, and FatFs
+  R0.11a from elm-chan.org (see below). It reads `/M4FIRM.BIN` from the SD card,
   checks it and programs it.
 * **STM32 firmware**: GCC/newlib-nano, the STM32CubeF4 LL drivers (DMA,
   EXTI, GPIO, RCC, RTC, SDMMC, SPI, TIM), the StdPeriph FLASH and NVIC
@@ -224,9 +224,39 @@ helpers differently. These, and the disk layer, are named by hand in
 The disk layer is not ST's `ff_gen_drv`. It is a small dispatcher over a
 driver table in RAM (20-byte entries: init, status, ioctl, write, read),
 and `get_fattime` returns a constant 2013-07-28. The firmware has the same
-dispatcher (table at `0x20006854`) under its FatFs R0.12c. The SD card
-driver below it (from `0x08001700`) is built on the StdPeriph SDIO
-functions and is not identified yet.
+dispatcher (table at `0x20006854`) under its FatFs R0.12c.
+
+### Bootloader SD card driver
+
+The SD card driver (`0x08001700` up to `USART1_IRQHandler` at `0x0800359c`) is **`fatfs_sd_sdio.c`
+from Tilen Majerle's STM32F4 libraries** (github.com/MaJerle/stm32f429,
+2015). That file is ST's `stm324x9i_eval_sdio_sd.c` V1.0.3 (13 November
+2013, ST's header kept) with three additions, all present in the image:
+
+* `SD_ReadMultiBlocksFIXED` / `SD_WriteMultiBlocksFIXED`, which ST's
+  drivers do not have.
+* FatFs glue `TM_FATFS_SD_SDIO_disk_*`, with the same handling of unaligned
+  buffers (a 512-byte scratch buffer, recursion and `memcpy`).
+* `SDIO_IRQHandler` and `DMA2_Stream3_IRQHandler` defined in the same file.
+
+Compiled with GCC 10.3, his file matches the image function by function
+far better than ST's own driver, for example `IsCardProgramming` 0.98
+(ST 0.71), `CmdResp1Error` 0.98, `CmdResp2Error` 0.90 (ST 0.52),
+`SD_LowLevel_DMA_RxConfig` 0.97, `disk_ioctl` 1.00 and `disk_write` 0.88.
+GCC emitted the functions in a different order than GCC 10 does, so the
+order alignment of `tools/armfuzzy.py` does not apply. The names are
+therefore hand-written in `stm32-bootloader/symbols.txt`, each with its
+similarity or other evidence.
+
+Duke's changes on top of it:
+
+* `SD_LowLevel_Init`/`SD_LowLevel_DeInit` use StdPeriph `GPIO_*` directly
+  instead of Majerle's GPIO library: SDIO on PC8–PC12 and PD2, DMA2 Stream3
+  channel 4 for both directions.
+* `SD_Detect` reads the card-detect pin PC13 (high = no card) and runs
+  `SD_Init` again after a card has been inserted.
+* The `disk_*` entries are reached through his driver table, not through
+  Majerle's `diskio.c`.
 
 ## How the disassemblers work
 

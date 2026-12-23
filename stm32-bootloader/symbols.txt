@@ -22,3 +22,56 @@
 0x08000574  disk_write           # unused (read-only FatFs)
 0x080005a0  disk_ioctl           # unused
 0x080005bc  get_fattime          # constant 0x42FC0000 = 2013-07-28 00:00
+
+# SD card driver: Tilen Majerle's fatfs_sd_sdio.c (TM STM32F4 libraries,
+# 2015 - ST's stm324x9i_eval_sdio_sd.c V1.0.3 plus FIXED multi-block
+# variants and FatFs glue), with Duke's board code. Matched function by
+# function (similarity in brackets; GCC emitted them in a different order,
+# so armfuzzy's order alignment does not apply). See README.
+0x08001700  CmdResp2Error              # (0.90)
+0x08001730  IsCardProgramming          # (0.98) called by SD_Erase
+0x08001890  CmdResp1Error              # (0.98) after nearly every SDIO_SendCommand
+0x08001980  FindSCR                    # (0.85) CMD16, CMD55, ACMD51; called by SDEnWideBus, SD_HighSpeed
+0x08001abc  SDEnWideBus                # (0.72) called by SD_EnableWideBusOperation
+0x08001b88  SD_SendStatus_part         # CMD13 body; entry with NULL check is SD_SendStatus
+0x08001bcc  TM_FATFS_SD_SDIO_disk_ioctl # (1.00)
+0x08001c10  SD_PowerON                 # (0.83)
+0x08001e24  SD_PowerOFF                # (1.00)
+0x08001e30  SD_InitializeCards         # (0.79)
+0x08001f7c  SD_GetCardInfo             # (0.83)
+0x08002250  SD_EnableWideBusOperation  # (0.59) calls SDEnWideBus, SDIO_Init
+0x080022cc  SD_SelectDeselect          # (0.89) CMD7
+0x080022f8  SD_Init                    # (0.61) DeInit, PowerON, InitializeCards, SDIO_Init, GetCardInfo, SelectDeselect, EnableWideBus
+0x08002398  SD_Detect                  # card detect PC13 (high = no card); Duke added: re-runs SD_Init after insertion
+0x080023dc  TM_FATFS_SD_SDIO_disk_status # (0.81) STA_NOINIT unless SD_Detect, else status at 0x20000140
+0x080023f4  SD_GetState                # (0.94)
+0x08002420  SD_GetStatus               # (0.98)
+0x08002438  SD_GetTransferState        # (1.00)
+0x0800244c  SD_StopTransfer            # (0.89) CMD12
+0x08002478  SD_WaitReadOperation       # (0.66) called by disk_read
+0x08002524  SD_WaitWriteOperation      # (0.71) called by disk_write
+0x080025e0  SD_Erase                   # (0.72) CMD32/33/38, maxdelay = 120000 / (CLKCR + 2)
+0x08002728  SD_SendStatus              # NULL check -> SD_INVALID_PARAMETER, else SD_SendStatus_part
+0x08002734  SD_SendSDStatus            # (0.84) CMD55 + ACMD13
+0x08002898  SD_ProcessIRQSrc           # SDIO_IRQHandler jumps into it
+0x080029fc  SD_ProcessDMAIRQ           # (0.86) DMA2_Stream3_IRQHandler is an inlined copy
+0x08002a24  convert_from_bytes_to_power_of_two # (1.00)
+0x08002a3c  SD_HighSpeed               # (0.81) CMD6
+0x08002ba4  SD_LowLevel_DeInit         # Duke's: SDIO clock/power off, SDIO_DeInit, pins back to input
+0x08002c1c  SD_DeInit                  # b SD_LowLevel_DeInit
+0x08002c20  SD_LowLevel_Init           # Duke's: GPIOC/GPIOD clocks, PC8-12 + PD2 to AF12 (SDIO)
+0x08002cd8  TM_FATFS_SD_SDIO_disk_initialize # (0.62) detect pin, NVIC (SDIO, DMA2 Stream3), LowLevel_DeInit/Init, SD_Init
+0x08002d58  SD_LowLevel_DMA_TxConfig   # (0.92) DMA2 Stream3 channel 4, memory -> SDIO FIFO
+0x08002df8  SD_WriteBlock              # CMD16, CMD24
+0x08002ec4  SD_WriteMultiBlocks        # (0.79) called by disk_write
+0x08002ff8  TM_FATFS_SD_SDIO_disk_write # (0.88) unaligned buffers via 512-byte scratch + recursion
+0x08003078  SD_WriteMultiBlocksFIXED   # (0.79) CMD25
+0x080031c0  SD_LowLevel_DMA_RxConfig   # (0.97) SDIO FIFO -> memory
+0x08003268  SD_ReadBlock               # CMD16, CMD17
+0x08003338  SD_ReadMultiBlocks         # CMD18; called by disk_read
+0x08003414  TM_FATFS_SD_SDIO_disk_read # STA_NOINIT -> RES_NOTRDY, then the body below
+0x08003420  TM_FATFS_SD_SDIO_disk_read_part # unaligned buffers via scratch + memcpy
+0x080034a0  SD_ReadMultiBlocksFIXED
+# StdPeriph SDIO functions too small for the matcher (placed by source order)
+0x08004488  SDIO_ClockCmd              # between SDIO_StructInit and SDIO_SetPowerState
+0x080045e8  SDIO_DMACmd                # just before SDIO_ITConfig
