@@ -33737,12 +33737,12 @@ fn_40220880:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global __deregister_frame_info
-	.type __deregister_frame_info, @function
-__deregister_frame_info:
+	.global wifi_status_timer_cb
+	.type wifi_status_timer_cb, @function
+wifi_status_timer_cb:
 	addi a1, a1, -16                        # 40220884
 	s32i.n a0, a1, 12                       # 40220887
-	call0 __deregister_frame_info_bases     # 40220889
+	call0 wifi_status_update                # 40220889
 	l32i.n a0, a1, 12                       # 4022088c
 	addi a1, a1, 16                         # 4022088e
 	ret.n                                   # 40220891
@@ -33950,7 +33950,7 @@ dat_402209f4:
 	.align 4
 	.global dat_402209f8
 dat_402209f8:
-	.word __deregister_frame_info           # 402209f8
+	.word wifi_status_timer_cb              # 402209f8
 	.align 4
 	.global dat_402209fc
 dat_402209fc:
@@ -34082,7 +34082,7 @@ fn_40220a1c:
 	l32r a0, dat_402110bc                   # 40220b09
 	callx0 a0                               # 40220b0c
 	call0 fn_40221568                       # 40220b0f
-	call0 fn_40220c44                       # 40220b12
+	call0 stm_isr_init                      # 40220b12
 	l32i.n a0, a1, 12                       # 40220b15
 	l32i.n a12, a1, 8                       # 40220b17
 	addi a1, a1, 16                         # 40220b19
@@ -34142,9 +34142,9 @@ dat_40220b5c:
 	.word 0x3ffefd58                       # 40220b5c
 
 	.align 4
-	.global fn_40220b60
-	.type fn_40220b60, @function
-fn_40220b60:
+	.global wifi_apply_config
+	.type wifi_apply_config, @function
+wifi_apply_config:
 	addi a1, a1, -128                       # 40220b60
 	movi.n a2, 1                            # 40220b63
 	s32i a0, a1, 124                        # 40220b65
@@ -34205,9 +34205,9 @@ dat_40220be4:
 	.word stm_send                          # 40220be4
 
 	.align 4
-	.global fn_40220be8
-	.type fn_40220be8, @function
-fn_40220be8:
+	.global req_getnetwork
+	.type req_getnetwork, @function
+req_getnetwork:
 	l32r a2, dat_40220b4c                   # 40220be8
 	addi a1, a1, -16                        # 40220beb
 	s32i.n a0, a1, 12                       # 40220bee
@@ -34236,7 +34236,7 @@ fn_40220be8:
 	.align 4
 	.global dat_40220c2c
 dat_40220c2c:
-	.word fn_40106f60                       # 40220c2c
+	.word stm_request_isr                   # 40220c2c
 	.align 4
 	.global dat_40220c30
 dat_40220c30:
@@ -34259,9 +34259,9 @@ dat_40220c40:
 	.word 0x40000fa8                       # 40220c40
 
 	.align 4
-	.global fn_40220c44
-	.type fn_40220c44, @function
-fn_40220c44:
+	.global stm_isr_init
+	.type stm_isr_init, @function
+stm_isr_init:
 	addi a1, a1, -16                        # 40220c44
 	movi.n a2, 16                           # 40220c47
 	s32i.n a0, a1, 12                       # 40220c49
@@ -34297,9 +34297,9 @@ dat_40220c88:
 	.word _data_start                       # 40220c88
 
 	.align 4
-	.global __deregister_frame_info_bases
-	.type __deregister_frame_info_bases, @function
-__deregister_frame_info_bases:
+	.global wifi_status_update
+	.type wifi_status_update, @function
+wifi_status_update:
 	addi a1, a1, -16                        # 40220c8c
 	s32i.n a0, a1, 12                       # 40220c8f
 	call0 wifi_station_get_connect_status   # 40220c91
@@ -34381,7 +34381,7 @@ dat_40220d1c:
 	.align 4
 	.global dat_40220d20
 dat_40220d20:
-	.word fn_401072cc                       # 40220d20
+	.word stm_send_wait                     # 40220d20
 
 	.align 4
 	.global stm_send_config
@@ -36048,19 +36048,19 @@ fn_402398c8:
 	l32r a12, dat_402398b8                  # 402398e1
 	mov.n a3, a14                           # 402398e4
 	s32i.n a2, a12, 0                       # 402398e6
-	call0 fn_40249a58                       # 402398e8
+	call0 tcp_arg                           # 402398e8
 	l32r a3, dat_402398bc                   # 402398eb
 	l32i.n a2, a12, 0                       # 402398ee
-	call0 fn_40249a6c                       # 402398f0
+	call0 tcp_err                           # 402398f0
 	l32r a3, dat_402398c0                   # 402398f3
 	l32i a2, a12, 0                         # 402398f6
-	call0 fn_40249a5c                       # 402398f9
+	call0 tcp_recv                          # 402398f9
 	l32r a2, dat_40239898                   # 402398fc
 	l32r a5, dat_402398c4                   # 402398ff
 	l16ui a4, a2, 0x100                     # 40239902
 	l32i.n a2, a12, 0                       # 40239905
 	mov.n a3, a13                           # 40239907
-	call0 fn_4024a19c                       # 40239909
+	call0 tcp_connect                       # 40239909
 	.global loc_4023990c
 loc_4023990c:
 	l32i.n a0, a1, 12                       # 4023990c
@@ -36102,7 +36102,7 @@ fn_40239924:
 	movi.n a5, 1                            # 40239953
 	mov.n a3, a1                            # 40239955
 	mov.n a2, a13                           # 40239957
-	call0 fn_4024b808                       # 40239959
+	call0 tcp_write                         # 40239959
 	extui a2, a2, 0, 8                      # 4023995c
 	beqz.n a2, loc_40239966                 # 4023995f
 	.global loc_40239961
@@ -36226,9 +36226,9 @@ dat_40239a38:
 	.word atoi                              # 40239a38
 
 	.align 4
-	.global fn_40239a3c
-	.type fn_40239a3c, @function
-fn_40239a3c:
+	.global http_get
+	.type http_get, @function
+http_get:
 	addi a1, a1, -32                        # 40239a3c
 	s32i.n a13, a1, 20                      # 40239a3f
 	l32r a13, dat_40239898                  # 40239a41
@@ -36468,13 +36468,13 @@ loc_40239bde:
 	call0 pp_soft_wdt_restart               # 40239bef
 	mov.n a3, a13                           # 40239bf2
 	mov.n a2, a15                           # 40239bf4
-	call0 fn_40249a5c                       # 40239bf6
+	call0 tcp_recv                          # 40239bf6
 	mov.n a3, a13                           # 40239bf9
 	mov.n a2, a15                           # 40239bfb
-	call0 fn_40249a6c                       # 40239bfd
+	call0 tcp_err                           # 40239bfd
 	mov.n a3, a13                           # 40239c00
 	mov.n a2, a15                           # 40239c02
-	call0 fn_40249a64                       # 40239c04
+	call0 tcp_sent                          # 40239c04
 	mov.n a2, a15                           # 40239c07
 	call0 tcp_close                         # 40239c09
 	movi a4, 0x118                          # 40239c0c
@@ -36776,7 +36776,7 @@ loc_40239e80:
 	mov.n a3, a15                           # 40239e84
 	mov.n a2, a13                           # 40239e86
 	s32i.n a6, a1, 0                        # 40239e88
-	call0 fn_4024b808                       # 40239e8a
+	call0 tcp_write                         # 40239e8a
 	extui a2, a2, 0, 8                      # 40239e8d
 	slli a3, a2, 24                         # 40239e90
 	srai a4, a3, 24                         # 40239e93
@@ -36943,20 +36943,20 @@ loc_40239f95:
 loc_40239fa5:
 	movi.n a3, 0                            # 40239fa5
 	mov.n a2, a12                           # 40239fa7
-	call0 fn_40249a58                       # 40239fa9
+	call0 tcp_arg                           # 40239fa9
 	movi.n a3, 0                            # 40239fac
 	mov.n a2, a12                           # 40239fae
-	call0 fn_40249a5c                       # 40239fb0
+	call0 tcp_recv                          # 40239fb0
 	movi.n a3, 0                            # 40239fb3
 	mov.n a2, a12                           # 40239fb5
-	call0 fn_40249a6c                       # 40239fb7
+	call0 tcp_err                           # 40239fb7
 	movi.n a4, 0                            # 40239fba
 	mov.n a3, a4                            # 40239fbc
 	mov.n a2, a12                           # 40239fbe
-	call0 fn_40249a78                       # 40239fc0
+	call0 tcp_poll                          # 40239fc0
 	movi.n a3, 0                            # 40239fc3
 	mov.n a2, a12                           # 40239fc5
-	call0 fn_40249a64                       # 40239fc7
+	call0 tcp_sent                          # 40239fc7
 	mov.n a2, a13                           # 40239fca
 	call0 trecurse                          # 40239fcc
 	mov.n a2, a12                           # 40239fcf
@@ -36966,7 +36966,7 @@ loc_40239fa5:
 	l32r a3, dat_40239f70                   # 40239fd9
 	movi.n a4, 4                            # 40239fdc
 	or a2, a12, a12                         # 40239fde
-	call0 fn_40249a78                       # 40239fe1
+	call0 tcp_poll                          # 40239fe1
 	.global loc_40239fe4
 loc_40239fe4:
 	l32i.n a0, a1, 12                       # 40239fe4
@@ -37014,7 +37014,7 @@ fn_4023a010:
 	movi.n a3, 1                            # 4023a019
 	s32i.n a0, a1, 12                       # 4023a01b
 	s32i.n a13, a1, 4                       # 4023a01d
-	call0 fn_40249a14                       # 4023a01f
+	call0 tcp_setprio                       # 4023a01f
 	movi a2, 0x19c                          # 4023a022
 	l32r a0, dat_40210514                   # 4023a025
 	callx0 a0                               # 4023a028
@@ -37030,20 +37030,20 @@ fn_4023a010:
 	s16i a2, a13, 0x18a                     # 4023a042
 	mov.n a3, a13                           # 4023a045
 	or a2, a12, a12                         # 4023a047
-	call0 fn_40249a58                       # 4023a04a
+	call0 tcp_arg                           # 4023a04a
 	l32r a3, dat_4023a004                   # 4023a04d
 	or a2, a12, a12                         # 4023a050
-	call0 fn_40249a5c                       # 4023a053
+	call0 tcp_recv                          # 4023a053
 	l32r a3, dat_4023a008                   # 4023a056
 	mov.n a2, a12                           # 4023a059
-	call0 fn_40249a6c                       # 4023a05b
+	call0 tcp_err                           # 4023a05b
 	l32r a3, dat_40239f70                   # 4023a05e
 	movi.n a4, 4                            # 4023a061
 	mov.n a2, a12                           # 4023a063
-	call0 fn_40249a78                       # 4023a065
+	call0 tcp_poll                          # 4023a065
 	l32r a3, dat_4023a00c                   # 4023a068
 	mov.n a2, a12                           # 4023a06b
-	call0 fn_40249a64                       # 4023a06d
+	call0 tcp_sent                          # 4023a06d
 	movi.n a2, 0                            # 4023a070
 	.global loc_4023a072
 loc_4023a072:
@@ -39035,9 +39035,9 @@ dat_4023af0c:
 	.word dat_3ffe8f1e                      # 4023af0c
 
 	.align 4
-	.global fn_4023af10
-	.type fn_4023af10, @function
-fn_4023af10:
+	.global httpd_init
+	.type httpd_init, @function
+httpd_init:
 	addi a1, a1, -16                        # 4023af10
 	s32i a0, a1, 12                         # 4023af13
 	s32i.n a12, a1, 8                       # 4023af16
@@ -39056,11 +39056,11 @@ fn_4023af10:
 loc_4023af38:
 	movi a3, 1                              # 4023af38
 	or a2, a12, a12                         # 4023af3b
-	call0 fn_40249a14                       # 4023af3e
+	call0 tcp_setprio                       # 4023af3e
 	l32r a3, dat_4023aefc                   # 4023af41
 	movi a4, 80                             # 4023af44
 	mov.n a2, a12                           # 4023af47
-	call0 fn_402497f0                       # 4023af49
+	call0 tcp_bind                          # 4023af49
 	extui a2, a2, 0, 8                      # 4023af4c
 	beqz.n a2, loc_4023af5a                 # 4023af4f
 	l32r a2, dat_4023af00                   # 4023af51
@@ -39070,7 +39070,7 @@ loc_4023af38:
 loc_4023af5a:
 	or a2, a12, a12                         # 4023af5a
 	movi a3, 255                            # 4023af5d
-	call0 fn_40249874                       # 4023af60
+	call0 tcp_listen_with_backlog           # 4023af60
 	or a12, a2, a2                          # 4023af63
 	bnez a2, loc_4023af72                   # 4023af66
 	l32r a2, dat_4023af04                   # 4023af69
@@ -39080,10 +39080,10 @@ loc_4023af5a:
 loc_4023af72:
 	or a3, a12, a12                         # 4023af72
 	or a2, a12, a12                         # 4023af75
-	call0 fn_40249a58                       # 4023af78
+	call0 tcp_arg                           # 4023af78
 	l32r a3, dat_4023af08                   # 4023af7b
 	or a2, a12, a12                         # 4023af7e
-	call0 fn_40249a74                       # 4023af81
+	call0 tcp_accept                        # 4023af81
 	l32r a2, dat_4023af0c                   # 4023af84
 	l32r a0, dat_40210d80                   # 4023af87
 	callx0 a0                               # 4023af8a
@@ -42266,7 +42266,7 @@ dat_4023c7c4:
 	.align 4
 	.global dat_4023c7c8
 dat_4023c7c8:
-	.word fn_4023c974                       # 4023c7c8
+	.word sock_err_cb                       # 4023c7c8
 	.align 4
 	.global dat_4023c7cc
 dat_4023c7cc:
@@ -42274,7 +42274,7 @@ dat_4023c7cc:
 	.align 4
 	.global dat_4023c7d0
 dat_4023c7d0:
-	.word fn_4023c93c                       # 4023c7d0
+	.word sock_sent_cb                      # 4023c7d0
 
 	.align 4
 	.global sock_accept_cb
@@ -42341,56 +42341,56 @@ loc_4023c854:
 	addx4 a2, a2, a13                       # 4023c86a
 	s32i.n a14, a2, 32                      # 4023c86d
 	l32i a2, a2, 28                         # 4023c86f
-	call0 fn_40249a58                       # 4023c872
+	call0 tcp_arg                           # 4023c872
 	l32i.n a2, a12, 0                       # 4023c875
 	movi.n a3, 0                            # 4023c877
 	addi.n a2, a2, -1                       # 4023c879
 	addx8 a2, a2, a2                        # 4023c87b
 	addx4 a2, a2, a13                       # 4023c87e
 	l32i.n a2, a2, 28                       # 4023c881
-	call0 fn_40249a5c                       # 4023c883
+	call0 tcp_recv                          # 4023c883
 	l32i.n a2, a12, 0                       # 4023c886
 	movi.n a3, 0                            # 4023c888
 	addi.n a2, a2, -1                       # 4023c88a
 	addx8 a2, a2, a2                        # 4023c88c
 	addx4 a2, a2, a13                       # 4023c88f
 	l32i.n a2, a2, 28                       # 4023c892
-	call0 fn_40249a6c                       # 4023c894
+	call0 tcp_err                           # 4023c894
 	l32i.n a2, a12, 0                       # 4023c897
 	movi.n a3, 0                            # 4023c899
 	addi.n a2, a2, -1                       # 4023c89b
 	addx8 a2, a2, a2                        # 4023c89d
 	addx4 a2, a2, a13                       # 4023c8a0
 	l32i.n a2, a2, 28                       # 4023c8a3
-	call0 fn_40249a64                       # 4023c8a5
+	call0 tcp_sent                          # 4023c8a5
 	l32i.n a2, a12, 0                       # 4023c8a8
 	addi.n a2, a2, -1                       # 4023c8aa
 	addx8 a2, a2, a2                        # 4023c8ac
 	addx4 a2, a2, a13                       # 4023c8af
 	mov.n a3, a2                            # 4023c8b2
 	l32i.n a2, a2, 32                       # 4023c8b4
-	call0 fn_40249a58                       # 4023c8b6
+	call0 tcp_arg                           # 4023c8b6
 	l32i.n a2, a12, 0                       # 4023c8b9
 	l32r a3, dat_4023c7c8                   # 4023c8bb
 	addi.n a2, a2, -1                       # 4023c8be
 	addx8 a2, a2, a2                        # 4023c8c0
 	addx4 a2, a2, a13                       # 4023c8c3
 	l32i.n a2, a2, 32                       # 4023c8c6
-	call0 fn_40249a6c                       # 4023c8c8
+	call0 tcp_err                           # 4023c8c8
 	l32i.n a2, a12, 0                       # 4023c8cb
 	l32r a3, dat_4023c7cc                   # 4023c8cd
 	addi.n a2, a2, -1                       # 4023c8d0
 	addx8 a2, a2, a2                        # 4023c8d2
 	addx4 a2, a2, a13                       # 4023c8d5
 	l32i.n a2, a2, 32                       # 4023c8d8
-	call0 fn_40249a5c                       # 4023c8da
+	call0 tcp_recv                          # 4023c8da
 	l32i.n a2, a12, 0                       # 4023c8dd
 	l32r a3, dat_4023c7d0                   # 4023c8df
 	addi.n a2, a2, -1                       # 4023c8e2
 	addx8 a2, a2, a2                        # 4023c8e4
 	addx4 a13, a2, a13                      # 4023c8e7
 	l32i a2, a13, 32                        # 4023c8ea
-	call0 fn_40249a64                       # 4023c8ed
+	call0 tcp_sent                          # 4023c8ed
 	.global loc_4023c8f0
 loc_4023c8f0:
 	l32i.n a0, a1, 28                       # 4023c8f0
@@ -42403,9 +42403,9 @@ loc_4023c8f0:
 	.byte 0x00
 
 	.align 4
-	.global fn_4023c900
-	.type fn_4023c900, @function
-fn_4023c900:
+	.global sock_connected_cb
+	.type sock_connected_cb, @function
+sock_connected_cb:
 	addi a1, a1, -32                        # 4023c900
 	l8ui a3, a2, 0                          # 4023c903
 	l32r a2, dat_40220cb8                   # 4023c906
@@ -42431,9 +42431,9 @@ fn_4023c900:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_4023c93c
-	.type fn_4023c93c, @function
-fn_4023c93c:
+	.global sock_sent_cb
+	.type sock_sent_cb, @function
+sock_sent_cb:
 	addi a1, a1, -32                        # 4023c93c
 	l8ui a2, a2, 0                          # 4023c93f
 	l32r a4, dat_40220cb8                   # 4023c942
@@ -42458,9 +42458,9 @@ fn_4023c93c:
 	.byte 0x00
 
 	.align 4
-	.global fn_4023c974
-	.type fn_4023c974, @function
-fn_4023c974:
+	.global sock_err_cb
+	.type sock_err_cb, @function
+sock_err_cb:
 	addi a1, a1, -32                        # 4023c974
 	l8ui a2, a2, 0                          # 4023c977
 	l32r a4, dat_40220cb8                   # 4023c97a
@@ -42538,28 +42538,28 @@ sock_recv_cb:
 loc_4023ca19:
 	l32i.n a2, a2, 32                       # 4023ca19
 	mov.n a3, a12                           # 4023ca1b
-	call0 fn_40249a58                       # 4023ca1d
+	call0 tcp_arg                           # 4023ca1d
 	l32i.n a2, a13, 0                       # 4023ca20
 	mov.n a3, a12                           # 4023ca22
 	addi.n a2, a2, -1                       # 4023ca24
 	addx8 a2, a2, a2                        # 4023ca26
 	addx4 a2, a2, a15                       # 4023ca29
 	l32i.n a2, a2, 32                       # 4023ca2c
-	call0 fn_40249a5c                       # 4023ca2e
+	call0 tcp_recv                          # 4023ca2e
 	l32i.n a2, a13, 0                       # 4023ca31
 	mov.n a3, a12                           # 4023ca33
 	addi.n a2, a2, -1                       # 4023ca35
 	addx8 a2, a2, a2                        # 4023ca37
 	addx4 a2, a2, a15                       # 4023ca3a
 	l32i.n a2, a2, 32                       # 4023ca3d
-	call0 fn_40249a6c                       # 4023ca3f
+	call0 tcp_err                           # 4023ca3f
 	l32i.n a2, a13, 0                       # 4023ca42
 	mov.n a3, a12                           # 4023ca44
 	addi.n a2, a2, -1                       # 4023ca46
 	addx8 a2, a2, a2                        # 4023ca48
 	addx4 a2, a2, a15                       # 4023ca4b
 	l32i.n a2, a2, 32                       # 4023ca4e
-	call0 fn_40249a64                       # 4023ca50
+	call0 tcp_sent                          # 4023ca50
 	l32i.n a2, a13, 0                       # 4023ca53
 	addi.n a2, a2, -1                       # 4023ca55
 	addx8 a2, a2, a2                        # 4023ca57
@@ -42749,9 +42749,9 @@ loc_4023cbec:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_4023cc04
-	.type fn_4023cc04, @function
-fn_4023cc04:
+	.global hostip_found_cb
+	.type hostip_found_cb, @function
+hostip_found_cb:
 	addi a1, a1, -32                        # 4023cc04
 	s32i.n a0, a1, 28                       # 4023cc07
 	l32r a4, dat_40220cb8                   # 4023cc09
@@ -42814,9 +42814,9 @@ dat_4023cc84:
 	.ascii "KOSC"
 
 	.align 4
-	.global fn_4023cc88
-	.type fn_4023cc88, @function
-fn_4023cc88:
+	.global req_net_socket
+	.type req_net_socket, @function
+req_net_socket:
 	addi a1, a1, -48                        # 4023cc88
 	s32i.n a13, a1, 36                      # 4023cc8b
 	l32r a13, dat_4023cc80                  # 4023cc8d
@@ -42864,16 +42864,16 @@ loc_4023ccca:
 	call0 tcp_new                           # 4023ccea
 	s32i.n a2, a12, 28                      # 4023cced
 	mov.n a3, a12                           # 4023ccef
-	call0 fn_40249a58                       # 4023ccf1
+	call0 tcp_arg                           # 4023ccf1
 	l32i.n a2, a12, 28                      # 4023ccf4
 	l32r a3, dat_4023c7c8                   # 4023ccf6
-	call0 fn_40249a6c                       # 4023ccf9
+	call0 tcp_err                           # 4023ccf9
 	l32i.n a2, a12, 28                      # 4023ccfc
 	l32r a3, dat_4023c7cc                   # 4023ccfe
-	call0 fn_40249a5c                       # 4023cd01
+	call0 tcp_recv                          # 4023cd01
 	l32r a3, dat_4023c7d0                   # 4023cd04
 	l32i.n a2, a12, 28                      # 4023cd07
-	call0 fn_40249a64                       # 4023cd09
+	call0 tcp_sent                          # 4023cd09
 	j loc_4023cd18                          # 4023cd0c
 	.byte 0x00
 	.global loc_4023cd10
@@ -42904,9 +42904,9 @@ dat_4023cd3c:
 	.ascii "DNIB"
 
 	.align 4
-	.global fn_4023cd40
-	.type fn_4023cd40, @function
-fn_4023cd40:
+	.global req_net_bind
+	.type req_net_bind, @function
+req_net_bind:
 	addi a1, a1, -32                        # 4023cd40
 	s32i a12, a1, 24                        # 4023cd43
 	s32i a3, a1, 0                          # 4023cd46
@@ -42922,7 +42922,7 @@ fn_4023cd40:
 	bne a2, a3, loc_4023cd71                # 4023cd62
 	l32i.n a2, a5, 28                       # 4023cd65
 	mov.n a3, a1                            # 4023cd67
-	call0 fn_402497f0                       # 4023cd69
+	call0 tcp_bind                          # 4023cd69
 	movi.n a2, 0                            # 4023cd6c
 	j loc_4023cd73                          # 4023cd6e
 	.global loc_4023cd71
@@ -42950,9 +42950,9 @@ dat_4023cd98:
 	.ascii "TSIL"
 
 	.align 4
-	.global fn_4023cd9c
-	.type fn_4023cd9c, @function
-fn_4023cd9c:
+	.global req_net_listen
+	.type req_net_listen, @function
+req_net_listen:
 	addi a1, a1, -16                        # 4023cd9c
 	s32i a12, a1, 8                         # 4023cd9f
 	s32i a13, a1, 4                         # 4023cda2
@@ -42969,7 +42969,7 @@ fn_4023cd9c:
 	l32i.n a14, a12, 28                     # 4023cdc0
 	movi a3, 255                            # 4023cdc2
 	mov.n a2, a14                           # 4023cdc5
-	call0 fn_40249874                       # 4023cdc7
+	call0 tcp_listen_with_backlog           # 4023cdc7
 	s32i.n a2, a12, 28                      # 4023cdca
 	bnez.n a2, loc_4023cdd4                 # 4023cdcc
 	s32i.n a14, a12, 28                     # 4023cdce
@@ -43010,9 +43010,9 @@ dat_4023ce08:
 	.ascii "PCCA"
 
 	.align 4
-	.global fn_4023ce0c
-	.type fn_4023ce0c, @function
-fn_4023ce0c:
+	.global req_net_accept
+	.type req_net_accept, @function
+req_net_accept:
 	addi a1, a1, -16                        # 4023ce0c
 	s32i a12, a1, 8                         # 4023ce0f
 	s32i a0, a1, 12                         # 4023ce12
@@ -43026,7 +43026,7 @@ fn_4023ce0c:
 	bne a2, a3, loc_4023ce39                # 4023ce29
 	l32i.n a2, a4, 28                       # 4023ce2c
 	l32r a3, dat_4023ce04                   # 4023ce2e
-	call0 fn_40249a74                       # 4023ce31
+	call0 tcp_accept                        # 4023ce31
 	movi.n a2, 0                            # 4023ce34
 	j loc_4023ce3b                          # 4023ce36
 	.global loc_4023ce39
@@ -43054,9 +43054,9 @@ dat_4023ce60:
 	.ascii "SLCN"
 
 	.align 4
-	.global fn_4023ce64
-	.type fn_4023ce64, @function
-fn_4023ce64:
+	.global req_net_close
+	.type req_net_close, @function
+req_net_close:
 	addi a1, a1, -48                        # 4023ce64
 	s32i.n a13, a1, 36                      # 4023ce67
 	l32r a13, dat_40220cb8                  # 4023ce69
@@ -43088,16 +43088,16 @@ loc_4023ce97:
 	l32i.n a2, a15, 32                      # 4023cea1
 	movi.n a3, 0                            # 4023cea3
 	s32i.n a4, a1, 0                        # 4023cea5
-	call0 fn_40249a58                       # 4023cea7
+	call0 tcp_arg                           # 4023cea7
 	l32i.n a2, a15, 32                      # 4023ceaa
 	movi.n a3, 0                            # 4023ceac
-	call0 fn_40249a5c                       # 4023ceae
+	call0 tcp_recv                          # 4023ceae
 	l32i.n a2, a15, 32                      # 4023ceb1
 	movi.n a3, 0                            # 4023ceb3
-	call0 fn_40249a6c                       # 4023ceb5
+	call0 tcp_err                           # 4023ceb5
 	l32i.n a2, a15, 32                      # 4023ceb8
 	movi.n a3, 0                            # 4023ceba
-	call0 fn_40249a64                       # 4023cebc
+	call0 tcp_sent                          # 4023cebc
 	l32i.n a2, a15, 32                      # 4023cebf
 	call0 tcp_close                         # 4023cec1
 	l32i.n a4, a1, 0                        # 4023cec4
@@ -43108,16 +43108,16 @@ loc_4023cec6:
 	l32i.n a2, a15, 28                      # 4023cecb
 	movi.n a3, 0                            # 4023cecd
 	s32i.n a4, a1, 0                        # 4023cecf
-	call0 fn_40249a58                       # 4023ced1
+	call0 tcp_arg                           # 4023ced1
 	l32i.n a2, a15, 28                      # 4023ced4
 	movi.n a3, 0                            # 4023ced6
-	call0 fn_40249a5c                       # 4023ced8
+	call0 tcp_recv                          # 4023ced8
 	l32i.n a2, a15, 28                      # 4023cedb
 	movi.n a3, 0                            # 4023cedd
-	call0 fn_40249a6c                       # 4023cedf
+	call0 tcp_err                           # 4023cedf
 	l32i.n a2, a15, 28                      # 4023cee2
 	movi.n a3, 0                            # 4023cee4
-	call0 fn_40249a64                       # 4023cee6
+	call0 tcp_sent                          # 4023cee6
 	l32i.n a2, a15, 28                      # 4023cee9
 	call0 tcp_close                         # 4023ceeb
 	l32i a4, a1, 0                          # 4023ceee
@@ -43156,9 +43156,9 @@ dat_4023cf2c:
 	.ascii "DNSN"
 
 	.align 4
-	.global fn_4023cf30
-	.type fn_4023cf30, @function
-fn_4023cf30:
+	.global req_net_send
+	.type req_net_send, @function
+req_net_send:
 	addi a1, a1, -16                        # 4023cf30
 	s32i.n a14, a1, 0                       # 4023cf33
 	s32i.n a0, a1, 12                       # 4023cf35
@@ -43186,7 +43186,7 @@ loc_4023cf65:
 	l32i a2, a6, 32                         # 4023cf65
 	.global loc_4023cf68
 loc_4023cf68:
-	call0 fn_4024b808                       # 4023cf68
+	call0 tcp_write                         # 4023cf68
 	slli a2, a2, 24                         # 4023cf6b
 	srai a5, a2, 24                         # 4023cf6e
 	bnez a5, loc_4023cf90                   # 4023cf71
@@ -43225,16 +43225,16 @@ loc_4023cf90:
 	.align 4
 	.global dat_4023cfb8
 dat_4023cfb8:
-	.word fn_4023cc04                       # 4023cfb8
+	.word hostip_found_cb                   # 4023cfb8
 	.align 4
 	.global dat_4023cfbc
 dat_4023cfbc:
 	.ascii "PIOH"
 
 	.align 4
-	.global fn_4023cfc0
-	.type fn_4023cfc0, @function
-fn_4023cfc0:
+	.global req_net_hostip
+	.type req_net_hostip, @function
+req_net_hostip:
 	addi a1, a1, -32                        # 4023cfc0
 	s32i a12, a1, 24                        # 4023cfc3
 	movi a12, 0                             # 4023cfc6
@@ -43269,12 +43269,12 @@ dat_4023d004:
 	.align 4
 	.global dat_4023d008
 dat_4023d008:
-	.word fn_4023c900                       # 4023d008
+	.word sock_connected_cb                 # 4023d008
 
 	.align 4
-	.global fn_4023d00c
-	.type fn_4023d00c, @function
-fn_4023d00c:
+	.global req_net_connect
+	.type req_net_connect, @function
+req_net_connect:
 	addi a1, a1, -32                        # 4023d00c
 	s32i.n a12, a1, 24                      # 4023d00f
 	s32i.n a13, a1, 20                      # 4023d011
@@ -43296,7 +43296,7 @@ fn_4023d00c:
 	s32i.n a13, a12, 16                     # 4023d03a
 	extui a4, a13, 0, 16                    # 4023d03c
 	mov.n a3, a1                            # 4023d03f
-	call0 fn_4024a19c                       # 4023d041
+	call0 tcp_connect                       # 4023d041
 	j loc_4023d058                          # 4023d044
 	.byte 0x00
 	.global loc_4023d048
@@ -43461,9 +43461,9 @@ dat_4023d17c:
 	.word ntp_recv_cb                       # 4023d17c
 
 	.align 4
-	.global fn_4023d180
-	.type fn_4023d180, @function
-fn_4023d180:
+	.global ntp_dns_found_cb
+	.type ntp_dns_found_cb, @function
+ntp_dns_found_cb:
 	addi a1, a1, -96                        # 4023d180
 	s32i a0, a1, 92                         # 4023d183
 	s32i a12, a1, 88                        # 4023d186
@@ -43551,12 +43551,12 @@ loc_4023d23c:
 	.align 4
 	.global dat_4023d250
 dat_4023d250:
-	.word fn_4023d180                       # 4023d250
+	.word ntp_dns_found_cb                  # 4023d250
 
 	.align 4
-	.global fn_4023d254
-	.type fn_4023d254, @function
-fn_4023d254:
+	.global ntp_request
+	.type ntp_request, @function
+ntp_request:
 	addi a1, a1, -32                        # 4023d254
 	s32i a0, a1, 28                         # 4023d257
 	call0 dns_init                          # 4023d25a
@@ -43582,7 +43582,7 @@ fn_4023d278:
 	s32i a12, a1, 24                        # 4023d27b
 	s32i a0, a1, 28                         # 4023d27e
 	or a12, a2, a2                          # 4023d281
-	call0 fn_4023d254                       # 4023d284
+	call0 ntp_request                       # 4023d284
 	l32r a2, dat_4023d06c                   # 4023d287
 	l32i.n a3, a2, 0                        # 4023d28a
 	movi.n a2, 0                            # 4023d28c
@@ -62014,7 +62014,7 @@ fn_40245f30:
 	s32i.n a3, a14, 4                       # 40245f43
 	movi.n a3, 0                            # 40245f45
 	or a13, a4, a4                          # 40245f47
-	call0 fn_40249a5c                       # 40245f4a
+	call0 tcp_recv                          # 40245f4a
 	mov.n a2, a12                           # 40245f4d
 	bnez.n a13, loc_40245f5c                # 40245f4f
 	call0 tcp_close                         # 40245f51
@@ -62025,13 +62025,13 @@ fn_40245f30:
 loc_40245f5c:
 	movi.n a3, 0                            # 40245f5c
 	mov.n a4, a3                            # 40245f5e
-	call0 fn_40249a78                       # 40245f60
+	call0 tcp_poll                          # 40245f60
 	mov.n a2, a12                           # 40245f63
 	movi.n a3, 0                            # 40245f65
-	call0 fn_40249a64                       # 40245f67
+	call0 tcp_sent                          # 40245f67
 	mov.n a2, a12                           # 40245f6a
 	movi.n a3, 0                            # 40245f6c
-	call0 fn_40249a6c                       # 40245f6e
+	call0 tcp_err                           # 40245f6e
 	mov.n a2, a12                           # 40245f71
 	call0 tcp_abort                         # 40245f73
 	j loc_40245f87                          # 40245f76
@@ -62039,7 +62039,7 @@ loc_40245f5c:
 loc_40245f79:
 	l32r a3, dat_40245f2c                   # 40245f79
 	mov.n a2, a12                           # 40245f7c
-	call0 fn_40249a5c                       # 40245f7e
+	call0 tcp_recv                          # 40245f7e
 	j loc_40245fb7                          # 40245f81
 	.byte 0x00, 0x00, 0x00
 	.global loc_40245f87
@@ -62058,13 +62058,13 @@ loc_40245f9c:
 	or a2, a12, a12                         # 40245f9c
 	mov.n a3, a13                           # 40245f9f
 	mov.n a4, a13                           # 40245fa1
-	call0 fn_40249a78                       # 40245fa3
+	call0 tcp_poll                          # 40245fa3
 	mov.n a2, a12                           # 40245fa6
 	mov.n a3, a13                           # 40245fa8
-	call0 fn_40249a64                       # 40245faa
+	call0 tcp_sent                          # 40245faa
 	mov.n a2, a12                           # 40245fad
 	mov.n a3, a13                           # 40245faf
-	call0 fn_40249a6c                       # 40245fb1
+	call0 tcp_err                           # 40245fb1
 	j loc_40245f87                          # 40245fb4
 	.global loc_40245fb7
 loc_40245fb7:
@@ -62094,7 +62094,7 @@ fn_40245fc8:
 	s32i.n a3, a13, 4                       # 40245fdb
 	movi.n a3, 0                            # 40245fdd
 	or a14, a4, a4                          # 40245fdf
-	call0 fn_40249a5c                       # 40245fe2
+	call0 tcp_recv                          # 40245fe2
 	mov.n a2, a12                           # 40245fe5
 	bnez.n a14, loc_40245ff4                # 40245fe7
 	call0 tcp_close                         # 40245fe9
@@ -62104,10 +62104,10 @@ fn_40245fc8:
 	.global loc_40245ff4
 loc_40245ff4:
 	movi a3, 0                              # 40245ff4
-	call0 fn_40249a64                       # 40245ff7
+	call0 tcp_sent                          # 40245ff7
 	mov.n a2, a12                           # 40245ffa
 	movi.n a3, 0                            # 40245ffc
-	call0 fn_40249a6c                       # 40245ffe
+	call0 tcp_err                           # 40245ffe
 	mov.n a2, a12                           # 40246001
 	call0 tcp_abort                         # 40246003
 	j loc_40246017                          # 40246006
@@ -62115,7 +62115,7 @@ loc_40245ff4:
 loc_40246009:
 	l32r a3, dat_40245fc4                   # 40246009
 	mov.n a2, a12                           # 4024600c
-	call0 fn_40249a5c                       # 4024600e
+	call0 tcp_recv                          # 4024600e
 	j loc_4024603f                          # 40246011
 	.byte 0x00, 0x00, 0x00
 	.global loc_40246017
@@ -62133,10 +62133,10 @@ loc_40246017:
 loc_4024602c:
 	or a2, a12, a12                         # 4024602c
 	or a3, a14, a14                         # 4024602f
-	call0 fn_40249a64                       # 40246032
+	call0 tcp_sent                          # 40246032
 	mov.n a2, a12                           # 40246035
 	mov.n a3, a14                           # 40246037
-	call0 fn_40249a6c                       # 40246039
+	call0 tcp_err                           # 40246039
 	j loc_40246017                          # 4024603c
 	.global loc_4024603f
 loc_4024603f:
@@ -62188,10 +62188,10 @@ loc_40246077:
 loc_4024607f:
 	mov.n a2, a3                            # 4024607f
 	mov.n a3, a12                           # 40246081
-	call0 fn_40249a58                       # 40246083
+	call0 tcp_arg                           # 40246083
 	l32r a3, dat_4024604c                   # 40246086
 	mov.n a2, a13                           # 40246089
-	call0 fn_40249a6c                       # 4024608b
+	call0 tcp_err                           # 4024608b
 	mov.n a4, a12                           # 4024608e
 	mov.n a3, a1                            # 40246090
 	or a2, a14, a14                         # 40246092
@@ -62211,7 +62211,7 @@ loc_402460ac:
 	mov.n a12, a2                           # 402460b5
 	mov.n a3, a12                           # 402460b7
 	mov.n a2, a13                           # 402460b9
-	call0 fn_40249a58                       # 402460bb
+	call0 tcp_arg                           # 402460bb
 	bnez.n a12, loc_402460c5                # 402460be
 	.global loc_402460c0
 loc_402460c0:
@@ -62268,14 +62268,14 @@ loc_402460c5:
 	call0 espconn_copy_partial              # 4024613a
 	l32r a3, dat_40246050                   # 4024613d
 	or a2, a13, a13                         # 40246140
-	call0 fn_40249a64                       # 40246143
+	call0 tcp_sent                          # 40246143
 	l32r a3, dat_40245f2c                   # 40246146
 	mov.n a2, a13                           # 40246149
-	call0 fn_40249a5c                       # 4024614b
+	call0 tcp_recv                          # 4024614b
 	l32r a3, dat_40246054                   # 4024614e
 	mov.n a2, a13                           # 40246151
 	movi.n a4, 4                            # 40246153
-	call0 fn_40249a78                       # 40246155
+	call0 tcp_poll                          # 40246155
 	l8ui a3, a13, 36                        # 40246158
 	movi.n a2, 64                           # 4024615b
 	or a2, a3, a2                           # 4024615d
@@ -62294,7 +62294,7 @@ loc_40246175:
 	bbci a2, 4, loc_40246184                # 40246178
 	l32r a3, dat_40246058                   # 4024617b
 	or a2, a13, a13                         # 4024617e
-	call0 fn_40249a5c                       # 40246181
+	call0 tcp_recv                          # 40246181
 	.global loc_40246184
 loc_40246184:
 	l32i a4, a12, 76                        # 40246184
@@ -62372,13 +62372,13 @@ fn_402461c0:
 	movi.n a2, 1                            # 40246207
 	s8i a2, a13, 72                         # 40246209
 	or a2, a12, a12                         # 4024620c
-	call0 fn_40249a58                       # 4024620f
+	call0 tcp_arg                           # 4024620f
 	l32r a3, dat_402461b4                   # 40246212
 	or a2, a12, a12                         # 40246215
-	call0 fn_40249a64                       # 40246218
+	call0 tcp_sent                          # 40246218
 	l32r a3, dat_40245fc4                   # 4024621b
 	mov.n a2, a12                           # 4024621e
-	call0 fn_40249a5c                       # 40246220
+	call0 tcp_recv                          # 40246220
 	l8ui a3, a12, 36                        # 40246223
 	movi.n a2, 64                           # 40246226
 	or a2, a3, a2                           # 40246228
@@ -62398,7 +62398,7 @@ loc_40246240:
 	l32r a3, dat_40246058                   # 40246246
 	mov.n a2, a12                           # 40246249
 	or a1, a1, a1                           # 4024624b
-	call0 fn_40249a5c                       # 4024624e
+	call0 tcp_recv                          # 4024624e
 	.global loc_40246251
 loc_40246251:
 	l32i a3, a13, 76                        # 40246251
@@ -62440,7 +62440,7 @@ fn_40246280:
 	s32i.n a0, a1, 28                       # 40246293
 	mov.n a13, a4                           # 40246295
 	mov.n a15, a5                           # 40246297
-	call0 fn_40249a58                       # 40246299
+	call0 tcp_arg                           # 40246299
 	l32i a2, a12, 100                       # 4024629c
 	beqz.n a2, loc_402462a6                 # 4024629f
 	.global loc_402462a1
@@ -62551,7 +62551,7 @@ fn_40246340:
 	mov.n a2, a13                           # 40246358
 	mov.n a3, a12                           # 4024635a
 	mov.n a4, a12                           # 4024635c
-	call0 fn_40249a78                       # 4024635e
+	call0 tcp_poll                          # 4024635e
 	j loc_402463b0                          # 40246361
 	.global loc_40246364
 loc_40246364:
@@ -63184,10 +63184,10 @@ loc_402467a8:
 	.global loc_402467ae
 loc_402467ae:
 	or a3, a15, a15                         # 402467ae
-	call0 fn_40249a58                       # 402467b1
+	call0 tcp_arg                           # 402467b1
 	or a2, a14, a14                         # 402467b4
 	mov.n a3, a15                           # 402467b7
-	call0 fn_40249a6c                       # 402467b9
+	call0 tcp_err                           # 402467b9
 	.global loc_402467bc
 loc_402467bc:
 	l32i.n a14, a12, 24                     # 402467bc
@@ -63313,7 +63313,7 @@ loc_40246897:
 	movi.n a5, 1                            # 402468a7
 	s32i.n a6, a1, 4                        # 402468a9
 	s32i.n a7, a1, 0                        # 402468ab
-	call0 fn_4024b808                       # 402468ad
+	call0 tcp_write                         # 402468ad
 	l32i.n a6, a1, 4                        # 402468b0
 	l32i.n a7, a1, 0                        # 402468b2
 	j loc_402468c6                          # 402468b4
@@ -63322,7 +63322,7 @@ loc_40246897:
 loc_402468b8:
 	s32i a6, a1, 4                          # 402468b8
 	s32i a7, a1, 0                          # 402468bb
-	call0 fn_4024b808                       # 402468be
+	call0 tcp_write                         # 402468be
 	l32i a7, a1, 0                          # 402468c1
 	l32i.n a6, a1, 4                        # 402468c4
 	.global loc_402468c6
@@ -63568,7 +63568,7 @@ fn_40246a60:
 	s32i.n a15, a1, 28                      # 40246a73
 	mov.n a13, a4                           # 40246a75
 	s32i.n a5, a1, 0                        # 40246a77
-	call0 fn_40249a58                       # 40246a79
+	call0 tcp_arg                           # 40246a79
 	mov.n a2, a12                           # 40246a7c
 	call0 fn_40246a10                       # 40246a7e
 	beqz.n a13, loc_40246aa0                # 40246a81
@@ -63681,7 +63681,7 @@ fn_40246b40:
 	s32i.n a15, a1, 28                      # 40246b53
 	mov.n a13, a4                           # 40246b55
 	s32i.n a5, a1, 0                        # 40246b57
-	call0 fn_40249a58                       # 40246b59
+	call0 tcp_arg                           # 40246b59
 	mov.n a2, a12                           # 40246b5c
 	call0 fn_40246a10                       # 40246b5e
 	beqz.n a13, loc_40246b81                # 40246b61
@@ -64010,10 +64010,10 @@ loc_40246dbd:
 	call0 espconn_list_creat                # 40246dc4
 	mov.n a2, a13                           # 40246dc7
 	mov.n a3, a12                           # 40246dc9
-	call0 fn_40249a58                       # 40246dcb
+	call0 tcp_arg                           # 40246dcb
 	l32r a3, dat_40246d60                   # 40246dce
 	mov.n a2, a13                           # 40246dd1
-	call0 fn_40249a6c                       # 40246dd3
+	call0 tcp_err                           # 40246dd3
 	movi.n a2, 0                            # 40246dd6
 	s32i a2, a12, 84                        # 40246dd8
 	s32i.n a14, a12, 0                      # 40246ddb
@@ -64024,7 +64024,7 @@ loc_40246dbd:
 	l32r a3, dat_4023aefc                   # 40246de5
 	l16ui a4, a4, 4                         # 40246de8
 	mov.n a2, a13                           # 40246deb
-	call0 fn_402497f0                       # 40246ded
+	call0 tcp_bind                          # 40246ded
 	movi.n a2, 2                            # 40246df0
 	s8i a2, a12, 81                         # 40246df2
 	l32i.n a2, a12, 0                       # 40246df5
@@ -64033,7 +64033,7 @@ loc_40246dbd:
 	mov.n a3, a1                            # 40246dfc
 	l16ui a4, a4, 0                         # 40246dfe
 	or a2, a13, a13                         # 40246e01
-	call0 fn_4024a19c                       # 40246e04
+	call0 tcp_connect                       # 40246e04
 	extui a2, a2, 0, 8                      # 40246e07
 	slli a3, a2, 24                         # 40246e0a
 	s8i a2, a12, 38                         # 40246e0d
@@ -64096,10 +64096,10 @@ loc_40246e7a:
 	l32i.n a4, a13, 8                       # 40246e7a
 	l32r a3, dat_4023aefc                   # 40246e7c
 	l16ui a4, a4, 4                         # 40246e7f
-	call0 fn_402497f0                       # 40246e82
+	call0 tcp_bind                          # 40246e82
 	mov.n a2, a14                           # 40246e85
 	movi a3, 255                            # 40246e87
-	call0 fn_40249874                       # 40246e8a
+	call0 tcp_listen_with_backlog           # 40246e8a
 	mov.n a15, a2                           # 40246e8d
 	beqz.n a2, loc_40246ec5                 # 40246e8f
 	l32r a2, dat_40244e88                   # 40246e91
@@ -64117,10 +64117,10 @@ loc_40246e7a:
 	s32i.n a2, a13, 4                       # 40246eaf
 	mov.n a3, a13                           # 40246eb1
 	mov.n a2, a15                           # 40246eb3
-	call0 fn_40249a58                       # 40246eb5
+	call0 tcp_arg                           # 40246eb5
 	l32r a3, dat_40246e4c                   # 40246eb8
 	mov.n a2, a15                           # 40246ebb
-	call0 fn_40249a74                       # 40246ebd
+	call0 tcp_accept                        # 40246ebd
 	movi.n a2, 0                            # 40246ec0
 	j loc_40246ed8                          # 40246ec2
 	.global loc_40246ec5
@@ -69730,9 +69730,9 @@ loc_402497e2:
 	.byte 0x00
 
 	.align 4
-	.global fn_402497f0
-	.type fn_402497f0, @function
-fn_402497f0:
+	.global tcp_bind
+	.type tcp_bind, @function
+tcp_bind:
 	addi a1, a1, -16                        # 402497f0
 	s32i a12, a1, 8                         # 402497f3
 	or a12, a2, a2                          # 402497f6
@@ -69809,9 +69809,9 @@ dat_40249870:
 	.word fn_40210b00                       # 40249870
 
 	.align 4
-	.global fn_40249874
-	.type fn_40249874, @function
-fn_40249874:
+	.global tcp_listen_with_backlog
+	.type tcp_listen_with_backlog, @function
+tcp_listen_with_backlog:
 	addi a1, a1, -16                        # 40249874
 	s32i.n a12, a1, 8                       # 40249877
 	mov.n a12, a2                           # 40249879
@@ -70037,9 +70037,9 @@ loc_40249a05:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_40249a14
-	.type fn_40249a14, @function
-fn_40249a14:
+	.global tcp_setprio
+	.type tcp_setprio, @function
+tcp_setprio:
 	s8i a3, a2, 20                          # 40249a14
 	ret.n                                   # 40249a17
 	.byte 0x00, 0x00, 0x00
@@ -70076,47 +70076,47 @@ loc_40249a48:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_40249a58
-	.type fn_40249a58, @function
-fn_40249a58:
+	.global tcp_arg
+	.type tcp_arg, @function
+tcp_arg:
 	s32i.n a3, a2, 24                       # 40249a58
 	ret.n                                   # 40249a5a
 
 	.align 4
-	.global fn_40249a5c
-	.type fn_40249a5c, @function
-fn_40249a5c:
+	.global tcp_recv
+	.type tcp_recv, @function
+tcp_recv:
 	s32i a3, a2, 140                        # 40249a5c
 	ret.n                                   # 40249a5f
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_40249a64
-	.type fn_40249a64, @function
-fn_40249a64:
+	.global tcp_sent
+	.type tcp_sent, @function
+tcp_sent:
 	s32i a3, a2, 136                        # 40249a64
 	ret.n                                   # 40249a67
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_40249a6c
-	.type fn_40249a6c, @function
-fn_40249a6c:
+	.global tcp_err
+	.type tcp_err, @function
+tcp_err:
 	s32i a3, a2, 152                        # 40249a6c
 	ret.n                                   # 40249a6f
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_40249a74
-	.type fn_40249a74, @function
-fn_40249a74:
+	.global tcp_accept
+	.type tcp_accept, @function
+tcp_accept:
 	s32i.n a3, a2, 28                       # 40249a74
 	ret.n                                   # 40249a76
 
 	.align 4
-	.global fn_40249a78
-	.type fn_40249a78, @function
-fn_40249a78:
+	.global tcp_poll
+	.type tcp_poll, @function
+tcp_poll:
 	s32i a3, a2, 148                        # 40249a78
 	s8i a4, a2, 57                          # 40249a7b
 	ret.n                                   # 40249a7e
@@ -71087,9 +71087,9 @@ loc_4024a18f:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_4024a19c
-	.type fn_4024a19c, @function
-fn_4024a19c:
+	.global tcp_connect
+	.type tcp_connect, @function
+tcp_connect:
 	addi a1, a1, -32                        # 4024a19c
 	s32i a12, a1, 24                        # 4024a19f
 	or a12, a2, a2                          # 4024a1a2
@@ -73766,9 +73766,9 @@ dat_4024b804:
 	.word 0x400018b4                       # 4024b804
 
 	.align 4
-	.global fn_4024b808
-	.type fn_4024b808, @function
-fn_4024b808:
+	.global tcp_write
+	.type tcp_write, @function
+tcp_write:
 	addi a1, a1, -80                        # 4024b808
 	extui a5, a5, 0, 8                      # 4024b80b
 	s32i a12, a1, 72                        # 4024b80e

@@ -20,9 +20,9 @@ dat_40106e0c:
 	.ascii "STEN"
 
 	.align 4
-	.global fn_40106e10
-	.type fn_40106e10, @function
-fn_40106e10:
+	.global req_rssi
+	.type req_rssi, @function
+req_rssi:
 	addi a1, a1, -16                        # 40106e10
 	l32r a2, dat_40106e00                   # 40106e13
 	s32i.n a0, a1, 12                       # 40106e16
@@ -47,9 +47,9 @@ dat_40106e40:
 	.word 0x3ffefd58                       # 40106e40
 
 	.align 4
-	.global fn_40106e44
-	.type fn_40106e44, @function
-fn_40106e44:
+	.global req_netstat
+	.type req_netstat, @function
+req_netstat:
 	addi a1, a1, -16                        # 40106e44
 	l32r a2, dat_40106e08                   # 40106e47
 	s32i a0, a1, 12                         # 40106e4a
@@ -206,7 +206,7 @@ dat_40106f1c:
 	.align 4
 	.global dat_40106f20
 dat_40106f20:
-	.word fn_40239a3c                       # 40106f20
+	.word http_get                          # 40106f20
 	.align 4
 	.global dat_40106f24
 dat_40106f24:
@@ -214,19 +214,19 @@ dat_40106f24:
 	.align 4
 	.global dat_40106f28
 dat_40106f28:
-	.word fn_40220b60                       # 40106f28
+	.word wifi_apply_config                 # 40106f28
 	.align 4
 	.global dat_40106f2c
 dat_40106f2c:
-	.word fn_4023af10                       # 40106f2c
+	.word httpd_init                        # 40106f2c
 	.align 4
 	.global dat_40106f30
 dat_40106f30:
-	.word fn_40220be8                       # 40106f30
+	.word req_getnetwork                    # 40106f30
 	.align 4
 	.global dat_40106f34
 dat_40106f34:
-	.word fn_4023d254                       # 40106f34
+	.word ntp_request                       # 40106f34
 	.align 4
 	.global dat_40106f38
 dat_40106f38:
@@ -234,44 +234,44 @@ dat_40106f38:
 	.align 4
 	.global dat_40106f3c
 dat_40106f3c:
-	.word fn_4023cc88                       # 40106f3c
+	.word req_net_socket                    # 40106f3c
 	.align 4
 	.global dat_40106f40
 dat_40106f40:
-	.word fn_4023d00c                       # 40106f40
+	.word req_net_connect                   # 40106f40
 	.align 4
 	.global dat_40106f44
 dat_40106f44:
-	.word fn_4023cd40                       # 40106f44
+	.word req_net_bind                      # 40106f44
 	.align 4
 	.global dat_40106f48
 dat_40106f48:
-	.word fn_4023cd9c                       # 40106f48
+	.word req_net_listen                    # 40106f48
 	.align 4
 	.global dat_40106f4c
 dat_40106f4c:
-	.word fn_4023ce0c                       # 40106f4c
+	.word req_net_accept                    # 40106f4c
 	.align 4
 	.global dat_40106f50
 dat_40106f50:
-	.word fn_4023cfc0                       # 40106f50
+	.word req_net_hostip                    # 40106f50
 	.align 4
 	.global dat_40106f54
 dat_40106f54:
-	.word fn_4023cf30                       # 40106f54
+	.word req_net_send                      # 40106f54
 	.align 4
 	.global dat_40106f58
 dat_40106f58:
-	.word fn_4023ce64                       # 40106f58
+	.word req_net_close                     # 40106f58
 	.align 4
 	.global dat_40106f5c
 dat_40106f5c:
 	.word 0x40000fa8                       # 40106f5c
 
 	.align 4
-	.global fn_40106f60
-	.type fn_40106f60, @function
-fn_40106f60:
+	.global stm_request_isr
+	.type stm_request_isr, @function
+stm_request_isr:
 	addi a1, a1, -16                        # 40106f60
 	movi.n a2, 16                           # 40106f63
 	s32i.n a0, a1, 12                       # 40106f65
@@ -305,18 +305,18 @@ loc_40106f9c:
 	l32i.n a3, a4, 0                        # 40106fa7
 	movi.n a2, 85                           # 40106fa9
 	beq a3, a2, loc_40106fb1                # 40106fab
-	j loc_40107260                          # 40106fae
+	j stm_request_done                      # 40106fae
 	.global loc_40106fb1
 loc_40106fb1:
 	l32r a13, dat_40106ec0                  # 40106fb1
 	movi.n a3, 8                            # 40106fb4
 	mov.n a2, a13                           # 40106fb6
-	call0 fn_401074f4                       # 40106fb8
+	call0 spi_read                          # 40106fb8
 	l32r a12, dat_40106e04                  # 40106fbb
 	memw                                    # 40106fbe
 	l32i.n a3, a13, 4                       # 40106fc1
 	mov.n a2, a12                           # 40106fc3
-	call0 fn_401074f4                       # 40106fc5
+	call0 spi_read                          # 40106fc5
 	memw                                    # 40106fc8
 	l32i.n a2, a13, 0                       # 40106fcb
 	l32r a3, dat_40106ec4                   # 40106fcd
@@ -343,7 +343,7 @@ loc_40106fee:
 loc_40106ff7:
 	l32r a3, dat_40106ed4                   # 40106ff7
 	beq a2, a3, loc_40107000                # 40106ffa
-	j loc_40107260                          # 40106ffd
+	j stm_request_done                      # 40106ffd
 	.global loc_40107000
 loc_40107000:
 	j loc_4010720c                          # 40107000
@@ -351,7 +351,7 @@ loc_40107000:
 	.global loc_40107004
 loc_40107004:
 	l32r a3, dat_40106ed8                   # 40107004
-	beq a2, a3, loc_4010706a                # 40107007
+	beq a2, a3, req_http_get                # 40107007
 	l32r a3, dat_40106edc                   # 4010700a
 	bne a2, a3, loc_40107013                # 4010700d
 	j loc_4010721b                          # 40107010
@@ -359,7 +359,7 @@ loc_40107004:
 loc_40107013:
 	l32r a3, dat_40106ee0                   # 40107013
 	beq a2, a3, loc_4010701c                # 40107016
-	j loc_40107260                          # 40107019
+	j stm_request_done                      # 40107019
 	.global loc_4010701c
 loc_4010701c:
 	j loc_4010712f                          # 4010701c
@@ -384,7 +384,7 @@ loc_40107035:
 loc_4010703e:
 	l32r a3, dat_40106eec                   # 4010703e
 	beq a2, a3, loc_40107047                # 40107041
-	j loc_40107260                          # 40107044
+	j stm_request_done                      # 40107044
 	.global loc_40107047
 loc_40107047:
 	j loc_40107254                          # 40107047
@@ -398,17 +398,17 @@ loc_4010704c:
 loc_40107055:
 	l32r a3, dat_40106ef4                   # 40107055
 	bne a2, a3, loc_4010705e                # 40107058
-	j loc_401070e5                          # 4010705b
+	j req_setnetwork                        # 4010705b
 	.global loc_4010705e
 loc_4010705e:
 	l32r a3, dat_40106ef8                   # 4010705e
 	beq a2, a3, loc_40107067                # 40107061
-	j loc_40107260                          # 40107064
+	j stm_request_done                      # 40107064
 	.global loc_40107067
 loc_40107067:
 	j loc_4010713f                          # 40107067
-	.global loc_4010706a
-loc_4010706a:
+	.global req_http_get
+req_http_get:
 	l8ui a2, a12, 3                         # 4010706a
 	extui a5, a2, 0, 8                      # 4010706d
 	l8ui a2, a12, 4                         # 40107070
@@ -449,10 +449,10 @@ loc_4010706a:
 	l32r a2, dat_40106f08                   # 401070d7
 	l32r a0, dat_40106f20                   # 401070da
 	callx0 a0                               # 401070dd
-	j loc_40107260                          # 401070e0
+	j stm_request_done                      # 401070e0
 	.byte 0x00, 0x00
-	.global loc_401070e5
-loc_401070e5:
+	.global req_setnetwork
+req_setnetwork:
 	l8ui a2, a12, 1                         # 401070e5
 	l32r a5, dat_40106e40                   # 401070e8
 	extui a3, a2, 0, 8                      # 401070eb
@@ -472,7 +472,7 @@ loc_401070e5:
 	l8ui a2, a12, 0                         # 40107114
 	extui a2, a2, 0, 8                      # 40107117
 	beqi a2, 1, loc_40107120                # 4010711a
-	j loc_40107260                          # 4010711d
+	j stm_request_done                      # 4010711d
 	.global loc_40107120
 loc_40107120:
 	l32r a0, dat_40106f28                   # 40107120
@@ -484,22 +484,22 @@ loc_40107120:
 loc_4010712f:
 	l32r a0, dat_40106f30                   # 4010712f
 	callx0 a0                               # 40107132
-	j loc_40107260                          # 40107135
+	j stm_request_done                      # 40107135
 	.byte 0x00
 	.global loc_40107139
 loc_40107139:
-	call0 fn_40106e44                       # 40107139
-	j loc_40107260                          # 4010713c
+	call0 req_netstat                       # 40107139
+	j stm_request_done                      # 4010713c
 	.global loc_4010713f
 loc_4010713f:
 	l32r a0, dat_40106f34                   # 4010713f
 	callx0 a0                               # 40107142
-	j loc_40107260                          # 40107145
+	j stm_request_done                      # 40107145
 	.global loc_40107148
 loc_40107148:
 	l32r a0, dat_40106f38                   # 40107148
 	callx0 a0                               # 4010714b
-	j loc_40107260                          # 4010714e
+	j stm_request_done                      # 4010714e
 	.global loc_40107151
 loc_40107151:
 	l8ui a2, a12, 3                         # 40107151
@@ -510,7 +510,7 @@ loc_40107151:
 	extui a2, a2, 0, 8                      # 40107160
 	l32r a0, dat_40106f3c                   # 40107163
 	callx0 a0                               # 40107166
-	j loc_40107260                          # 40107169
+	j stm_request_done                      # 40107169
 	.global loc_4010716c
 loc_4010716c:
 	l8ui a2, a12, 3                         # 4010716c
@@ -536,7 +536,7 @@ loc_4010716c:
 	extui a2, a2, 0, 8                      # 401071a8
 	l32r a0, dat_40106f40                   # 401071ab
 	callx0 a0                               # 401071ae
-	j loc_40107260                          # 401071b1
+	j stm_request_done                      # 401071b1
 	.global loc_401071b4
 loc_401071b4:
 	l8ui a2, a12, 3                         # 401071b4
@@ -562,14 +562,14 @@ loc_401071b4:
 	extui a2, a2, 0, 8                      # 401071f0
 	l32r a0, dat_40106f44                   # 401071f3
 	callx0 a0                               # 401071f6
-	j loc_40107260                          # 401071f9
+	j stm_request_done                      # 401071f9
 	.global loc_401071fc
 loc_401071fc:
 	l8ui a2, a12, 3                         # 401071fc
 	extui a2, a2, 0, 8                      # 401071ff
 	l32r a0, dat_40106f48                   # 40107202
 	callx0 a0                               # 40107205
-	j loc_40107260                          # 40107208
+	j stm_request_done                      # 40107208
 	.byte 0x00
 	.global loc_4010720c
 loc_4010720c:
@@ -577,18 +577,18 @@ loc_4010720c:
 	extui a2, a2, 0, 8                      # 4010720f
 	l32r a0, dat_40106f4c                   # 40107212
 	callx0 a0                               # 40107215
-	j loc_40107260                          # 40107218
+	j stm_request_done                      # 40107218
 	.global loc_4010721b
 loc_4010721b:
 	l32r a2, dat_40106f0c                   # 4010721b
 	l32r a0, dat_40106f50                   # 4010721e
 	callx0 a0                               # 40107221
-	j loc_40107260                          # 40107224
+	j stm_request_done                      # 40107224
 	.byte 0x00, 0x00
 	.global loc_40107229
 loc_40107229:
-	call0 fn_40106e10                       # 40107229
-	j loc_40107260                          # 4010722c
+	call0 req_rssi                          # 40107229
+	j stm_request_done                      # 4010722c
 	.byte 0x00
 	.global loc_40107230
 loc_40107230:
@@ -603,15 +603,15 @@ loc_40107230:
 	extui a2, a2, 0, 8                      # 40107248
 	l32r a0, dat_40106f54                   # 4010724b
 	callx0 a0                               # 4010724e
-	j loc_40107260                          # 40107251
+	j stm_request_done                      # 40107251
 	.global loc_40107254
 loc_40107254:
 	l8ui a2, a12, 3                         # 40107254
 	extui a2, a2, 0, 8                      # 40107257
 	l32r a0, dat_40106f58                   # 4010725a
 	callx0 a0                               # 4010725d
-	.global loc_40107260
-loc_40107260:
+	.global stm_request_done
+stm_request_done:
 	l32r a2, dat_40106f14                   # 40107260
 	memw                                    # 40107263
 	l32i.n a3, a2, 0                        # 40107266
@@ -629,9 +629,9 @@ loc_40107260:
 	.byte 0x00
 
 	.align 4
-	.global fn_40107284
-	.type fn_40107284, @function
-fn_40107284:
+	.global spi_xfer
+	.type spi_xfer, @function
+spi_xfer:
 	l32r a3, dat_40106ebc                   # 40107284
 	extui a2, a2, 0, 8                      # 40107287
 	memw                                    # 4010728a
@@ -680,9 +680,9 @@ dat_401072c8:
 	.word pp_soft_wdt_restart               # 401072c8
 
 	.align 4
-	.global fn_401072cc
-	.type fn_401072cc, @function
-fn_401072cc:
+	.global stm_send_wait
+	.type stm_send_wait, @function
+stm_send_wait:
 	addi a1, a1, -80                        # 401072cc
 	s32i a12, a1, 72                        # 401072cf
 	s32i a13, a1, 68                        # 401072d2
@@ -728,17 +728,17 @@ loc_4010730d:
 	l32r a0, dat_401072c4                   # 40107332
 	callx0 a0                               # 40107335
 	extui a2, a12, 0, 8                     # 40107338
-	call0 fn_40107284                       # 4010733b
+	call0 spi_xfer                          # 4010733b
 	l32i a2, a1, 16                         # 4010733e
-	call0 fn_40107284                       # 40107341
+	call0 spi_xfer                          # 40107341
 	l32i.n a2, a1, 20                       # 40107344
-	call0 fn_40107284                       # 40107346
+	call0 spi_xfer                          # 40107346
 	l32i.n a2, a1, 24                       # 40107349
-	call0 fn_40107284                       # 4010734b
+	call0 spi_xfer                          # 4010734b
 	extui a2, a13, 0, 8                     # 4010734e
-	call0 fn_40107284                       # 40107351
+	call0 spi_xfer                          # 40107351
 	l32i.n a2, a1, 28                       # 40107354
-	call0 fn_40107284                       # 40107356
+	call0 spi_xfer                          # 40107356
 	memw                                    # 40107359
 	s32i.n a14, a1, 4                       # 4010735c
 	j loc_4010737c                          # 4010735e
@@ -749,7 +749,7 @@ loc_40107361:
 	l32i.n a3, a1, 32                       # 40107366
 	add.n a2, a3, a2                        # 40107368
 	l8ui a2, a2, 0                          # 4010736a
-	call0 fn_40107284                       # 4010736d
+	call0 spi_xfer                          # 4010736d
 	memw                                    # 40107370
 	l32i.n a2, a1, 4                        # 40107373
 	addi.n a2, a2, 1                        # 40107375
@@ -798,11 +798,11 @@ loc_401073c2:
 	.global loc_401073d7
 loc_401073d7:
 	movi.n a2, 0                            # 401073d7
-	call0 fn_40107284                       # 401073d9
+	call0 spi_xfer                          # 401073d9
 	memw                                    # 401073dc
 	s32i a2, a1, 0                          # 401073df
 	movi a2, 0                              # 401073e2
-	call0 fn_40107284                       # 401073e5
+	call0 spi_xfer                          # 401073e5
 	memw                                    # 401073e8
 	l32i.n a3, a1, 0                        # 401073eb
 	slli a2, a2, 8                          # 401073ed
@@ -810,7 +810,7 @@ loc_401073d7:
 	movi.n a2, 0                            # 401073f3
 	memw                                    # 401073f5
 	s32i.n a3, a1, 0                        # 401073f8
-	call0 fn_40107284                       # 401073fa
+	call0 spi_xfer                          # 401073fa
 	memw                                    # 401073fd
 	l32i a3, a1, 0                          # 40107400
 	slli a2, a2, 16                         # 40107403
@@ -818,7 +818,7 @@ loc_401073d7:
 	movi.n a2, 0                            # 40107409
 	memw                                    # 4010740b
 	s32i a3, a1, 0                          # 4010740e
-	call0 fn_40107284                       # 40107411
+	call0 spi_xfer                          # 40107411
 	memw                                    # 40107414
 	l32i.n a3, a1, 0                        # 40107417
 	slli a2, a2, 24                         # 40107419
@@ -826,12 +826,12 @@ loc_401073d7:
 	movi.n a2, 0                            # 4010741f
 	memw                                    # 40107421
 	s32i.n a3, a1, 0                        # 40107424
-	call0 fn_40107284                       # 40107426
+	call0 spi_xfer                          # 40107426
 	extui a2, a2, 0, 16                     # 40107429
 	memw                                    # 4010742c
 	s16i a2, a1, 8                          # 4010742f
 	movi a2, 0                              # 40107432
-	call0 fn_40107284                       # 40107435
+	call0 spi_xfer                          # 40107435
 	l16ui a3, a1, 8                         # 40107438
 	slli a2, a2, 8                          # 4010743b
 	extui a3, a3, 0, 16                     # 4010743e
@@ -889,7 +889,7 @@ loc_401074a0:
 	movi.n a2, 0                            # 401074a5
 	add.n a3, a15, a3                       # 401074a7
 	s32i.n a3, a1, 36                       # 401074a9
-	call0 fn_40107284                       # 401074ab
+	call0 spi_xfer                          # 401074ab
 	l32i.n a3, a1, 36                       # 401074ae
 	s8i a2, a3, 0                           # 401074b0
 	memw                                    # 401074b3
@@ -922,9 +922,9 @@ loc_401074d2:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_401074f4
-	.type fn_401074f4, @function
-fn_401074f4:
+	.global spi_read
+	.type spi_read, @function
+spi_read:
 	l32r a6, dat_40106eb0                   # 401074f4
 	mov.n a4, a2                            # 401074f7
 	l32r a5, dat_40106eac                   # 401074f9
@@ -983,17 +983,17 @@ stm_send:
 	l32r a0, dat_401072c0                   # 40107560
 	callx0 a0                               # 40107563
 	extui a2, a12, 0, 8                     # 40107566
-	call0 fn_40107284                       # 40107569
+	call0 spi_xfer                          # 40107569
 	extui a2, a12, 8, 8                     # 4010756c
-	call0 fn_40107284                       # 4010756f
+	call0 spi_xfer                          # 4010756f
 	extui a2, a12, 16, 8                    # 40107572
-	call0 fn_40107284                       # 40107575
+	call0 spi_xfer                          # 40107575
 	extui a2, a12, 24, 8                    # 40107578
-	call0 fn_40107284                       # 4010757b
+	call0 spi_xfer                          # 4010757b
 	extui a2, a13, 0, 8                     # 4010757e
-	call0 fn_40107284                       # 40107581
+	call0 spi_xfer                          # 40107581
 	srli a2, a13, 8                         # 40107584
-	call0 fn_40107284                       # 40107587
+	call0 spi_xfer                          # 40107587
 	movi.n a2, 0                            # 4010758a
 	j loc_401075a4                          # 4010758c
 	.byte 0x00
@@ -1003,7 +1003,7 @@ loc_40107590:
 	l32i.n a2, a1, 0                        # 40107593
 	add.n a2, a14, a2                       # 40107595
 	l8ui a2, a2, 0                          # 40107597
-	call0 fn_40107284                       # 4010759a
+	call0 spi_xfer                          # 4010759a
 	memw                                    # 4010759d
 	l32i.n a2, a1, 0                        # 401075a0
 	addi.n a2, a2, 1                        # 401075a2
@@ -1095,31 +1095,31 @@ loc_40107636:
 	extui a3, a13, 0, 8                     # 4010765d
 	or a2, a3, a3                           # 40107660
 	s32i a3, a1, 60                         # 40107663
-	call0 fn_40107284                       # 40107666
+	call0 spi_xfer                          # 40107666
 	l32i.n a2, a1, 16                       # 40107669
-	call0 fn_40107284                       # 4010766b
+	call0 spi_xfer                          # 4010766b
 	l32i a2, a1, 20                         # 4010766e
-	call0 fn_40107284                       # 40107671
+	call0 spi_xfer                          # 40107671
 	l32i a2, a1, 24                         # 40107674
-	call0 fn_40107284                       # 40107677
+	call0 spi_xfer                          # 40107677
 	addi.n a4, a14, 2                       # 4010767a
 	extui a2, a4, 0, 8                      # 4010767c
 	s32i.n a4, a1, 56                       # 4010767f
-	call0 fn_40107284                       # 40107681
+	call0 spi_xfer                          # 40107681
 	l32i.n a2, a1, 28                       # 40107684
-	call0 fn_40107284                       # 40107686
+	call0 spi_xfer                          # 40107686
 	l8ui a2, a12, 0                         # 40107689
-	call0 fn_40107284                       # 4010768c
+	call0 spi_xfer                          # 4010768c
 	l8ui a5, a12, 0                         # 4010768f
 	l8ui a2, a12, 1                         # 40107692
 	s32i.n a5, a1, 52                       # 40107695
-	call0 fn_40107284                       # 40107697
+	call0 spi_xfer                          # 40107697
 	l8ui a2, a12, 1                         # 4010769a
 	l32i.n a5, a1, 52                       # 4010769d
 	add.n a5, a5, a2                        # 4010769f
 	l8ui a2, a12, 2                         # 401076a1
 	s32i.n a5, a1, 52                       # 401076a4
-	call0 fn_40107284                       # 401076a6
+	call0 spi_xfer                          # 401076a6
 	l32i.n a5, a1, 52                       # 401076a9
 	l8ui a2, a12, 2                         # 401076ab
 	l32i.n a4, a1, 56                       # 401076ae
@@ -1178,10 +1178,10 @@ loc_4010771c:
 	blt a2, a14, loc_401076e1               # 40107721
 	extui a2, a3, 0, 8                      # 40107724
 	s32i.n a3, a1, 60                       # 40107727
-	call0 fn_40107284                       # 40107729
+	call0 spi_xfer                          # 40107729
 	l32i.n a3, a1, 60                       # 4010772c
 	srli a2, a3, 8                          # 4010772e
-	call0 fn_40107284                       # 40107731
+	call0 spi_xfer                          # 40107731
 	l32r a3, dat_40106eb8                   # 40107734
 	l32r a2, dat_40106eb4                   # 40107737
 	movi.n a5, 0                            # 4010773a
@@ -1223,11 +1223,11 @@ loc_40107779:
 	.global loc_4010778c
 loc_4010778c:
 	movi.n a2, 0                            # 4010778c
-	call0 fn_40107284                       # 4010778e
+	call0 spi_xfer                          # 4010778e
 	memw                                    # 40107791
 	s32i a2, a1, 0                          # 40107794
 	movi.n a2, 0                            # 40107797
-	call0 fn_40107284                       # 40107799
+	call0 spi_xfer                          # 40107799
 	memw                                    # 4010779c
 	l32i.n a3, a1, 0                        # 4010779f
 	slli a2, a2, 8                          # 401077a1
@@ -1235,7 +1235,7 @@ loc_4010778c:
 	movi.n a2, 0                            # 401077a7
 	memw                                    # 401077a9
 	s32i.n a3, a1, 0                        # 401077ac
-	call0 fn_40107284                       # 401077ae
+	call0 spi_xfer                          # 401077ae
 	memw                                    # 401077b1
 	l32i a3, a1, 0                          # 401077b4
 	slli a2, a2, 16                         # 401077b7
@@ -1243,7 +1243,7 @@ loc_4010778c:
 	movi.n a2, 0                            # 401077bd
 	memw                                    # 401077bf
 	s32i a3, a1, 0                          # 401077c2
-	call0 fn_40107284                       # 401077c5
+	call0 spi_xfer                          # 401077c5
 	memw                                    # 401077c8
 	l32i.n a3, a1, 0                        # 401077cb
 	slli a2, a2, 24                         # 401077cd
@@ -1251,12 +1251,12 @@ loc_4010778c:
 	movi.n a2, 0                            # 401077d3
 	memw                                    # 401077d5
 	s32i.n a3, a1, 0                        # 401077d8
-	call0 fn_40107284                       # 401077da
+	call0 spi_xfer                          # 401077da
 	extui a2, a2, 0, 16                     # 401077dd
 	memw                                    # 401077e0
 	s16i a2, a1, 8                          # 401077e3
 	movi a2, 0                              # 401077e6
-	call0 fn_40107284                       # 401077e9
+	call0 spi_xfer                          # 401077e9
 	l16ui a3, a1, 8                         # 401077ec
 	slli a2, a2, 8                          # 401077ef
 	extui a3, a3, 0, 16                     # 401077f2

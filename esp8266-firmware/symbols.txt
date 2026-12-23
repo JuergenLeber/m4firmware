@@ -38,3 +38,49 @@
 0x4022136c  stm_chdir                            # 'CHGD'
 0x4023c7d4  sock_accept_cb                       # lwIP accept callback set by the ACCP request: 'SCKS' socket state to the STM32
 0x4023c9b8  sock_recv_cb                         # lwIP recv callback: 'NDAT' data and 'NPEK' free-space queries, tcp_recved
+
+# Requests from the STM32 (see README "ESP request handlers"); names guessed
+# unless marked. The STM32 signals on GPIO; the ESP (HSPI master) clocks in
+# 0x55 <tag> <len> <type> <u16 arg> <data> and switches on the tag.
+0x40220c44  stm_isr_init                         # ets_isr_attach(4 = GPIO, stm_request_isr), unmask
+0x40106f60  stm_request_isr                      # reads the frame into 0x3ffefd50 (tag, len) / 0x3ffefe1c (type, arg, data), compare tree over 15 tags
+0x4010706a  req_http_get                         # 'HGET': size, offset and mode to 0x3ffe9788/84/8c, http_get(url)
+0x401070e5  req_setnetwork                       # 'SETN': memcpy(0x3ffefd58 + arg * 196, data); type 1: wifi_apply_config, httpd_init, ntp_request (see README: arg is a byte offset)
+0x40107260  stm_request_done                     # acknowledges the GPIO interrupt, unmasks
+0x401074f4  spi_read                             # (buf, len): clocks len bytes in through HSPI W0
+0x40107284  spi_xfer                             # (byte): one full-duplex HSPI byte through W0
+0x401072cc  stm_send_wait                        # (tag, len, data, reply): sends, polls for the STM32's 0x55 reply, reads tag/len/data into reply; retries until the tag matches
+0x40106e10  req_rssi                             # 'RSSI': replies RSSI and station status, with the tag 'NETS'
+0x40106e44  req_netstat                          # 'NETS': station status, plus the IP when it is 5 (got IP)
+0x40220be8  req_getnetwork                       # 'GETN': IP info, DNS servers, MAC
+0x40220b60  wifi_apply_config                    # station config, static IP or DHCP, DNS, hostname, connect
+0x40220884  wifi_status_timer_cb                 # timer callback: wifi_status_update (not libgcc's __deregister_frame_info, a 13-byte coincidence)
+0x40220c8c  wifi_status_update                   # station status -> 0x3ffe8001, RSSI -> 0x3ffe8000 (not __deregister_frame_info_bases)
+0x4023af10  httpd_init                           # its own messages: "httpd_init: tcp_new failed" ...
+0x4023d254  ntp_request                          # 'NTPR': dns_gethostbyname(the config's NTP server)
+0x4023d180  ntp_dns_found_cb                     # UDP espconn to port 123, ntp_recv_cb, timeout timer
+0x40239a3c  http_get                             # (url): parses host, port and path, resolves the host, connects
+0x4023cc88  req_net_socket                       # 'CSOK' (domain, type, protocol): tcp_new, callbacks, replies the socket number
+0x4023d00c  req_net_connect                      # 'NCON' (socket, ip, port): tcp_connect(..., sock_connected_cb)
+0x4023cd40  req_net_bind                         # 'BIND' (socket, ip, port)
+0x4023cd9c  req_net_listen                       # 'LIST' (socket)
+0x4023ce0c  req_net_accept                       # 'ACCP' (socket): tcp_accept(..., sock_accept_cb)
+0x4023cfc0  req_net_hostip                       # 'HOIP' (name): dns_gethostbyname(..., hostip_found_cb)
+0x4023cc04  hostip_found_cb                      # 'SCKS' with the address
+0x4023cf30  req_net_send                         # 'NSND' (socket, len, data): tcp_write, tcp_output
+0x4023ce64  req_net_close                        # 'NCLS' (socket): clears the callbacks, tcp_close
+0x4023c900  sock_connected_cb                    # 'SCKS' (socket, err, state 3)
+0x4023c93c  sock_sent_cb                         # 'SCKS' (socket, 0, state 1)
+0x4023c974  sock_err_cb                          # 'SCKS' (socket, err, state 6)
+# lwIP 1.4 raw API (too small for sdkmatch.py); setters by tcp_pcb offset
+0x40249a14  tcp_setprio                          # pcb->prio (+20); httpd_init calls it between tcp_new and tcp_bind
+0x40249a58  tcp_arg                              # +24 callback_arg
+0x40249a5c  tcp_recv                             # +140 recv (gets sock_recv_cb)
+0x40249a64  tcp_sent                             # +136 sent
+0x40249a6c  tcp_err                              # +152 errf
+0x40249a74  tcp_accept                           # +28 accept of a listen pcb
+0x40249a78  tcp_poll                             # +148 poll, +57 pollinterval
+0x402497f0  tcp_bind                             # httpd_init: "tcp_bind failed" follows it
+0x40249874  tcp_listen_with_backlog              # httpd_init: "tcp_listen failed" follows it
+0x4024a19c  tcp_connect                          # req_net_connect, http_get: (pcb, ip, port, connected)
+0x4024b808  tcp_write                            # req_net_send: (pcb, data, len, apiflags), then tcp_output

@@ -157,6 +157,15 @@ their body; the rest are named through relocations of confirmed callers.
 Functions without a name (`fn_<addr>`) are mostly Duke's own code, and
 some SDK functions that occur more than once and can't be told apart.
 
+Two of the generated names are wrong. Libgcc's `__deregister_frame_info`
+is a 13-byte `call; return` wrapper, and it matches Duke's
+`wifi_status_timer_cb` (`0x40220884`) by coincidence. Its callee,
+`wifi_status_update`, was then named `__deregister_frame_info_bases`
+through the call. `symbols.txt` overrides both. Some of lwIP's raw API
+setters are too small for the 12-byte minimum, `tcp_arg` and `tcp_recv`
+for example. They are named by hand from their `tcp_pcb` field offsets
+(see "ESP request handlers").
+
 ## STM32 library names
 
 `stm32-*/symbols-lib.txt` names the library code of the two STM32 images:
@@ -449,6 +458,75 @@ wakes a waiter: it ends an `esp_http_get`.
 
 The socket messages come from the ESP's lwIP callbacks, `sock_accept_cb`
 and `sock_recv_cb`.
+
+### ESP request handlers
+
+`esp_send` and the `esp_net_*` helpers on the STM32 go to the ESP's
+`stm_request_isr` (`0x40106f60`):
+
+1. `stm_isr_init` attaches the ISR to the GPIO interrupt (number 4).
+2. The ESP is the HSPI master. In the ISR, it clocks in the frame:
+   * the `0x55` start byte;
+   * the tag and length, read into `0x3ffefd50`;
+   * the type, the 16-bit argument and the data, read into `0x3ffefe1c`.
+3. The ISR compares the tag over 15 values and calls the handler.
+
+Each handler answers with `stm_send`, or with `stm_send_wait`, which also
+waits for the STM32's echoed reply. Most handlers are named `req_<what>`.
+
+| tag | handler | what it does |
+|---|---|---|
+| `CSOK` | `req_net_socket` | `tcp_new`; sets `tcp_arg`/`tcp_err`/`tcp_recv`/`tcp_sent`; replies the socket number |
+| `NCON` | `req_net_connect` | `tcp_connect(…, sock_connected_cb)` |
+| `BIND` `LIST` `ACCP` | `req_net_bind` `req_net_listen` `req_net_accept` | `tcp_bind`, `tcp_listen_with_backlog`, `tcp_accept(…, sock_accept_cb)` |
+| `NSND` | `req_net_send` | `tcp_write`, `tcp_output` |
+| `NCLS` | `req_net_close` | clears the callbacks, `tcp_close` |
+| `HOIP` | `req_net_hostip` | `dns_gethostbyname`; `hostip_found_cb` sends the address as `SCKS` |
+| `RSSI` | `req_rssi` | RSSI and station status, replied with the tag `NETS` (see below) |
+| `NETS` | `req_netstat` | station status, plus the IP once it is 5 (got IP) |
+| `GETN` | `req_getnetwork` | IP info, DNS servers, MAC |
+| `HGET` | `req_http_get` | size, offset and mode, then `http_get(url)` |
+| `SETN` | `req_setnetwork` | stores a piece of the config; on the last piece runs `wifi_apply_config`, `httpd_init` and `ntp_request` |
+| `NTPR` | `ntp_request` | resolves the NTP server; `ntp_dns_found_cb` sends the UDP request that `ntp_recv_cb` answers |
+| `EVER` | `stm_send_version` | `EVER` with 08 00 02 00 |
+
+The lwIP callbacks report socket state changes with `SCKS (socket, err,
+state)`:
+
+| callback | state |
+|---|---|
+| `sock_connected_cb` | 3 |
+| `sock_sent_cb` | 1 |
+| `sock_err_cb` | 6 |
+
+`sock_accept_cb` reports new connections, and `sock_recv_cb` sends the
+received data.
+
+**RSSI is answered with the tag `NETS`.** `req_rssi` sends `stm_send('NETS',
+2, …)`. The STM32 sends every answer to `esp_msg_answer`, whatever its tag,
+so `C_NETRSSI` still gets the two bytes. A periodic timer refreshes those
+two bytes (`wifi_status_update`).
+
+**The second `SETN` piece lands in the wrong place.** The STM32 sends the
+196-byte network config with `esp_send_chunked('SETN', config, 196)`:
+
+* the first piece is 160 bytes, with argument 0;
+* the second is the last 36 bytes, with argument 160 (a byte offset) and
+  type 1.
+
+The ESP copies each piece to `0x3ffefd58 + arg × 196`, as if the argument
+were a record index (the address is computed with `subx8`, `subx8`,
+`addx4`, that is 196 × arg). The first piece arrives correctly. The second
+goes to `0x3fff77d8`, which lies between the end of `.bss` (about
+`0x3fff0bd0`) and `0x3fffc000`, so it is written into the heap. Those 36
+bytes are characters 20–55 of the NTP server name, which starts at offset
+`0x8c`. The ESP's own copy of the name keeps only its first 20 characters. The
+rest of that buffer is zero-filled `.bss` and is never written, so the cut
+name is still terminated. Names of up to 20 characters work. The default
+`ntp.inet.tele.dk` has 16 characters.
+
+Longer names are silently cut to 20 characters, and every config upload
+writes 36 stray bytes into the ESP's heap.
 
 ### Firmware RTC
 
