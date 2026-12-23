@@ -176,6 +176,7 @@ places. `make VERSION=…` (default 3.0.0) sets only the container header:
 | STM32 | start-up line in `report.txt` ("M4 Firmware version %d.%d.%d%s"): `movs` at `0x080086d8`, `0x080086dc`. The minor is `r6`, which is 0 there | 2, 0, 8 | 3, 0, 0 |
 | STM32 | `cmd_upgrade`'s comparison word at `0x0800a218` | `0x00020008` | `0x00030000` |
 | STM32 | "Downloaded M4 firmware v… (current)": `movs` at `0x0800b93a` and `strd r7, sb` at `0x0800b936` (`sb` is 8 there, `r7` 0) | 2, 0, 8 | 3, 0, 0 (`strd r7, r7`) |
+| STM32 | the M4 ROM's start-up banner " M4 Board v2.0.8" (Z80 ROM offset 0x275), shown on the CPC at boot: the `.incbin` of `z80_m4rom.bin` is split around the 5 digits at 0x27f. A `/M4ROM.BIN` on the SD card replaces the whole built-in ROM at start (`m4rom_load_file`), banner included | `2.0.8` | `3.0.0` |
 | ESP | `stm_send_version` (`EVER` reply, shown by `C_VERSION`): bytes at `0x40220cc8`, `0x40220cd8` | `08 00 02 00` | `00 00 03 00` |
 | ESP | the web interface's `ver` tag: `movi` at `0x4023b13a`, `0x4023b140` | 2, 0, 8 | 3, 0, 0 |
 

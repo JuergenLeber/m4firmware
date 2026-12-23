@@ -503,9 +503,9 @@ dat_08008618:
 	.word 0x40020000                         @ 08008618
 
 	.thumb_func
-	.global sub_0800861c
-	.type sub_0800861c, %function
-sub_0800861c:
+	.global m4rom_load_file
+	.type m4rom_load_file, %function
+m4rom_load_file:
 	push {lr}                               @ 0800861c
 	sub.w sp, sp, #0x234                    @ 0800861e
 	mov r1, r0                              @ 08008622
@@ -529,9 +529,9 @@ dat_0800864c:
 	.word 0x20002810                         @ 0800864c
 
 	.thumb_func
-	.global sub_08008650
-	.type sub_08008650, %function
-sub_08008650:
+	.global nmirom_load
+	.type nmirom_load, %function
+nmirom_load:
 	push {lr}                               @ 08008650
 	sub.w sp, sp, #0x234                    @ 08008652
 	mov r1, r0                              @ 08008656
@@ -34575,12 +34575,12 @@ loc_0801bda0:
 	ldr r0, dat_0801bf8c                    @ 0801bda0
 	bl f_unlink                             @ 0801bda2
 	ldr r0, dat_0801bf90                    @ 0801bda6
-	bl sub_08008650                         @ 0801bda8
+	bl nmirom_load                         @ 0801bda8
 	bl romconfig_load                       @ 0801bdac
 	ldr r0, dat_0801bf94                    @ 0801bdb0
 	bl esp_flash_file                       @ 0801bdb2
 	ldr r0, dat_0801bf98                    @ 0801bdb6
-	bl sub_0800861c                         @ 0801bdb8
+	bl m4rom_load_file                         @ 0801bdb8
 	movs r0, #1                             @ 0801bdbc
 	bl sub_08010fc8                         @ 0801bdbe
 	bl sub_08008570                         @ 0801bdc2
@@ -42599,7 +42599,11 @@ sub_0801f2e8:
 	.word 0x00000000                         @ 080209e0
 	.global z80_m4rom
 z80_m4rom:
-	.incbin "z80_m4rom.bin"                    @ 080209e4..080249e4
+	@ version 3.0.0: the M4 ROM's start-up banner " M4 Board v2.0.8" (ROM
+	@ offset 0x275) now says v3.0.0; the rest of the ROM is unchanged
+	.incbin "z80_m4rom.bin", 0, 0x27f          @ 080209e4..08020c63
+	.ascii "3.0.0"                             @ 08020c63 (was "2.0.8")
+	.incbin "z80_m4rom.bin", 0x284             @ 08020c68..080249e4
 	.word 0x1e1f1c1f                         @ 080249e4
 	.word 0x1f1f1e1f                         @ 080249e8
 	.word 0x1f1e1f1e                         @ 080249ec
