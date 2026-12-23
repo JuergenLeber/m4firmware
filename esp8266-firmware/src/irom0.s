@@ -41270,7 +41270,8 @@ loc_4023bf3d:
 	l32r a3, dat_4023bdec                   # 4023bf9e
 	blt a3, a2, loc_4023bfc6                # 4023bfa1
 	l32i.n a3, a15, 4                       # 4023bfa4
-	movi.n a2, 38                           # 4023bfa6
+	# fix: the cartridge slot is 48 (see loc_4023bfc6), was movi.n a2, 38
+	movi.n a2, 48                           # 4023bfa6
 	beq a3, a2, loc_4023bfc6                # 4023bfa8
 	l32r a2, dat_4023bdf0                   # 4023bfab
 	movi.n a3, 3                            # 4023bfae

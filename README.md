@@ -179,6 +179,7 @@ version above 2.0.8 would replace the patched image.
 | `fix(esp): …SETN…` | `src/iram0_3.s` | `req_setnetwork`: arg is a byte offset (see "ESP request handlers") | 7 code bytes, the ESP image checksum, the M4 header CRC |
 | `fix(esp): …Rom number…` | `www/roms.shtml` | "Rom number" uses the tag and field `m4` instead of `m4rm`, padded with 4 spaces to keep the file's length (see "ESP web interface") | 29 bytes of the page, its CRC32 in the web file system table, the M4 header CRC |
 | `fix(esp): …oversized ROM upload…` | `src/irom0.s`, `src/patches.s`, `Makefile` | an oversized ROM upload leaves ROM mode, so its slot is not marked (see "ESP uploads") | 6 code bytes at `0x4023bfe2`, 12 bytes appended to irom0, the M4 header size and CRC |
+| `fix(esp): …cartridge slot…` | `src/irom0.s` | the cartridge test compares the slot with 48 instead of 38 (see "ESP uploads") | 2 code bytes at `0x4023bfa6`, the M4 header CRC |
 
 New code goes into `src/patches.s`, in section `.irom0.text.patch`, which
 `link.ld` places after the original irom0 code, so nothing else moves.
@@ -714,8 +715,12 @@ Some details of the ROM upload:
   slot with 38 (`movi.n a2, 38` at `0x4023bfa6`), not 48. A cartridge
   upload (slot 48) of at most 0x4080 bytes is therefore written into
   `romslots.bin` at 48 × 16 KB, past the 32 slots, instead of into
-  `/CARTIMG.BIN`. This is likely a typo. It is not patched. Cartridge
-  images are normally larger than that, and they go to `/CARTIMG.BIN`.
+  `/CARTIMG.BIN`. Slot 38 never occurs, because slots above 31 other than
+  48 become 30, so the test never matched. Cartridge images are normally
+  larger than 0x4080 bytes and went to `/CARTIMG.BIN` anyway.
+
+  **Fixed** in `src/irom0.s` (see "Hand patches"): the test now compares
+  with 48, so every cartridge upload goes to `/CARTIMG.BIN`.
 
 **Removing a ROM** is not a POST. The page links to
 `roms.shtml?rmsl=N`, and `fs_open` notices the parameter. It writes
