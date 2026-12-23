@@ -515,13 +515,17 @@ showed colour garbage and restarted during web uploads (2.0.8: twice in
 two uploads; with the bus-request fix above: once in four).
 
 **Changed** (experiment, see "Hand patches"): the read path
-(`0x0800e9bc`) jumps to `bus_read_romen` (appended). It reads PB14 again
-and only drives the bus while /ROMEN is low. The Gate Array pulls /ROMEN
-low for a read from an enabled ROM area. With RAMDIS (`r8` bit 2:
-cartridge and `C_ROMLOW` modes) the M4 also replaces RAM, so there it
-behaves as before. The check adds about 10 cycles (60 ns at 168 MHz)
-before the data is driven. If /ROMEN comes later than that, the M4 would
-miss real ROM reads, and the CPC wouldn't start with the M4 ROM.
+(`0x0800e9bc`) jumps to `bus_read_romen` (appended). It drives the bus
+only once /ROMEN (PB14) is low. The Gate Array pulls /ROMEN low for a read
+from an enabled ROM area. With RAMDIS (`r8` bit 2: cartridge and
+`C_ROMLOW` modes) the M4 also replaces RAM, so there it behaves as before.
+
+The first version read PB14 once, right after waking. On the 6128 that
+was sometimes too early: the CPC started with "Bad command" and stray
+pixels, as M4 ROM reads went unserved. /ROMEN evidently comes some time
+after /RD. So `bus_read_romen` now polls: it drives as soon as /ROMEN is
+low, and gives up when /RD goes high again (a RAM read, or a ROM that is
+switched off).
 
 **A short CPC reset went unnoticed.** /RESET's falling edge (PB9,
 EXTI9 event) wakes the loop. It then forgot its ROM state (restart at

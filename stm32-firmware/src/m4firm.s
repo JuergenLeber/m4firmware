@@ -42844,15 +42844,21 @@ bus_read_end:
 	@ screen RAM or of the CPC's own ROMs. The Gate Array pulls /ROMEN low
 	@ for a read from an enabled ROM area. Not with RAMDIS (r8 bit 2,
 	@ cartridge and C_ROMLOW modes), where the M4 also replaces RAM.
+	@ The Gate Array may pull /ROMEN low some time after /RD, so it is
+	@ polled while /RD is low: drive as soon as /ROMEN is low, give up when
+	@ /RD goes high (a RAM read, or a ROM that is switched off).
 	@ In: r0 = GPIOB, r1 = address (GPIOE IDR), as at 0x0800e9bc.
 	.balign 2
 	.global bus_read_romen
 	.thumb_func
 bus_read_romen:
 	tst.w r8, #4                            @ RAMDIS mode: as before
-	bne 1f
-	ldrh r2, [r0, #0x10]                    @ GPIOB IDR, now
-	tst.w r2, #0x4000                       @ /ROMEN high: not a ROM read
-	bne.w loc_0800e9da                      @ don't drive, wait for /RD high
-1:	subs.w r2, r1, ip                       @ the replaced instruction
+	bne 2f
+1:	ldrh r2, [r0, #0x10]                    @ GPIOB IDR
+	tst.w r2, #0x4000                       @ /ROMEN low: a ROM read, serve it
+	beq 2f
+	tst.w r2, #2                            @ /RD still low: look again
+	beq 1b
+	b.w loc_0800e9da                        @ /RD high: not ours, don't drive
+2:	subs.w r2, r1, ip                       @ the replaced instruction
 	b.w loc_0800e9c0
