@@ -1018,9 +1018,9 @@ loc_08008a4c:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08008a5c
-	.type sub_08008a5c, %function
-sub_08008a5c:
+	.global delay_ticks
+	.type delay_ticks, %function
+delay_ticks:
 	ldr r2, dat_08008a6c                    @ 08008a5c
 	movs r3, #0                             @ 08008a5e
 	str r3, [r2, #4]                        @ 08008a60
@@ -1112,9 +1112,9 @@ dat_08008b50:
 	.word 0x2000739c                         @ 08008b50
 
 	.thumb_func
-	.global sub_08008b54
-	.type sub_08008b54, %function
-sub_08008b54:
+	.global m4_chdir
+	.type m4_chdir, %function
+m4_chdir:
 	push.w {r4, r5, r6, r7, r8, sb, sl, lr} @ 08008b54
 	sub.w sp, sp, #0x370                    @ 08008b58
 	mov r5, r0                              @ 08008b5c
@@ -2702,9 +2702,9 @@ dat_08009898:
 	.word dat_0801ea44                       @ 08009898
 
 	.thumb_func
-	.global sub_0800989c
-	.type sub_0800989c, %function
-sub_0800989c:
+	.global m4_command
+	.type m4_command, %function
+m4_command:
 	push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}@ 0800989c
 	subw sp, sp, #0x6f4                     @ 080098a0
 	movs r3, #0                             @ 080098a4
@@ -2736,274 +2736,274 @@ dat_080098e8:
 	.word 0x20005810                         @ 080098e8
 loc_080098ec:
 	cmp r3, #0xfe                           @ 080098ec
-	bhi loc_08009af8                        @ 080098ee
+	bhi cmd_ret_empty                       @ 080098ee
 	tbh [pc, r3, lsl #1]                    @ 080098f2
 	.global dat_080098f6
 dat_080098f6:
-	.hword (loc_08009b06-dat_080098f6)/2
-	.hword (loc_0800a9a4-dat_080098f6)/2
-	.hword (loc_0800a8c4-dat_080098f6)/2
-	.hword (loc_0800a928-dat_080098f6)/2
-	.hword (loc_0800a4e6-dat_080098f6)/2
-	.hword (loc_0800a45e-dat_080098f6)/2
-	.hword (loc_0800a44a-dat_080098f6)/2
-	.hword (loc_0800a440-dat_080098f6)/2
-	.hword (loc_0800a3ec-dat_080098f6)/2
-	.hword (loc_0800aa9a-dat_080098f6)/2
-	.hword (loc_0800aa6e-dat_080098f6)/2
-	.hword (loc_0800aaf8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_0800a6ec-dat_080098f6)/2
-	.hword (loc_0800aa0e-dat_080098f6)/2
-	.hword (loc_0800a3ba-dat_080098f6)/2
-	.hword (loc_0800a37a-dat_080098f6)/2
-	.hword (loc_0800a2b2-dat_080098f6)/2
-	.hword (loc_0800a840-dat_080098f6)/2
-	.hword (loc_0800a800-dat_080098f6)/2
-	.hword (loc_0800a7bc-dat_080098f6)/2
-	.hword (loc_0800a746-dat_080098f6)/2
-	.hword (loc_0800ab26-dat_080098f6)/2
-	.hword (loc_0800aad8-dat_080098f6)/2
-	.hword (loc_0800ab18-dat_080098f6)/2
-	.hword (loc_0800a3dc-dat_080098f6)/2
-	.hword (loc_0800a6d2-dat_080098f6)/2
-	.hword (loc_0800a692-dat_080098f6)/2
-	.hword (loc_08009af4-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_0800a57c-dat_080098f6)/2
-	.hword (loc_0800aba6-dat_080098f6)/2
-	.hword (loc_0800aa52-dat_080098f6)/2
-	.hword (loc_0800ab8e-dat_080098f6)/2
-	.hword (loc_0800a23c-dat_080098f6)/2
-	.hword (loc_0800a192-dat_080098f6)/2
-	.hword (loc_0800a164-dat_080098f6)/2
-	.hword (loc_0800a02e-dat_080098f6)/2
-	.hword (loc_08009fe6-dat_080098f6)/2
-	.hword (loc_08009fbe-dat_080098f6)/2
-	.hword (loc_08009f08-dat_080098f6)/2
-	.hword (loc_08009ee8-dat_080098f6)/2
-	.hword (loc_08009ec4-dat_080098f6)/2
-	.hword (loc_0800a116-dat_080098f6)/2
-	.hword (loc_0800a0c6-dat_080098f6)/2
-	.hword (loc_0800a1d8-dat_080098f6)/2
-	.hword (loc_0800a0a6-dat_080098f6)/2
-	.hword (loc_08009e40-dat_080098f6)/2
-	.hword (loc_08009dc2-dat_080098f6)/2
-	.hword (loc_08009dba-dat_080098f6)/2
-	.hword (loc_08009d50-dat_080098f6)/2
-	.hword (loc_08009c5e-dat_080098f6)/2
-	.hword (loc_08009c36-dat_080098f6)/2
-	.hword (loc_08009c28-dat_080098f6)/2
-	.hword (loc_08009c12-dat_080098f6)/2
-	.hword (loc_08009d46-dat_080098f6)/2
-	.hword (loc_08009cf4-dat_080098f6)/2
-	.hword (loc_08009c02-dat_080098f6)/2
-	.hword (loc_08009bea-dat_080098f6)/2
-	.hword (loc_08009ba6-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-	.hword (loc_08009b72-dat_080098f6)/2
-	.hword (loc_08009bb4-dat_080098f6)/2
-	.hword (loc_08009b44-dat_080098f6)/2
-	.hword (loc_08009af8-dat_080098f6)/2
-loc_08009af4:
-	bl sub_0800ce18                         @ 08009af4
-loc_08009af8:
+	.hword (cmd_open-dat_080098f6)/2
+	.hword (cmd_read-dat_080098f6)/2
+	.hword (cmd_write-dat_080098f6)/2
+	.hword (cmd_close-dat_080098f6)/2
+	.hword (cmd_seek-dat_080098f6)/2
+	.hword (cmd_readdir-dat_080098f6)/2
+	.hword (cmd_eof-dat_080098f6)/2
+	.hword (cmd_cd-dat_080098f6)/2
+	.hword (cmd_free-dat_080098f6)/2
+	.hword (cmd_ftell-dat_080098f6)/2
+	.hword (cmd_readsector-dat_080098f6)/2
+	.hword (cmd_writesector-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_erasefile-dat_080098f6)/2
+	.hword (cmd_rename-dat_080098f6)/2
+	.hword (cmd_makedir-dat_080098f6)/2
+	.hword (cmd_fsize-dat_080098f6)/2
+	.hword (cmd_read2-dat_080098f6)/2
+	.hword (cmd_getpath-dat_080098f6)/2
+	.hword (cmd_sdread-dat_080098f6)/2
+	.hword (cmd_sdwrite-dat_080098f6)/2
+	.hword (cmd_fstat-dat_080098f6)/2
+	.hword (cmd_snaflat-dat_080098f6)/2
+	.hword (cmd_romsoff-dat_080098f6)/2
+	.hword (cmd_nmioff-dat_080098f6)/2
+	.hword (cmd_ramdisoff-dat_080098f6)/2
+	.hword (cmd_write2-dat_080098f6)/2
+	.hword (cmd_copyfile2-dat_080098f6)/2
+	.hword (cmd_nmi-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_httpget-dat_080098f6)/2
+	.hword (cmd_setnetwork-dat_080098f6)/2
+	.hword (cmd_m4off-dat_080098f6)/2
+	.hword (cmd_netstat-dat_080098f6)/2
+	.hword (cmd_time-dat_080098f6)/2
+	.hword (cmd_dirsetargs-dat_080098f6)/2
+	.hword (cmd_version-dat_080098f6)/2
+	.hword (cmd_upgrade-dat_080098f6)/2
+	.hword (cmd_httpgetmem-dat_080098f6)/2
+	.hword (cmd_copybuf-dat_080098f6)/2
+	.hword (cmd_copyfile-dat_080098f6)/2
+	.hword (cmd_romsupdate-dat_080098f6)/2
+	.hword (cmd_romlist-dat_080098f6)/2
+	.hword (cmd_cmdrbtrun-dat_080098f6)/2
+	.hword (cmd_ctrboot-dat_080098f6)/2
+	.hword (cmd_ctrupload-dat_080098f6)/2
+	.hword (cmd_dskext-dat_080098f6)/2
+	.hword (cmd_netsocket-dat_080098f6)/2
+	.hword (cmd_netconnect-dat_080098f6)/2
+	.hword (cmd_netclose-dat_080098f6)/2
+	.hword (cmd_netsend-dat_080098f6)/2
+	.hword (cmd_netrecv-dat_080098f6)/2
+	.hword (cmd_nethostip-dat_080098f6)/2
+	.hword (cmd_netrssi-dat_080098f6)/2
+	.hword (cmd_netbind-dat_080098f6)/2
+	.hword (cmd_netlisten-dat_080098f6)/2
+	.hword (cmd_netaccept-dat_080098f6)/2
+	.hword (cmd_getnetwork-dat_080098f6)/2
+	.hword (cmd_wifipow-dat_080098f6)/2
+	.hword (cmd_romlow-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+	.hword (cmd_romcp-dat_080098f6)/2
+	.hword (cmd_romwrite-dat_080098f6)/2
+	.hword (cmd_config-dat_080098f6)/2
+	.hword (cmd_ret_empty-dat_080098f6)/2
+cmd_nmi:
+	bl nmi_trigger                          @ 08009af4
+cmd_ret_empty:
 	movs r3, #0                             @ 08009af8
 	strb.w r3, [r6, r4, lsl #2]             @ 08009afa
-loc_08009afe:
+cmd_return:
 	addw sp, sp, #0x6f4                     @ 08009afe
 	pop.w {r4, r5, r6, r7, r8, sb, sl, fp, pc}@ 08009b02
-loc_08009b06:
+cmd_open:
 	ldrb r3, [r0, #3]                       @ 08009b06
 	lsls r2, r3, #0x18                      @ 08009b08
 	uxtb.w r8, r3                           @ 08009b0a
@@ -3027,8 +3027,8 @@ loc_08009b36:
 	strb.w r8, [r5, #3]                     @ 08009b38
 	strb r7, [r5, #4]                       @ 08009b3c
 	strb.w r3, [r6, r4, lsl #2]             @ 08009b3e
-	b loc_08009afe                          @ 08009b42
-loc_08009b44:
+	b cmd_return                            @ 08009b42
+cmd_config:
 	ldrb r0, [r0, #3]                       @ 08009b44
 	ldrh.w r3, [sb, #0xf04]                 @ 08009b46
 	ldrb r2, [r7]                           @ 08009b4a
@@ -3046,8 +3046,8 @@ loc_08009b44:
 	bl memcpy                               @ 08009b66
 	movs r3, #0                             @ 08009b6a
 	strb.w r3, [r6, r4, lsl #2]             @ 08009b6c
-	b loc_08009afe                          @ 08009b70
-loc_08009b72:
+	b cmd_return                            @ 08009b70
+cmd_romcp:
 	ldrb r0, [r0, #3]                       @ 08009b72
 	ldrb r3, [r7, #4]                       @ 08009b74
 	ldrb r1, [r7, #6]                       @ 08009b76
@@ -3065,14 +3065,14 @@ loc_08009b72:
 	bl memcpy                               @ 08009b9a
 	movs r3, #0                             @ 08009b9e
 	strb.w r3, [r6, r4, lsl #2]             @ 08009ba0
-	b loc_08009afe                          @ 08009ba4
-loc_08009ba6:
+	b cmd_return                            @ 08009ba4
+cmd_romlow:
 	ldrb r0, [r0, #3]                       @ 08009ba6
-	bl sub_0800da10                         @ 08009ba8
+	bl romlow_select                        @ 08009ba8
 	movs r3, #0                             @ 08009bac
 	strb.w r3, [r6, r4, lsl #2]             @ 08009bae
-	b loc_08009afe                          @ 08009bb2
-loc_08009bb4:
+	b cmd_return                            @ 08009bb2
+cmd_romwrite:
 	ldrb r5, [r0, #7]                       @ 08009bb4
 	ldrb r3, [r7, #3]                       @ 08009bb6
 	ldrb r2, [r7, #4]                       @ 08009bb8
@@ -3092,8 +3092,8 @@ loc_08009bb4:
 	bl memcpy                               @ 08009bde
 	movs r3, #0                             @ 08009be2
 	strb.w r3, [r6, r4, lsl #2]             @ 08009be4
-	b loc_08009afe                          @ 08009be8
-loc_08009bea:
+	b cmd_return                            @ 08009be8
+cmd_wifipow:
 	ldrb r3, [r0, #3]                       @ 08009bea
 	cmp r3, #0                              @ 08009bec
 	bne loc_0800b104                        @ 08009bee
@@ -3101,31 +3101,31 @@ loc_08009bea:
 	add.w r3, r3, #0x20400                  @ 08009bf6
 	mov.w r2, #0x10000000                   @ 08009bfa
 	str r2, [r3, #0x18]                     @ 08009bfe
-	b loc_08009af8                          @ 08009c00
-loc_08009c02:
+	b cmd_ret_empty                         @ 08009c00
+cmd_getnetwork:
 	adds r0, r5, #3                         @ 08009c02
-	bl sub_0800d1c4                         @ 08009c04
+	bl esp_get_network                      @ 08009c04
 	ldrb r3, [r7]                           @ 08009c08
 	uxtb r3, r3                             @ 08009c0a
 	strb.w r3, [r6, r4, lsl #2]             @ 08009c0c
-	b loc_08009afe                          @ 08009c10
-loc_08009c12:
+	b cmd_return                            @ 08009c10
+cmd_netbind:
 	ldrb r3, [r0, #3]!                      @ 08009c12
-	bl sub_0800d2c8                         @ 08009c16
+	bl esp_net_bind                         @ 08009c16
 loc_08009c1a:
 	ldrb r3, [r7, #3]                       @ 08009c1a
 	movs r2, #3                             @ 08009c1c
 	uxtb r3, r3                             @ 08009c1e
 	strb r3, [r5, #3]                       @ 08009c20
 	strb.w r2, [r6, r4, lsl #2]             @ 08009c22
-	b loc_08009afe                          @ 08009c26
-loc_08009c28:
+	b cmd_return                            @ 08009c26
+cmd_netrssi:
 	adds r0, r5, #3                         @ 08009c28
-	bl sub_0800d22c                         @ 08009c2a
+	bl esp_net_rssi                         @ 08009c2a
 	movs r3, #4                             @ 08009c2e
 	strb.w r3, [r6, r4, lsl #2]             @ 08009c30
-	b loc_08009afe                          @ 08009c34
-loc_08009c36:
+	b cmd_return                            @ 08009c34
+cmd_nethostip:
 	ldrh.w r3, [sb, #0xf06]                 @ 08009c36
 	subs.w r3, r3, #0xc000                  @ 08009c3a
 	it mi                                   @ 08009c3e
@@ -3134,13 +3134,13 @@ loc_08009c36:
 	movw r2, #0x205                         @ 08009c44
 	strh.w r2, [r6, r3, lsl #2]             @ 08009c48
 	adds r0, #3                             @ 08009c4c
-	bl sub_0800d364                         @ 08009c4e
+	bl esp_net_hostip                       @ 08009c4e
 	ldrb r2, [r7, #3]                       @ 08009c52
 	strb r2, [r5, #3]                       @ 08009c54
 	movs r3, #3                             @ 08009c56
 	strb.w r3, [r6, r4, lsl #2]             @ 08009c58
-	b loc_08009afe                          @ 08009c5c
-loc_08009c5e:
+	b cmd_return                            @ 08009c5c
+cmd_netrecv:
 	ldrb.w r8, [r0, #3]                     @ 08009c5e
 	ldrb r3, [r0, #4]                       @ 08009c62
 	ldrb r2, [r0, #5]                       @ 08009c64
@@ -3195,11 +3195,11 @@ loc_08009c5e:
 	add.w r6, r6, r8, lsl #4                @ 08009cea
 	ldr r3, [r7, #4]                        @ 08009cee
 	strh r3, [r6, #2]                       @ 08009cf0
-	b loc_08009afe                          @ 08009cf2
-loc_08009cf4:
+	b cmd_return                            @ 08009cf2
+cmd_netaccept:
 	ldrb r3, [r0, #3]!                      @ 08009cf4
 	uxtb.w r8, r3                           @ 08009cf8
-	bl sub_0800d330                         @ 08009cfc
+	bl esp_net_accept                       @ 08009cfc
 	ldr r2, dat_08009ee0                    @ 08009d00
 	add.w r3, r8, #-1                       @ 08009d02
 	add.w r2, r2, r3, lsl #4                @ 08009d06
@@ -3226,11 +3226,11 @@ loc_08009cf4:
 	movw r2, #0x404                         @ 08009d3e
 	strh r2, [r6, r3]                       @ 08009d42
 	b loc_08009c1a                          @ 08009d44
-loc_08009d46:
+cmd_netlisten:
 	ldrb r3, [r0, #3]!                      @ 08009d46
-	bl sub_0800d2fc                         @ 08009d4a
+	bl esp_net_listen                       @ 08009d4a
 	b loc_08009c1a                          @ 08009d4e
-loc_08009d50:
+cmd_netsend:
 	ldrh.w r3, [sb, #0xf06]                 @ 08009d50
 	ldrb r2, [r0, #3]!                      @ 08009d54
 	subs.w r3, r3, #0xc000                  @ 08009d58
@@ -3238,7 +3238,7 @@ loc_08009d50:
 	addmi r3, #3                            @ 08009d5e
 	uxtb.w sb, r2                           @ 08009d60
 	bic r8, r3, #3                          @ 08009d64
-	bl sub_0800d3a0                         @ 08009d68
+	bl esp_net_send                         @ 08009d68
 	ldrb r2, [r7, #3]                       @ 08009d6c
 	add.w r3, r8, sb, lsl #4                @ 08009d6e
 	uxtb r2, r2                             @ 08009d72
@@ -3265,12 +3265,12 @@ loc_08009d50:
 loc_08009db2:
 	movs r3, #3                             @ 08009db2
 	strb.w r3, [r6, r4, lsl #2]             @ 08009db4
-	b loc_08009afe                          @ 08009db8
-loc_08009dba:
+	b cmd_return                            @ 08009db8
+cmd_netclose:
 	adds r0, #3                             @ 08009dba
-	bl sub_0800d3d8                         @ 08009dbc
+	bl esp_net_close                        @ 08009dbc
 	b loc_08009c1a                          @ 08009dc0
-loc_08009dc2:
+cmd_netconnect:
 	ldrh.w r3, [sb, #0xf06]                 @ 08009dc2
 	ldrb sb, [r0, #3]!                      @ 08009dc6
 	subs.w r3, r3, #0xc000                  @ 08009dca
@@ -3278,7 +3278,7 @@ loc_08009dc2:
 	addmi r3, #3                            @ 08009dd0
 	bic r8, r3, #3                          @ 08009dd2
 	uxtb.w sb, sb                           @ 08009dd6
-	bl sub_0800d294                         @ 08009dda
+	bl esp_net_connect                      @ 08009dda
 	ldr r2, dat_08009ee0                    @ 08009dde
 	add.w r3, r8, sb, lsl #4                @ 08009de0
 	add.w sb, sb, #-1                       @ 08009de4
@@ -3311,9 +3311,9 @@ loc_08009dc2:
 	ldrb r3, [r2, #7]                       @ 08009e3a
 	strb r0, [r2, #7]                       @ 08009e3c
 	b loc_08009c1a                          @ 08009e3e
-loc_08009e40:
+cmd_netsocket:
 	adds r0, #3                             @ 08009e40
-	bl sub_0800d260                         @ 08009e42
+	bl esp_net_socket                       @ 08009e42
 	ldrb r3, [r7, #3]                       @ 08009e46
 	uxtb r3, r3                             @ 08009e48
 	strb r3, [r5, #3]                       @ 08009e4a
@@ -3371,12 +3371,12 @@ loc_08009e40:
 	strd r2, r2, [r1, #4]                   @ 08009ebc
 	str r2, [r1, #0xc]                      @ 08009ec0
 	b loc_08009db2                          @ 08009ec2
-loc_08009ec4:
+cmd_romlist:
 	movs r3, #0                             @ 08009ec4
 	strb.w r3, [r6, r4, lsl #2]             @ 08009ec6
 	adds r0, r5, #3                         @ 08009eca
-	bl sub_0800e620                         @ 08009ecc
-	b loc_08009afe                          @ 08009ed0
+	bl rom_list                             @ 08009ecc
+	b cmd_return                            @ 08009ed0
 	.balign 4
 	.global dat_08009ed4
 dat_08009ed4:
@@ -3393,19 +3393,19 @@ dat_08009ee0:
 	.global dat_08009ee4
 dat_08009ee4:
 	.word 0x2000739c                         @ 08009ee4
-loc_08009ee8:
+cmd_romsupdate:
 	ldr r5, dat_0800a1fc                    @ 08009ee8
 	movs r3, #8                             @ 08009eea
 	str r3, [r5, #0x18]                     @ 08009eec
-	bl sub_0800e4f4                         @ 08009eee
-	bl sub_0800da4c                         @ 08009ef2
-	bl sub_0800d9a0                         @ 08009ef6
+	bl romconfig_load                       @ 08009eee
+	bl roms_update                          @ 08009ef2
+	bl m4rom_on                             @ 08009ef6
 	mov.w r2, #0x80000                      @ 08009efa
 	movs r3, #2                             @ 08009efe
 	str r2, [r5, #0x18]                     @ 08009f00
 	strb.w r3, [r6, r4, lsl #2]             @ 08009f02
-	b loc_08009afe                          @ 08009f06
-loc_08009f08:
+	b cmd_return                            @ 08009f06
+cmd_copyfile:
 	ldr r3, dat_0800a200                    @ 08009f08
 	ldr r3, [r3, #8]                        @ 08009f0a
 	cmp r3, #0                              @ 08009f0c
@@ -3473,8 +3473,8 @@ loc_08009fb0:
 	bl f_close                              @ 08009fb2
 	mov r0, r8                              @ 08009fb6
 	bl f_close                              @ 08009fb8
-	b loc_08009afe                          @ 08009fbc
-loc_08009fbe:
+	b cmd_return                            @ 08009fbc
+cmd_copybuf:
 	ldrb r3, [r0, #3]                       @ 08009fbe
 	ldrb r2, [r0, #4]                       @ 08009fc0
 	orr.w r3, r3, r2, lsl #8                @ 08009fc2
@@ -3490,7 +3490,7 @@ loc_08009fbe:
 	add r1, r3                              @ 08009fde
 	bl memcpy                               @ 08009fe0
 	b loc_08009db2                          @ 08009fe4
-loc_08009fe6:
+cmd_httpgetmem:
 	add.w r8, r0, #5                        @ 08009fe6
 	mov r0, r8                              @ 08009fea
 	bl strlen                               @ 08009fec
@@ -3509,7 +3509,7 @@ loc_0800a004:
 	mov r0, r8                              @ 0800a00e
 	str r2, [r1]                            @ 0800a010
 	movs r1, #2                             @ 0800a012
-	bl sub_0800d100                         @ 0800a014
+	bl esp_http_get                         @ 0800a014
 	ldr r3, dat_0800a210                    @ 0800a018
 	ldr r3, [r3]                            @ 0800a01a
 	movs r2, #4                             @ 0800a01c
@@ -3518,8 +3518,8 @@ loc_0800a004:
 	ubfx r3, r3, #8, #8                     @ 0800a024
 	strb r2, [r5, #3]                       @ 0800a028
 	strb r3, [r5, #4]                       @ 0800a02a
-	b loc_08009afe                          @ 0800a02c
-loc_0800a02e:
+	b cmd_return                            @ 0800a02c
+cmd_upgrade:
 	ldr r7, dat_0800a20c                    @ 0800a02e
 	ldr r0, dat_0800a214                    @ 0800a030
 	mov.w sb, #8                            @ 0800a032
@@ -3527,7 +3527,7 @@ loc_0800a02e:
 	mov r2, sb                              @ 0800a038
 	movs r1, #1                             @ 0800a03a
 	str.w sb, [r7]                          @ 0800a03c
-	bl sub_0800d100                         @ 0800a040
+	bl esp_http_get                         @ 0800a040
 	ldr r7, [r7]                            @ 0800a044
 	cmp r7, #0                              @ 0800a046
 	bne loc_0800b2ca                        @ 0800a048
@@ -3560,8 +3560,8 @@ loc_0800a09a:
 	add.w r3, ip, #3                        @ 0800a09a
 	uxtb r3, r3                             @ 0800a09e
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a0a0
-	b loc_08009afe                          @ 0800a0a4
-loc_0800a0a6:
+	b cmd_return                            @ 0800a0a4
+cmd_dskext:
 	adds r1, r0, #3                         @ 0800a0a6
 	mov r0, r1                              @ 0800a0a8
 	str r1, [sp, #0x23c]                    @ 0800a0aa
@@ -3570,12 +3570,12 @@ loc_0800a0a6:
 	ldr r1, [sp, #0x23c]                    @ 0800a0b2
 	add r0, r7                              @ 0800a0b4
 	adds r2, r5, #3                         @ 0800a0b6
-	bl sub_0800fe9c                         @ 0800a0b8
+	bl dsk_extract                          @ 0800a0b8
 	adds r0, #2                             @ 0800a0bc
 	uxtb r3, r0                             @ 0800a0be
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a0c0
-	b loc_08009afe                          @ 0800a0c4
-loc_0800a0c6:
+	b cmd_return                            @ 0800a0c4
+cmd_ctrboot:
 	mov.w r1, #0x10000000                   @ 0800a0c6
 	ldr r3, dat_0800a220                    @ 0800a0ca
 	ldr r2, dat_0800a224                    @ 0800a0cc
@@ -3598,14 +3598,14 @@ loc_0800a0ea:
 	ldr.w r2, [r3, #0x20c]                  @ 0800a0fa
 	str r1, [r3]                            @ 0800a0fe
 	str r2, [r3, #0x1c]                     @ 0800a100
-	bl sub_08011764                         @ 0800a102
+	bl cpc_reset                            @ 0800a102
 	ldr r2, dat_0800a200                    @ 0800a106
 	movs r1, #1                             @ 0800a108
 	movs r3, #0                             @ 0800a10a
 	str.w r1, [r2, #0x9e8]                  @ 0800a10c
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a110
-	b loc_08009afe                          @ 0800a114
-loc_0800a116:
+	b cmd_return                            @ 0800a114
+cmd_cmdrbtrun:
 	adds r1, r0, #3                         @ 0800a116
 	movs r3, #0                             @ 0800a118
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a11a
@@ -3629,9 +3629,9 @@ loc_0800a116:
 	strh r1, [r6, #0x14]                    @ 0800a156
 	movs r2, #1                             @ 0800a158
 	str.w r2, [r3, #0x410]                  @ 0800a15a
-	bl sub_08011764                         @ 0800a15e
-	b loc_08009afe                          @ 0800a162
-loc_0800a164:
+	bl cpc_reset                            @ 0800a15e
+	b cmd_return                            @ 0800a162
+cmd_version:
 	ldr r3, dat_0800a22c                    @ 0800a164
 	ldr r1, dat_0800a230                    @ 0800a166
 	ldr r3, [r3]                            @ 0800a168
@@ -3649,8 +3649,8 @@ loc_0800a164:
 	adds r0, #3                             @ 0800a188
 	uxtb r3, r0                             @ 0800a18a
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a18c
-	b loc_08009afe                          @ 0800a190
-loc_0800a192:
+	b cmd_return                            @ 0800a190
+cmd_dirsetargs:
 	add.w sl, r0, #3                        @ 0800a192
 	mov r0, sl                              @ 0800a196
 	bl strlen                               @ 0800a198
@@ -3664,7 +3664,7 @@ loc_0800a192:
 	bl sub_0800ed14                         @ 0800a1b2
 	sub.w r2, r8, r5                        @ 0800a1b6
 	cmp r2, #0x1f                           @ 0800a1ba
-	bgt loc_08009af8                        @ 0800a1bc
+	bgt cmd_ret_empty                       @ 0800a1bc
 	cmp r8, r5                              @ 0800a1c0
 	bne loc_0800b514                        @ 0800a1c2
 	strb.w fp, [sb, #0x45f]                 @ 0800a1c6
@@ -3673,12 +3673,12 @@ loc_0800a1ca:
 	bgt loc_0800b668                        @ 0800a1cc
 	movs r3, #0                             @ 0800a1d0
 	strb.w r3, [sb, #0x47f]                 @ 0800a1d2
-	b loc_08009af8                          @ 0800a1d6
-loc_0800a1d8:
+	b cmd_ret_empty                         @ 0800a1d6
+cmd_ctrupload:
 	adds r2, r0, #3                         @ 0800a1d8
 	mov r0, r2                              @ 0800a1da
 	str r2, [sp, #0x23c]                    @ 0800a1dc
-	bl sub_0800dcd0                         @ 0800a1de
+	bl cpr_flash                            @ 0800a1de
 	ldr r2, [sp, #0x23c]                    @ 0800a1e2
 	cmp r0, #0                              @ 0800a1e4
 	bne loc_0800ad58                        @ 0800a1e6
@@ -3687,7 +3687,7 @@ loc_0800a1d8:
 	bl siprintf                             @ 0800a1ee
 	movs r3, #0x1a                          @ 0800a1f2
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a1f4
-	b loc_08009afe                          @ 0800a1f8
+	b cmd_return                            @ 0800a1f8
 	.balign 4
 	.global dat_0800a1fc
 dat_0800a1fc:
@@ -3737,7 +3737,7 @@ dat_0800a234:
 	.global dat_0800a238
 dat_0800a238:
 	.word 0x2000e8a4                         @ 0800a238
-loc_0800a23c:
+cmd_time:
 	addw r8, sp, #0x4c4                     @ 0800a23c
 	mov r0, r8                              @ 0800a240
 	ldr sb, dat_0800a568                    @ 0800a242
@@ -3757,7 +3757,7 @@ loc_0800a264:
 	str r3, [sp]                            @ 0800a268
 	movs r1, #1                             @ 0800a26a
 	ldr r0, dat_0800a558                    @ 0800a26c
-	bl sub_0800cfb4                         @ 0800a26e
+	bl esp_send                             @ 0800a26e
 	ldrb.w r2, [r8, #3]                     @ 0800a272
 	ldrb.w r3, [r8, #4]                     @ 0800a276
 	movs r1, #0x3c                          @ 0800a27a
@@ -3779,8 +3779,8 @@ loc_0800a284:
 	adds r0, #3                             @ 0800a2a8
 	uxtb r3, r0                             @ 0800a2aa
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a2ac
-	b loc_08009afe                          @ 0800a2b0
-loc_0800a2b2:
+	b cmd_return                            @ 0800a2b0
+cmd_read2:
 	ldr r3, dat_0800a560                    @ 0800a2b2
 	movs r2, #8                             @ 0800a2b4
 	str r2, [r3, #0x18]                     @ 0800a2b6
@@ -3852,8 +3852,8 @@ loc_0800a352:
 	mov.w r1, #0x80000                      @ 0800a36c
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a370
 	str r1, [r2, #0x18]                     @ 0800a374
-	b loc_08009afe                          @ 0800a376
-loc_0800a37a:
+	b cmd_return                            @ 0800a376
+cmd_fsize:
 	ldrb r0, [r0, #3]                       @ 0800a37a
 	uxtb r0, r0                             @ 0800a37c
 	cmp r0, #0xf                            @ 0800a37e
@@ -3877,8 +3877,8 @@ loc_0800a39c:
 	strb r0, [r5, #5]                       @ 0800a3ae
 	strb r3, [r5, #6]                       @ 0800a3b0
 	strb.w r2, [r6, r4, lsl #2]             @ 0800a3b2
-	b loc_08009afe                          @ 0800a3b6
-loc_0800a3ba:
+	b cmd_return                            @ 0800a3b6
+cmd_makedir:
 	ldr r3, dat_0800a568                    @ 0800a3ba
 	ldr r3, [r3, #8]                        @ 0800a3bc
 	cmp r3, #0                              @ 0800a3be
@@ -3891,15 +3891,15 @@ loc_0800a3d0:
 	movs r3, #3                             @ 0800a3d0
 	strb r0, [r5, #3]                       @ 0800a3d2
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a3d4
-	b loc_08009afe                          @ 0800a3d8
-loc_0800a3dc:
+	b cmd_return                            @ 0800a3d8
+cmd_ramdisoff:
 	ldr r2, dat_0800a56c                    @ 0800a3dc
 	movs r1, #0x80                          @ 0800a3de
 	movs r3, #0                             @ 0800a3e0
 	str r1, [r2, #0x18]                     @ 0800a3e2
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a3e4
-	b loc_08009afe                          @ 0800a3e8
-loc_0800a3ec:
+	b cmd_return                            @ 0800a3e8
+cmd_free:
 	ldr r3, dat_0800a568                    @ 0800a3ec
 	ldrb r1, [r5, #1]                       @ 0800a3ee
 	ldr r3, [r3, #8]                        @ 0800a3f0
@@ -3931,21 +3931,21 @@ loc_0800a42e:
 	adds r0, #3                             @ 0800a434
 	uxtb r3, r0                             @ 0800a436
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a438
-	b loc_08009afe                          @ 0800a43c
-loc_0800a440:
+	b cmd_return                            @ 0800a43c
+cmd_cd:
 	adds r1, r5, #3                         @ 0800a440
 	adds r0, #3                             @ 0800a442
-	bl sub_08008b54                         @ 0800a444
+	bl m4_chdir                             @ 0800a444
 	b loc_08009db2                          @ 0800a448
-loc_0800a44a:
+cmd_eof:
 	ldr r3, dat_0800a568                    @ 0800a44a
 	ldr.w r3, [r3, #0x45b]                  @ 0800a44c
 	movs r2, #3                             @ 0800a450
 	uxtb r3, r3                             @ 0800a452
 	strb r3, [r5, #3]                       @ 0800a454
 	strb.w r2, [r6, r4, lsl #2]             @ 0800a456
-	b loc_08009afe                          @ 0800a45a
-loc_0800a45e:
+	b cmd_return                            @ 0800a45a
+cmd_readdir:
 	ldrb r3, [r0]                           @ 0800a45e
 	ldr sb, dat_0800a568                    @ 0800a460
 	ldr r2, dat_0800a560                    @ 0800a464
@@ -3989,8 +3989,8 @@ loc_0800a4da:
 	ldr r3, dat_0800a560                    @ 0800a4da
 	mov.w r2, #0x80000                      @ 0800a4dc
 	str r2, [r3, #0x18]                     @ 0800a4e0
-	b loc_08009afe                          @ 0800a4e2
-loc_0800a4e6:
+	b cmd_return                            @ 0800a4e2
+cmd_seek:
 	ldrb r3, [r0, #3]                       @ 0800a4e6
 	ldrb r2, [r7, #4]                       @ 0800a4e8
 	ldrb r1, [r7, #5]                       @ 0800a4ea
@@ -4018,17 +4018,17 @@ loc_0800a520:
 	it eq                                   @ 0800a526
 	streq.w r7, [sb, #0x43c]                @ 0800a528
 	cmp r3, #1                              @ 0800a52c
-	bne loc_08009af8                        @ 0800a52e
+	bne cmd_ret_empty                       @ 0800a52e
 	ldr.w r2, [sb, #0x43c]                  @ 0800a532
 	ldr.w r3, [sb, #0x440]                  @ 0800a536
 	cmp r2, r3                              @ 0800a53a
-	bge loc_08009af8                        @ 0800a53c
+	bge cmd_ret_empty                       @ 0800a53c
 	movs r3, #0                             @ 0800a540
 	strb.w r3, [sb, #0x45b]                 @ 0800a542
 	strb.w r3, [sb, #0x45c]                 @ 0800a546
 	strb.w r3, [sb, #0x45d]                 @ 0800a54a
 	strb.w r3, [sb, #0x45e]                 @ 0800a54e
-	b loc_08009af8                          @ 0800a552
+	b cmd_ret_empty                         @ 0800a552
 	.balign 4
 	.global dat_0800a558
 dat_0800a558:
@@ -4057,7 +4057,7 @@ dat_0800a574:
 	.global dat_0800a578
 dat_0800a578:
 	.word dat_0801ea68                       @ 0800a578
-loc_0800a57c:
+cmd_httpget:
 	ldr r3, dat_0800a898                    @ 0800a57c
 	ldr.w r8, [r3, #8]                      @ 0800a57e
 	cmp.w r8, #0                            @ 0800a582
@@ -4137,12 +4137,12 @@ loc_0800a642:
 	mov r2, r3                              @ 0800a644
 	mov r1, r3                              @ 0800a646
 	mov r0, fp                              @ 0800a648
-	bl sub_0800d100                         @ 0800a64a
+	bl esp_http_get                         @ 0800a64a
 	ldr r3, [sp, #0x23c]                    @ 0800a64e
 	ldr.w r7, [sl]                          @ 0800a650
 	movs r0, #2                             @ 0800a654
 	subs r7, r7, r3                         @ 0800a656
-	bl sub_08008a5c                         @ 0800a658
+	bl delay_ticks                          @ 0800a658
 	ldr r3, dat_0800a8ac                    @ 0800a65c
 	smull r2, r3, r3, r7                    @ 0800a65e
 	asrs r2, r7, #0x1f                      @ 0800a662
@@ -4162,8 +4162,8 @@ loc_0800a642:
 	adds r0, #2                             @ 0800a686
 	uxtb r3, r0                             @ 0800a688
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a68a
-	b loc_08009afe                          @ 0800a68e
-loc_0800a692:
+	b cmd_return                            @ 0800a68e
+cmd_copyfile2:
 	add.w sb, r0, #3                        @ 0800a692
 	mov r0, sb                              @ 0800a696
 	bl strlen                               @ 0800a698
@@ -4187,8 +4187,8 @@ loc_0800a6c4:
 	movs r3, #3                             @ 0800a6c6
 	strb r2, [r5, #3]                       @ 0800a6c8
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a6ca
-	b loc_08009afe                          @ 0800a6ce
-loc_0800a6d2:
+	b cmd_return                            @ 0800a6ce
+cmd_write2:
 	ldrb r3, [r0, #3]                       @ 0800a6d2
 	ldrb r2, [r0, #5]                       @ 0800a6d4
 	ldrb r1, [r0, #4]                       @ 0800a6d6
@@ -4200,7 +4200,7 @@ loc_0800a6d2:
 	bhi loc_0800b0e6                        @ 0800a6e4
 	movs r0, #0xff                          @ 0800a6e8
 	b loc_0800a3d0                          @ 0800a6ea
-loc_0800a6ec:
+cmd_erasefile:
 	ldr r3, dat_0800a8b4                    @ 0800a6ec
 	ldr sb, dat_0800a898                    @ 0800a6ee
 	movs r2, #8                             @ 0800a6f2
@@ -4235,7 +4235,7 @@ loc_0800a738:
 	movs r3, #0                             @ 0800a73e
 	str.w r3, [sb, #4]                      @ 0800a740
 	b loc_0800a4da                          @ 0800a744
-loc_0800a746:
+cmd_fstat:
 	mov.w r2, #0x100                        @ 0800a746
 	movs r1, #0                             @ 0800a74a
 	addw r0, sp, #0x4da                     @ 0800a74c
@@ -4278,8 +4278,8 @@ loc_0800a7ac:
 	bl f_closedir                           @ 0800a7ae
 	movs r3, #3                             @ 0800a7b2
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a7b4
-	b loc_08009afe                          @ 0800a7b8
-loc_0800a7bc:
+	b cmd_return                            @ 0800a7b8
+cmd_sdwrite:
 	ldr r3, dat_0800a8b4                    @ 0800a7bc
 	movs r2, #8                             @ 0800a7be
 	str r2, [r3, #0x18]                     @ 0800a7c0
@@ -4309,7 +4309,7 @@ loc_0800a7fa:
 	movs r3, #3                             @ 0800a7fa
 	strb r3, [r5, #3]                       @ 0800a7fc
 	b loc_0800a4da                          @ 0800a7fe
-loc_0800a800:
+cmd_sdread:
 	ldr r3, dat_0800a8b4                    @ 0800a800
 	movs r2, #8                             @ 0800a802
 	str r2, [r3, #0x18]                     @ 0800a804
@@ -4337,7 +4337,7 @@ loc_0800a800:
 	cmp r3, #0                              @ 0800a838
 	beq loc_0800a4da                        @ 0800a83a
 	b loc_0800a7f0                          @ 0800a83e
-loc_0800a840:
+cmd_getpath:
 	ldr sb, dat_0800a898                    @ 0800a840
 	add.w r0, sb, #0xc                      @ 0800a844
 	bl strlen                               @ 0800a848
@@ -4351,7 +4351,7 @@ loc_0800a840:
 	bl memcpy                               @ 0800a862
 	ldr.w r3, [sb, #8]                      @ 0800a866
 	cmp r3, #1                              @ 0800a86a
-	bne loc_08009afe                        @ 0800a86c
+	bne cmd_return                          @ 0800a86c
 	ldr r1, dat_0800a8bc                    @ 0800a870
 	add.w r2, sb, #0x10c                    @ 0800a872
 	add.w r0, r5, r8                        @ 0800a876
@@ -4363,7 +4363,7 @@ loc_0800a840:
 	adds r0, #3                             @ 0800a88a
 	uxtb r3, r0                             @ 0800a88c
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a88e
-	b loc_08009afe                          @ 0800a892
+	b cmd_return                            @ 0800a892
 	.balign 4
 	.global dat_0800a898
 dat_0800a898:
@@ -4398,7 +4398,7 @@ dat_0800a8bc:
 	.global dat_0800a8c0
 dat_0800a8c0:
 	.word 0x2000699c                         @ 0800a8c0
-loc_0800a8c4:
+cmd_write:
 	ldrb r2, [r0]                           @ 0800a8c4
 	ldrb r0, [r0, #3]                       @ 0800a8c6
 	uxtb.w ip, r0                           @ 0800a8c8
@@ -4433,7 +4433,7 @@ loc_0800a8f6:
 	add r3, r2                              @ 0800a920
 	str.w r3, [sb, #0x457]                  @ 0800a922
 	b loc_0800a3d0                          @ 0800a926
-loc_0800a928:
+cmd_close:
 	ldrb r0, [r0, #3]                       @ 0800a928
 	movs r3, #3                             @ 0800a92a
 	uxtb r0, r0                             @ 0800a92c
@@ -4474,7 +4474,7 @@ loc_0800a98a:
 	strb.w r3, [sb, #0x580]                 @ 0800a99a
 	strb r3, [r5, #3]                       @ 0800a99e
 	b loc_08009db2                          @ 0800a9a0
-loc_0800a9a4:
+cmd_read:
 	ldr r3, dat_0800ac1c                    @ 0800a9a4
 	movs r2, #8                             @ 0800a9a6
 	str r2, [r3, #0x18]                     @ 0800a9a8
@@ -4515,8 +4515,8 @@ loc_0800a9f8:
 	mov.w r1, #0x80000                      @ 0800aa00
 	strb.w r3, [r6, r4, lsl #2]             @ 0800aa04
 	str r1, [r2, #0x18]                     @ 0800aa08
-	b loc_08009afe                          @ 0800aa0a
-loc_0800aa0e:
+	b cmd_return                            @ 0800aa0a
+cmd_rename:
 	ldr r3, dat_0800ac20                    @ 0800aa0e
 	ldr r3, [r3, #8]                        @ 0800aa10
 	cmp r3, #0                              @ 0800aa12
@@ -4540,17 +4540,17 @@ loc_0800aa0e:
 	movs r3, #3                             @ 0800aa46
 	strb.w r3, [r6, r4, lsl #2]             @ 0800aa48
 	strb r0, [r5, #3]                       @ 0800aa4c
-	b loc_08009afe                          @ 0800aa4e
-loc_0800aa52:
-	bl sub_0800d9c8                         @ 0800aa52
+	b cmd_return                            @ 0800aa4e
+cmd_m4off:
+	bl m4rom_off                            @ 0800aa52
 	mov.w r3, #0x10000000                   @ 0800aa56
 	movs r2, #1                             @ 0800aa5a
 	str.w r2, [r3, #0x410]                  @ 0800aa5c
-	bl sub_08011764                         @ 0800aa60
+	bl cpc_reset                            @ 0800aa60
 	movs r3, #0                             @ 0800aa64
 	strb.w r3, [r6, r4, lsl #2]             @ 0800aa66
-	b loc_08009afe                          @ 0800aa6a
-loc_0800aa6e:
+	b cmd_return                            @ 0800aa6a
+cmd_readsector:
 	ldr r2, dat_0800ac1c                    @ 0800aa6e
 	ldr r8, dat_0800ac20                    @ 0800aa70
 	movs r1, #8                             @ 0800aa74
@@ -4567,7 +4567,7 @@ loc_0800aa6e:
 	movs r3, #3                             @ 0800aa92
 	strb.w r3, [r6, r4, lsl #2]             @ 0800aa94
 	b loc_0800a4da                          @ 0800aa98
-loc_0800aa9a:
+cmd_ftell:
 	ldrb r3, [r0, #3]                       @ 0800aa9a
 	uxtb r3, r3                             @ 0800aa9c
 	cmp r3, #0xf                            @ 0800aa9e
@@ -4590,19 +4590,19 @@ loc_0800aab6:
 	strb r3, [r5, #6]                       @ 0800aacc
 	movs r3, #6                             @ 0800aace
 	strb.w r3, [r6, r4, lsl #2]             @ 0800aad0
-	b loc_08009afe                          @ 0800aad4
-loc_0800aad8:
+	b cmd_return                            @ 0800aad4
+cmd_romsoff:
 	ldrb r0, [r0, #3]                       @ 0800aad8
-	bl sub_0800d9e4                         @ 0800aada
+	bl roms_off_except                      @ 0800aada
 	ldrb r3, [r7, #4]                       @ 0800aade
 	cmp r3, #0                              @ 0800aae0
-	beq loc_08009af8                        @ 0800aae2
+	beq cmd_ret_empty                       @ 0800aae2
 	mov.w r3, #0x10000000                   @ 0800aae6
 	movs r2, #1                             @ 0800aaea
 	str.w r2, [r3, #0x410]                  @ 0800aaec
-	bl sub_08011764                         @ 0800aaf0
-	b loc_08009af8                          @ 0800aaf4
-loc_0800aaf8:
+	bl cpc_reset                            @ 0800aaf0
+	b cmd_ret_empty                         @ 0800aaf4
+cmd_writesector:
 	ldr r2, dat_0800ac1c                    @ 0800aaf8
 	ldr r8, dat_0800ac20                    @ 0800aafa
 	movs r1, #8                             @ 0800aafe
@@ -4615,12 +4615,12 @@ loc_0800aaf8:
 	strb r2, [r5, #3]                       @ 0800ab10
 	strb.w r3, [r6, r4, lsl #2]             @ 0800ab12
 	b loc_0800a4da                          @ 0800ab16
-loc_0800ab18:
-	bl sub_0800cf04                         @ 0800ab18
+cmd_nmioff:
+	bl nmi_off                              @ 0800ab18
 	movs r3, #0                             @ 0800ab1c
 	strb.w r3, [r6, r4, lsl #2]             @ 0800ab1e
-	b loc_08009afe                          @ 0800ab22
-loc_0800ab26:
+	b cmd_return                            @ 0800ab22
+cmd_snaflat:
 	ldrb r3, [r0, #3]                       @ 0800ab26
 	ldr sb, dat_0800ac24                    @ 0800ab28
 	ldr r1, dat_0800ac28                    @ 0800ab2c
@@ -4659,10 +4659,10 @@ loc_0800ab74:
 	mov.w r3, #0x80000                      @ 0800ab80
 	strb.w r1, [r6, r4, lsl #2]             @ 0800ab84
 	str r3, [r2, #0x18]                     @ 0800ab88
-	b loc_08009afe                          @ 0800ab8a
-loc_0800ab8e:
+	b cmd_return                            @ 0800ab8a
+cmd_netstat:
 	adds r0, #3                             @ 0800ab8e
-	bl sub_0800d1f8                         @ 0800ab90
+	bl esp_net_stat                         @ 0800ab90
 	ldrb r3, [r7, #3]                       @ 0800ab94
 	cmp r3, #5                              @ 0800ab96
 	bhi loc_0800bc3c                        @ 0800ab98
@@ -4675,15 +4675,15 @@ dat_0800aba0:
 	.byte (loc_0800ac6e-dat_0800aba0)/2
 	.byte (loc_0800ac68-dat_0800aba0)/2
 	.byte (loc_0800abc0-dat_0800aba0)/2
-loc_0800aba6:
+cmd_setnetwork:
 	ldrb r1, [r0], #3                       @ 0800aba6
 	movs r2, #0                             @ 0800abaa
 	subs r1, #2                             @ 0800abac
-	bl sub_0800de00                         @ 0800abae
-	bl sub_0800e31c                         @ 0800abb2
+	bl config_parse                         @ 0800abae
+	bl config_save                          @ 0800abb2
 	movs r3, #0                             @ 0800abb6
 	strb.w r3, [r6, r4, lsl #2]             @ 0800abb8
-	b loc_08009afe                          @ 0800abbc
+	b cmd_return                            @ 0800abbc
 loc_0800abc0:
 	ldrb r2, [r7, #4]                       @ 0800abc0
 	ldrb r3, [r7, #5]                       @ 0800abc2
@@ -4704,7 +4704,7 @@ loc_0800abdc:
 	add r5, r3                              @ 0800abe4
 	uxtb r3, r2                             @ 0800abe6
 	strb r3, [r5, #3]                       @ 0800abe8
-	b loc_08009afe                          @ 0800abea
+	b cmd_return                            @ 0800abea
 loc_0800abee:
 	ldr ip, dat_0800ac30                    @ 0800abee
 loc_0800abf2:
@@ -4789,7 +4789,7 @@ loc_0800ac9e:
 	movs r3, #0xff                          @ 0800acaa
 	strb.w r2, [r6, r4, lsl #2]             @ 0800acac
 	strb r3, [r5, #3]                       @ 0800acb0
-	b loc_08009afe                          @ 0800acb2
+	b cmd_return                            @ 0800acb2
 loc_0800acb6:
 	adds r2, r0, #3                         @ 0800acb6
 	ldr r1, dat_0800af60                    @ 0800acb8
@@ -4859,7 +4859,7 @@ loc_0800ad58:
 	bl siprintf                             @ 0800ad5c
 	movs r3, #0x14                          @ 0800ad60
 	strb.w r3, [r6, r4, lsl #2]             @ 0800ad62
-	b loc_08009afe                          @ 0800ad66
+	b cmd_return                            @ 0800ad66
 loc_0800ad6a:
 	ldr r3, [sp, #0x258]                    @ 0800ad6a
 	cmp r3, #0                              @ 0800ad6c
@@ -5251,7 +5251,7 @@ loc_0800b104:
 	movs r0, #0                             @ 0800b132
 	bl sub_08008518                         @ 0800b134
 	movs r0, #0x64                          @ 0800b138
-	bl sub_08008a5c                         @ 0800b13a
+	bl delay_ticks                          @ 0800b13a
 	movs r5, #0                             @ 0800b13e
 	mov.w r8, #2                            @ 0800b140
 	mov.w fp, #0x10                         @ 0800b144
@@ -5285,9 +5285,9 @@ loc_0800b104:
 	mov r0, r7                              @ 0800b1aa
 	bl sub_080105a8                         @ 0800b1ac
 	str.w sl, [sb, #0x18]                   @ 0800b1b0
-	bl sub_0800d40c                         @ 0800b1b4
+	bl esp_get_version                      @ 0800b1b4
 	bl sub_0800e2c0                         @ 0800b1b8
-	b loc_08009af8                          @ 0800b1bc
+	b cmd_ret_empty                         @ 0800b1bc
 loc_0800b1c0:
 	movs r3, #0                             @ 0800b1c0
 	strb r3, [r5, #3]                       @ 0800b1c2
@@ -5297,7 +5297,7 @@ loc_0800b1c0:
 	uxtb r3, r3                             @ 0800b1ca
 	strb r3, [r5, #4]                       @ 0800b1cc
 	strb.w r2, [r6, r4, lsl #2]             @ 0800b1ce
-	b loc_08009afe                          @ 0800b1d2
+	b cmd_return                            @ 0800b1d2
 loc_0800b1d6:
 	ldr r2, dat_0800b380                    @ 0800b1d6
 	ldr sb, dat_0800b3a8                    @ 0800b1d8
@@ -5426,7 +5426,7 @@ loc_0800b338:
 	bl siprintf                             @ 0800b33e
 	movs r3, #0x13                          @ 0800b342
 	strb.w r3, [r6, r4, lsl #2]             @ 0800b344
-	b loc_08009afe                          @ 0800b348
+	b cmd_return                            @ 0800b348
 loc_0800b34c:
 	ldm.w r8!, {r0, r1, r2, r3}             @ 0800b34c
 	add.w ip, r5, #4                        @ 0800b350
@@ -5584,7 +5584,7 @@ loc_0800b460:
 	strb.w fp, [r7, #2]                     @ 0800b4ac
 	ldrb r3, [r7, #3]                       @ 0800b4b0
 	strb.w fp, [r7, #3]                     @ 0800b4b2
-	b loc_08009afe                          @ 0800b4b6
+	b cmd_return                            @ 0800b4b6
 loc_0800b4ba:
 	ldr r7, dat_0800b7e0                    @ 0800b4ba
 	movs r3, #0xff                          @ 0800b4bc
@@ -5597,7 +5597,7 @@ loc_0800b4be:
 	mov.w ip, #0x1a                         @ 0800b4ca
 	stm.w r5, {r0, r1}                      @ 0800b4ce
 	strb.w ip, [r6, r4, lsl #2]             @ 0800b4d2
-	b loc_08009afe                          @ 0800b4d6
+	b cmd_return                            @ 0800b4d6
 loc_0800b4da:
 	ldr r7, dat_0800b7e4                    @ 0800b4da
 	ldm r7!, {r0, r1, r2, r3}               @ 0800b4dc
@@ -5628,7 +5628,7 @@ loc_0800b514:
 loc_0800b526:
 	ldr fp, dat_0800b810                    @ 0800b526
 	movs r0, #5                             @ 0800b52a
-	bl sub_08008a5c                         @ 0800b52c
+	bl delay_ticks                          @ 0800b52c
 	movs r3, #2                             @ 0800b530
 	str.w r3, [fp]                          @ 0800b532
 	mov r2, r7                              @ 0800b536
@@ -5636,7 +5636,7 @@ loc_0800b526:
 	mov r1, r7                              @ 0800b53a
 	ldr r0, dat_0800b7e8                    @ 0800b53c
 	addw r8, sp, #0x4c4                     @ 0800b53e
-	bl sub_0800d100                         @ 0800b542
+	bl esp_http_get                         @ 0800b542
 	ldr r1, dat_0800b7ec                    @ 0800b546
 	movs r2, #1                             @ 0800b548
 	mov r0, r8                              @ 0800b54a
@@ -5652,14 +5652,14 @@ loc_0800b558:
 	bls loc_0800a06e                        @ 0800b566
 loc_0800b56a:
 	movs r0, #5                             @ 0800b56a
-	bl sub_08008a5c                         @ 0800b56c
+	bl delay_ticks                          @ 0800b56c
 	movs r3, #0                             @ 0800b570
 	mov r2, r3                              @ 0800b572
 	mov r1, r3                              @ 0800b574
 	mov.w ip, #2                            @ 0800b576
 	ldr r0, dat_0800b7f0                    @ 0800b57a
 	str.w ip, [fp]                          @ 0800b57c
-	bl sub_0800d100                         @ 0800b580
+	bl esp_http_get                         @ 0800b580
 	ldr r1, dat_0800b7f4                    @ 0800b584
 	movs r2, #1                             @ 0800b586
 	mov r0, r8                              @ 0800b588
@@ -5747,7 +5747,7 @@ loc_0800b668:
 	bl memcpy                               @ 0800b670
 	movs r3, #0                             @ 0800b674
 	strb.w r3, [r5, #0x47f]                 @ 0800b676
-	b loc_08009af8                          @ 0800b67a
+	b cmd_ret_empty                         @ 0800b67a
 loc_0800b67e:
 	ldrb r3, [r0, #3]                       @ 0800b67e
 	str r3, [sp, #0x228]                    @ 0800b680
@@ -5829,7 +5829,7 @@ loc_0800b73e:
 	str.w r2, [r5, #0xb]                    @ 0800b754
 	strh.w r3, [r5, #0x13]                  @ 0800b758
 	strb.w ip, [r6, r4, lsl #2]             @ 0800b75c
-	b loc_08009afe                          @ 0800b760
+	b cmd_return                            @ 0800b760
 loc_0800b764:
 	mov r2, r0                              @ 0800b764
 	ldr r1, dat_0800b80c                    @ 0800b766
@@ -5840,7 +5840,7 @@ loc_0800b764:
 	movs r2, #0xff                          @ 0800b772
 	strb.w r3, [r6, r4, lsl #2]             @ 0800b774
 	strb r2, [r5, #3]                       @ 0800b778
-	b loc_08009afe                          @ 0800b77a
+	b cmd_return                            @ 0800b77a
 loc_0800b77e:
 	mov r0, r7                              @ 0800b77e
 	bl f_close                              @ 0800b780
@@ -5848,7 +5848,7 @@ loc_0800b77e:
 	movs r3, #3                             @ 0800b786
 	strb r2, [r5, #3]                       @ 0800b788
 	strb.w r3, [r6, r4, lsl #2]             @ 0800b78a
-	b loc_08009afe                          @ 0800b78e
+	b cmd_return                            @ 0800b78e
 loc_0800b792:
 	ldr ip, dat_0800b808                    @ 0800b792
 	strb r0, [r5, #3]                       @ 0800b796
@@ -5859,7 +5859,7 @@ loc_0800b792:
 	ldr.w r3, [ip]                          @ 0800b7a2
 	strh r3, [r7]                           @ 0800b7a6
 	strb.w r5, [r6, r4, lsl #2]             @ 0800b7a8
-	b loc_08009afe                          @ 0800b7ac
+	b cmd_return                            @ 0800b7ac
 loc_0800b7b0:
 	adds r2, r1, #2                         @ 0800b7b0
 	add r2, r7                              @ 0800b7b2
@@ -6049,14 +6049,14 @@ loc_0800b922:
 	mov r7, r0                              @ 0800b964
 	bls loc_0800b5d6                        @ 0800b966
 	movs r0, #5                             @ 0800b96a
-	bl sub_08008a5c                         @ 0800b96c
+	bl delay_ticks                          @ 0800b96c
 	movs r3, #2                             @ 0800b970
 	str.w r3, [fp]                          @ 0800b972
 	ldr r3, [sp, #0x23c]                    @ 0800b976
 	ldr r0, dat_0800bbdc                    @ 0800b978
 	mov r2, r3                              @ 0800b97a
 	mov r1, r3                              @ 0800b97c
-	bl sub_0800d100                         @ 0800b97e
+	bl esp_http_get                         @ 0800b97e
 	ldr r1, dat_0800bbe0                    @ 0800b982
 	movs r2, #1                             @ 0800b984
 	mov r0, r8                              @ 0800b986
@@ -6397,7 +6397,7 @@ sub_0800bc78:
 	ldrh r2, [r1, #4]                       @ 0800bc80
 	adds r1, #6                             @ 0800bc82
 	bl memcpy                               @ 0800bc84
-	bl sub_0800e31c                         @ 0800bc88
+	bl config_save                          @ 0800bc88
 	ldr r3, [r4, #4]                        @ 0800bc8c
 	movs r2, #0                             @ 0800bc8e
 	strb r2, [r3]                           @ 0800bc90
@@ -8029,7 +8029,7 @@ loc_0800c964:
 	bl memcpy                               @ 0800c9a4
 	add r1, sp, #4                          @ 0800c9a8
 	adds r0, r4, #6                         @ 0800c9aa
-	bl sub_08008b54                         @ 0800c9ac
+	bl m4_chdir                             @ 0800c9ac
 	b loc_0800c9e2                          @ 0800c9b0
 loc_0800c9b2:
 	ldr r0, dat_0800ca28                    @ 0800c9b2
@@ -8179,7 +8179,7 @@ loc_0800cab0:
 	strb r4, [r5, #0xa]                     @ 0800cac2
 	strb r4, [r5, #0xb]                     @ 0800cac4
 	strb r4, [r5, #0xd]                     @ 0800cac6
-	bl sub_08008b54                         @ 0800cac8
+	bl m4_chdir                             @ 0800cac8
 	ldr r3, [r6, #4]                        @ 0800cacc
 	strb r4, [r3]                           @ 0800cace
 	ldr r3, [r6, #4]                        @ 0800cad0
@@ -8344,13 +8344,13 @@ sub_0800cbe0:
 	str.w r3, [r2, #0x1fc]                  @ 0800cc1c
 loc_0800cc20:
 	movs r0, #1                             @ 0800cc20
-	bl sub_08008a5c                         @ 0800cc22
+	bl delay_ticks                          @ 0800cc22
 	ldr r3, [r4, #8]                        @ 0800cc26
 	ldr r3, [r3, #0xc]                      @ 0800cc28
 	cmp r3, #0                              @ 0800cc2a
 	bne loc_0800cc20                        @ 0800cc2c
 	movs r0, #0x64                          @ 0800cc2e
-	bl sub_08008a5c                         @ 0800cc30
+	bl delay_ticks                          @ 0800cc30
 	dsb sy                                  @ 0800cc34
 	ldr r1, dat_0800cc54                    @ 0800cc38
 	ldr r3, dat_0800cc58                    @ 0800cc3a
@@ -8381,7 +8381,7 @@ sub_0800cc5c:
 	mov.w r3, #0x10000000                   @ 0800cc5e
 	movs r2, #1                             @ 0800cc62
 	str.w r2, [r3, #0x410]                  @ 0800cc64
-	bl sub_08011764                         @ 0800cc68
+	bl cpc_reset                            @ 0800cc68
 	ldr r3, dat_0800cc9c                    @ 0800cc6c
 	ldr r1, [r3, #4]                        @ 0800cc6e
 	movs r2, #0                             @ 0800cc70
@@ -8570,9 +8570,9 @@ dat_0800ce14:
 	.word 0x10000800                         @ 0800ce14
 
 	.thumb_func
-	.global sub_0800ce18
-	.type sub_0800ce18, %function
-sub_0800ce18:
+	.global nmi_trigger
+	.type nmi_trigger, %function
+nmi_trigger:
 	push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}@ 0800ce18
 	ldr r6, dat_0800cee8                    @ 0800ce1c
 	ldr.w r3, [r6, #0x958]                  @ 0800ce1e
@@ -8657,9 +8657,9 @@ dat_0800cf00:
 	.word 0x10000800                         @ 0800cf00
 
 	.thumb_func
-	.global sub_0800cf04
-	.type sub_0800cf04, %function
-sub_0800cf04:
+	.global nmi_off
+	.type nmi_off, %function
+nmi_off:
 	ldr r1, dat_0800cf20                    @ 0800cf04
 	movs r2, #0                             @ 0800cf06
 	str.w r2, [r1, #0x958]                  @ 0800cf08
@@ -8703,7 +8703,7 @@ loc_0800cf50:
 	ldr.w r2, [r4, #0x204]                  @ 0800cf60
 	str r3, [r4, #0x1c]                     @ 0800cf64
 	str r2, [r4]                            @ 0800cf66
-	bl sub_08011764                         @ 0800cf68
+	bl cpc_reset                            @ 0800cf68
 	movs r3, #1                             @ 0800cf6c
 	str.w r3, [r4, #0x414]                  @ 0800cf6e
 	str r3, [r5]                            @ 0800cf72
@@ -8747,9 +8747,9 @@ dat_0800cfb0:
 	.word 0x20001124                         @ 0800cfb0
 
 	.thumb_func
-	.global sub_0800cfb4
-	.type sub_0800cfb4, %function
-sub_0800cfb4:
+	.global esp_send
+	.type esp_send, %function
+esp_send:
 	ldr ip, dat_0800d0a4                    @ 0800cfb4
 	push {r4, r5, r6, r7, lr}               @ 0800cfb8
 	mov.w r7, #0x20000000                   @ 0800cfba
@@ -8846,9 +8846,9 @@ dat_0800d0a4:
 	.word 0x2000c960                         @ 0800d0a4
 
 	.thumb_func
-	.global sub_0800d0a8
-	.type sub_0800d0a8, %function
-sub_0800d0a8:
+	.global esp_send_chunked
+	.type esp_send_chunked, %function
+esp_send_chunked:
 	push.w {r4, r5, r6, r7, r8, sb, lr}     @ 0800d0a8
 	subs r6, r2, #0                         @ 0800d0ac
 	sub sp, #0xc                            @ 0800d0ae
@@ -8869,14 +8869,14 @@ loc_0800d0c0:
 	bgt loc_0800d0ec                        @ 0800d0d8
 	str.w lr, [sp]                          @ 0800d0da
 	movs r1, #1                             @ 0800d0de
-	bl sub_0800cfb4                         @ 0800d0e0
+	bl esp_send                             @ 0800d0e0
 loc_0800d0e4:
 	movs r0, #0                             @ 0800d0e4
 	add sp, #0xc                            @ 0800d0e6
 	pop.w {r4, r5, r6, r7, r8, sb, pc}      @ 0800d0e8
 loc_0800d0ec:
 	str.w sb, [sp]                          @ 0800d0ec
-	bl sub_0800cfb4                         @ 0800d0f0
+	bl esp_send                             @ 0800d0f0
 	adds r4, #0xa0                          @ 0800d0f4
 	cmp r6, r5                              @ 0800d0f6
 	uxth r4, r4                             @ 0800d0f8
@@ -8885,9 +8885,9 @@ loc_0800d0ec:
 	b loc_0800d0c0                          @ 0800d0fe
 
 	.thumb_func
-	.global sub_0800d100
-	.type sub_0800d100, %function
-sub_0800d100:
+	.global esp_http_get
+	.type esp_http_get, %function
+esp_http_get:
 	push.w {r4, r5, r6, r7, r8, sb, lr}     @ 0800d100
 	sub.w sp, sp, #0x214                    @ 0800d104
 	mov r5, r3                              @ 0800d108
@@ -8925,7 +8925,7 @@ loc_0800d142:
 	str.w lr, [sp]                          @ 0800d160
 	add r3, ip                              @ 0800d164
 	movs r1, #1                             @ 0800d166
-	bl sub_0800cfb4                         @ 0800d168
+	bl esp_send                             @ 0800d168
 loc_0800d16c:
 	ldr r2, dat_0800d1c0                    @ 0800d16c
 	movs r1, #0                             @ 0800d16e
@@ -8947,7 +8947,7 @@ loc_0800d18a:
 	pop.w {r4, r5, r6, r7, r8, sb, pc}      @ 0800d190
 loc_0800d194:
 	str.w sb, [sp]                          @ 0800d194
-	bl sub_0800cfb4                         @ 0800d198
+	bl esp_send                             @ 0800d198
 	adds r4, #0xa0                          @ 0800d19c
 	cmp r7, r6                              @ 0800d19e
 	uxth r4, r4                             @ 0800d1a0
@@ -8974,9 +8974,9 @@ dat_0800d1c0:
 	.word 0x200069a0                         @ 0800d1c0
 
 	.thumb_func
-	.global sub_0800d1c4
-	.type sub_0800d1c4, %function
-sub_0800d1c4:
+	.global esp_get_network
+	.type esp_get_network, %function
+esp_get_network:
 	push {r4, lr}                           @ 0800d1c4
 	ldr r4, dat_0800d1f0                    @ 0800d1c6
 	sub sp, #8                              @ 0800d1c8
@@ -8987,7 +8987,7 @@ sub_0800d1c4:
 	mov r2, r3                              @ 0800d1d6
 	ldr r0, dat_0800d1f4                    @ 0800d1d8
 	movs r1, #1                             @ 0800d1da
-	bl sub_0800cfb4                         @ 0800d1dc
+	bl esp_send                             @ 0800d1dc
 loc_0800d1e0:
 	ldr.w r3, [r4, #0x960]                  @ 0800d1e0
 	cmp r3, #0                              @ 0800d1e4
@@ -9004,9 +9004,9 @@ dat_0800d1f4:
 	.ascii "NTEG"
 
 	.thumb_func
-	.global sub_0800d1f8
-	.type sub_0800d1f8, %function
-sub_0800d1f8:
+	.global esp_net_stat
+	.type esp_net_stat, %function
+esp_net_stat:
 	push {r4, lr}                           @ 0800d1f8
 	ldr r4, dat_0800d224                    @ 0800d1fa
 	sub sp, #8                              @ 0800d1fc
@@ -9017,7 +9017,7 @@ sub_0800d1f8:
 	mov r2, r3                              @ 0800d20a
 	ldr r0, dat_0800d228                    @ 0800d20c
 	movs r1, #1                             @ 0800d20e
-	bl sub_0800cfb4                         @ 0800d210
+	bl esp_send                             @ 0800d210
 loc_0800d214:
 	ldr.w r3, [r4, #0x960]                  @ 0800d214
 	cmp r3, #0                              @ 0800d218
@@ -9034,9 +9034,9 @@ dat_0800d228:
 	.ascii "STEN"
 
 	.thumb_func
-	.global sub_0800d22c
-	.type sub_0800d22c, %function
-sub_0800d22c:
+	.global esp_net_rssi
+	.type esp_net_rssi, %function
+esp_net_rssi:
 	push {r4, lr}                           @ 0800d22c
 	ldr r4, dat_0800d258                    @ 0800d22e
 	sub sp, #8                              @ 0800d230
@@ -9047,7 +9047,7 @@ sub_0800d22c:
 	mov r2, r3                              @ 0800d23e
 	ldr r0, dat_0800d25c                    @ 0800d240
 	movs r1, #1                             @ 0800d242
-	bl sub_0800cfb4                         @ 0800d244
+	bl esp_send                             @ 0800d244
 loc_0800d248:
 	ldr.w r3, [r4, #0x960]                  @ 0800d248
 	cmp r3, #0                              @ 0800d24c
@@ -9064,9 +9064,9 @@ dat_0800d25c:
 	.ascii "ISSR"
 
 	.thumb_func
-	.global sub_0800d260
-	.type sub_0800d260, %function
-sub_0800d260:
+	.global esp_net_socket
+	.type esp_net_socket, %function
+esp_net_socket:
 	push {r4, lr}                           @ 0800d260
 	ldr r4, dat_0800d28c                    @ 0800d262
 	sub sp, #8                              @ 0800d264
@@ -9078,7 +9078,7 @@ sub_0800d260:
 	str.w r0, [r4, #0x964]                  @ 0800d272
 	movs r1, #1                             @ 0800d276
 	ldr r0, dat_0800d290                    @ 0800d278
-	bl sub_0800cfb4                         @ 0800d27a
+	bl esp_send                             @ 0800d27a
 loc_0800d27e:
 	ldr.w r3, [r4, #0x960]                  @ 0800d27e
 	cmp r3, #0                              @ 0800d282
@@ -9095,9 +9095,9 @@ dat_0800d290:
 	.ascii "KOSC"
 
 	.thumb_func
-	.global sub_0800d294
-	.type sub_0800d294, %function
-sub_0800d294:
+	.global esp_net_connect
+	.type esp_net_connect, %function
+esp_net_connect:
 	push {r4, lr}                           @ 0800d294
 	ldr r4, dat_0800d2c0                    @ 0800d296
 	sub sp, #8                              @ 0800d298
@@ -9109,7 +9109,7 @@ sub_0800d294:
 	str.w r0, [r4, #0x964]                  @ 0800d2a6
 	movs r1, #1                             @ 0800d2aa
 	ldr r0, dat_0800d2c4                    @ 0800d2ac
-	bl sub_0800cfb4                         @ 0800d2ae
+	bl esp_send                             @ 0800d2ae
 loc_0800d2b2:
 	ldr.w r3, [r4, #0x960]                  @ 0800d2b2
 	cmp r3, #0                              @ 0800d2b6
@@ -9126,9 +9126,9 @@ dat_0800d2c4:
 	.ascii "NOCN"
 
 	.thumb_func
-	.global sub_0800d2c8
-	.type sub_0800d2c8, %function
-sub_0800d2c8:
+	.global esp_net_bind
+	.type esp_net_bind, %function
+esp_net_bind:
 	push {r4, lr}                           @ 0800d2c8
 	ldr r4, dat_0800d2f4                    @ 0800d2ca
 	sub sp, #8                              @ 0800d2cc
@@ -9140,7 +9140,7 @@ sub_0800d2c8:
 	str.w r0, [r4, #0x964]                  @ 0800d2da
 	movs r1, #1                             @ 0800d2de
 	ldr r0, dat_0800d2f8                    @ 0800d2e0
-	bl sub_0800cfb4                         @ 0800d2e2
+	bl esp_send                             @ 0800d2e2
 loc_0800d2e6:
 	ldr.w r3, [r4, #0x960]                  @ 0800d2e6
 	cmp r3, #0                              @ 0800d2ea
@@ -9157,9 +9157,9 @@ dat_0800d2f8:
 	.ascii "DNIB"
 
 	.thumb_func
-	.global sub_0800d2fc
-	.type sub_0800d2fc, %function
-sub_0800d2fc:
+	.global esp_net_listen
+	.type esp_net_listen, %function
+esp_net_listen:
 	push {r4, lr}                           @ 0800d2fc
 	ldr r4, dat_0800d328                    @ 0800d2fe
 	sub sp, #8                              @ 0800d300
@@ -9170,7 +9170,7 @@ sub_0800d2fc:
 	str r1, [sp]                            @ 0800d30c
 	str.w r0, [r4, #0x964]                  @ 0800d30e
 	ldr r0, dat_0800d32c                    @ 0800d312
-	bl sub_0800cfb4                         @ 0800d314
+	bl esp_send                             @ 0800d314
 loc_0800d318:
 	ldr.w r3, [r4, #0x960]                  @ 0800d318
 	cmp r3, #0                              @ 0800d31c
@@ -9187,9 +9187,9 @@ dat_0800d32c:
 	.ascii "TSIL"
 
 	.thumb_func
-	.global sub_0800d330
-	.type sub_0800d330, %function
-sub_0800d330:
+	.global esp_net_accept
+	.type esp_net_accept, %function
+esp_net_accept:
 	push {r4, lr}                           @ 0800d330
 	ldr r4, dat_0800d35c                    @ 0800d332
 	sub sp, #8                              @ 0800d334
@@ -9200,7 +9200,7 @@ sub_0800d330:
 	str r1, [sp]                            @ 0800d340
 	str.w r0, [r4, #0x964]                  @ 0800d342
 	ldr r0, dat_0800d360                    @ 0800d346
-	bl sub_0800cfb4                         @ 0800d348
+	bl esp_send                             @ 0800d348
 loc_0800d34c:
 	ldr.w r3, [r4, #0x960]                  @ 0800d34c
 	cmp r3, #0                              @ 0800d350
@@ -9217,9 +9217,9 @@ dat_0800d360:
 	.ascii "PCCA"
 
 	.thumb_func
-	.global sub_0800d364
-	.type sub_0800d364, %function
-sub_0800d364:
+	.global esp_net_hostip
+	.type esp_net_hostip, %function
+esp_net_hostip:
 	push {r4, r5, r6, lr}                   @ 0800d364
 	ldr r4, dat_0800d398                    @ 0800d366
 	sub sp, #8                              @ 0800d368
@@ -9234,7 +9234,7 @@ sub_0800d364:
 	ldr r0, dat_0800d39c                    @ 0800d380
 	mov r2, r6                              @ 0800d382
 	movs r1, #1                             @ 0800d384
-	bl sub_0800cfb4                         @ 0800d386
+	bl esp_send                             @ 0800d386
 loc_0800d38a:
 	ldr.w r3, [r4, #0x960]                  @ 0800d38a
 	cmp r3, #0                              @ 0800d38e
@@ -9251,9 +9251,9 @@ dat_0800d39c:
 	.ascii "PIOH"
 
 	.thumb_func
-	.global sub_0800d3a0
-	.type sub_0800d3a0, %function
-sub_0800d3a0:
+	.global esp_net_send
+	.type esp_net_send, %function
+esp_net_send:
 	push {r4, lr}                           @ 0800d3a0
 	ldr r4, dat_0800d3d0                    @ 0800d3a2
 	movs r2, #0                             @ 0800d3a4
@@ -9266,7 +9266,7 @@ sub_0800d3a0:
 	str r1, [sp]                            @ 0800d3b8
 	ldr r0, dat_0800d3d4                    @ 0800d3ba
 	movs r1, #1                             @ 0800d3bc
-	bl sub_0800cfb4                         @ 0800d3be
+	bl esp_send                             @ 0800d3be
 loc_0800d3c2:
 	ldr.w r3, [r4, #0x960]                  @ 0800d3c2
 	cmp r3, #0                              @ 0800d3c6
@@ -9283,9 +9283,9 @@ dat_0800d3d4:
 	.ascii "DNSN"
 
 	.thumb_func
-	.global sub_0800d3d8
-	.type sub_0800d3d8, %function
-sub_0800d3d8:
+	.global esp_net_close
+	.type esp_net_close, %function
+esp_net_close:
 	push {r4, lr}                           @ 0800d3d8
 	ldr r4, dat_0800d404                    @ 0800d3da
 	sub sp, #8                              @ 0800d3dc
@@ -9296,7 +9296,7 @@ sub_0800d3d8:
 	str r1, [sp]                            @ 0800d3e8
 	str.w r0, [r4, #0x964]                  @ 0800d3ea
 	ldr r0, dat_0800d408                    @ 0800d3ee
-	bl sub_0800cfb4                         @ 0800d3f0
+	bl esp_send                             @ 0800d3f0
 loc_0800d3f4:
 	ldr.w r3, [r4, #0x960]                  @ 0800d3f4
 	cmp r3, #0                              @ 0800d3f8
@@ -9313,9 +9313,9 @@ dat_0800d408:
 	.ascii "SLCN"
 
 	.thumb_func
-	.global sub_0800d40c
-	.type sub_0800d40c, %function
-sub_0800d40c:
+	.global esp_get_version
+	.type esp_get_version, %function
+esp_get_version:
 	push {lr}                               @ 0800d40c
 	sub sp, #0xc                            @ 0800d40e
 	movs r3, #0                             @ 0800d410
@@ -9323,7 +9323,7 @@ sub_0800d40c:
 	ldr r0, dat_0800d430                    @ 0800d414
 	str r3, [sp]                            @ 0800d416
 	movs r1, #1                             @ 0800d418
-	bl sub_0800cfb4                         @ 0800d41a
+	bl esp_send                             @ 0800d41a
 	ldr r2, dat_0800d434                    @ 0800d41e
 loc_0800d420:
 	ldr.w r3, [r2, #0x960]                  @ 0800d420
@@ -9798,7 +9798,7 @@ loc_0800d84c:
 loc_0800d856:
 	mov.w r3, #0x10000000                   @ 0800d856
 	str.w r6, [r3, #0x410]                  @ 0800d85a
-	bl sub_08011764                         @ 0800d85e
+	bl cpc_reset                            @ 0800d85e
 	ldr r3, [r5, #4]                        @ 0800d862
 	strb r4, [r3]                           @ 0800d864
 	ldr r3, [r5, #4]                        @ 0800d866
@@ -9957,9 +9957,9 @@ dat_0800d99c:
 	.word 0x20016f4c                         @ 0800d99c
 
 	.thumb_func
-	.global sub_0800d9a0
-	.type sub_0800d9a0, %function
-sub_0800d9a0:
+	.global m4rom_on
+	.type m4rom_on, %function
+m4rom_on:
 	ldr r3, dat_0800d9bc                    @ 0800d9a0
 	ldr r2, [r3, #8]                        @ 0800d9a2
 	cmp r2, #1                              @ 0800d9a4
@@ -9986,9 +9986,9 @@ dat_0800d9c4:
 	.word 0x20002810                         @ 0800d9c4
 
 	.thumb_func
-	.global sub_0800d9c8
-	.type sub_0800d9c8, %function
-sub_0800d9c8:
+	.global m4rom_off
+	.type m4rom_off, %function
+m4rom_off:
 	ldr r3, dat_0800d9dc                    @ 0800d9c8
 	ldr r2, dat_0800d9e0                    @ 0800d9ca
 	ldr r3, [r3, #4]                        @ 0800d9cc
@@ -10006,9 +10006,9 @@ dat_0800d9e0:
 	.word 0x2000e890                         @ 0800d9e0
 
 	.thumb_func
-	.global sub_0800d9e4
-	.type sub_0800d9e4, %function
-sub_0800d9e4:
+	.global roms_off_except
+	.type roms_off_except, %function
+roms_off_except:
 	push {r4, r5}                           @ 0800d9e4
 	ldr r4, dat_0800da0c                    @ 0800d9e6
 	ldr r3, [r4]                            @ 0800d9e8
@@ -10035,9 +10035,9 @@ dat_0800da0c:
 	.word 0x20017430                         @ 0800da0c
 
 	.thumb_func
-	.global sub_0800da10
-	.type sub_0800da10, %function
-sub_0800da10:
+	.global romlow_select
+	.type romlow_select, %function
+romlow_select:
 	cbnz r0, loc_0800da18                   @ 0800da10
 	ldr r3, dat_0800da3c                    @ 0800da12
 	str r0, [r3]                            @ 0800da14
@@ -10078,9 +10078,9 @@ dat_0800da48:
 	.word 0x20012f4c                         @ 0800da48
 
 	.thumb_func
-	.global sub_0800da4c
-	.type sub_0800da4c, %function
-sub_0800da4c:
+	.global roms_update
+	.type roms_update, %function
+roms_update:
 	push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}@ 0800da4c
 	ldr r3, dat_0800dcac                    @ 0800da50
 	ldr r5, dat_0800dcb0                    @ 0800da52
@@ -10373,9 +10373,9 @@ dat_0800dccc:
 	.word 0x080c0000                         @ 0800dccc
 
 	.thumb_func
-	.global sub_0800dcd0
-	.type sub_0800dcd0, %function
-sub_0800dcd0:
+	.global cpr_flash
+	.type cpr_flash, %function
+cpr_flash:
 	push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}@ 0800dcd0
 	ldr r3, dat_0800ddf0                    @ 0800dcd4
 	mov r4, r0                              @ 0800dcd6
@@ -10503,9 +10503,9 @@ dat_0800ddfc:
 	.word 0x08060000                         @ 0800ddfc
 
 	.thumb_func
-	.global sub_0800de00
-	.type sub_0800de00, %function
-sub_0800de00:
+	.global config_parse
+	.type config_parse, %function
+config_parse:
 	push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}@ 0800de00
 	sub sp, #0x24                           @ 0800de04
 	mov r7, r1                              @ 0800de06
@@ -10939,7 +10939,7 @@ loc_0800e1de:
 	movs r2, #0xc4                          @ 0800e1e2
 	ldr r1, dat_0800e2ac                    @ 0800e1e4
 	ldr r0, dat_0800e2b0                    @ 0800e1e6
-	bl sub_0800d0a8                         @ 0800e1e8
+	bl esp_send_chunked                     @ 0800e1e8
 loc_0800e1ec:
 	add sp, #0x24                           @ 0800e1ec
 	pop.w {r4, r5, r6, r7, r8, sb, sl, fp, pc}@ 0800e1ee
@@ -11080,7 +11080,7 @@ sub_0800e2c0:
 	mov r0, r5                              @ 0800e2fa
 	mov r2, r4                              @ 0800e2fc
 	mov r1, r6                              @ 0800e2fe
-	bl sub_0800de00                         @ 0800e300
+	bl config_parse                         @ 0800e300
 	mov r0, r5                              @ 0800e304
 	bl free                                 @ 0800e306
 loc_0800e30a:
@@ -11096,9 +11096,9 @@ dat_0800e318:
 	.word 0x20016f4c                         @ 0800e318
 
 	.thumb_func
-	.global sub_0800e31c
-	.type sub_0800e31c, %function
-sub_0800e31c:
+	.global config_save
+	.type config_save, %function
+config_save:
 	push {r4, r5, r6, lr}                   @ 0800e31c
 	sub.w sp, sp, #0x238                    @ 0800e31e
 	add r0, sp, #0xc                        @ 0800e322
@@ -11304,9 +11304,9 @@ dat_0800e4f0:
 	.word dat_0801eef4                       @ 0800e4f0
 
 	.thumb_func
-	.global sub_0800e4f4
-	.type sub_0800e4f4, %function
-sub_0800e4f4:
+	.global romconfig_load
+	.type romconfig_load, %function
+romconfig_load:
 	push {r4, r5, r6, r7, lr}               @ 0800e4f4
 	subw sp, sp, #0x464                     @ 0800e4f6
 	add r0, sp, #8                          @ 0800e4fa
@@ -11443,9 +11443,9 @@ dat_0800e61c:
 	.word dat_0801edb8                       @ 0800e61c
 
 	.thumb_func
-	.global sub_0800e620
-	.type sub_0800e620, %function
-sub_0800e620:
+	.global rom_list
+	.type rom_list, %function
+rom_list:
 	push.w {r4, r5, r6, r7, r8, lr}         @ 0800e620
 	movs r4, #0                             @ 0800e624
 	ldr r5, dat_0800e67c                    @ 0800e626
@@ -11511,9 +11511,9 @@ dat_0800e690:
 	.word 0x20017430                         @ 0800e690
 
 	.thumb_func
-	.global sub_0800e694
-	.type sub_0800e694, %function
-sub_0800e694:
+	.global cpc_bus_loop
+	.type cpc_bus_loop, %function
+cpc_bus_loop:
 	push.w {r4, r5, r6, r7, r8, sb, sl, fp, ip, lr}@ 0800e694
 	cpsid i                                 @ 0800e698
 loc_0800e69a:
@@ -11810,15 +11810,15 @@ dat_0800e9e8:
 	.word 0x20002000                         @ 0800e9e8
 	.global dat_0800e9ec
 dat_0800e9ec:
-	.word sub_0800e9f4                       @ 0800e9ec
+	.word cpc_bus_loop_ctr                   @ 0800e9ec
 	.global dat_0800e9f0
 dat_0800e9f0:
-	.word sub_0800989c                       @ 0800e9f0
+	.word m4_command                         @ 0800e9f0
 
 	.thumb_func
-	.global sub_0800e9f4
-	.type sub_0800e9f4, %function
-sub_0800e9f4:
+	.global cpc_bus_loop_ctr
+	.type cpc_bus_loop_ctr, %function
+cpc_bus_loop_ctr:
 	mov.w r7, #0                            @ 0800e9f4
 	movw r7, #0x461                         @ 0800e9f8
 	mov.w r2, #0                            @ 0800e9fc
@@ -11999,7 +11999,7 @@ loc_0800ebd0:
 	.balign 4, 0
 	.global dat_0800ebd4
 dat_0800ebd4:
-	.word sub_0800989c                       @ 0800ebd4
+	.word m4_command                         @ 0800ebd4
 
 	.thumb_func
 	.global sub_0800ebd8
@@ -14166,9 +14166,9 @@ dat_0800fe98:
 	.word 0x2000e8ac                         @ 0800fe98
 
 	.thumb_func
-	.global sub_0800fe9c
-	.type sub_0800fe9c, %function
-sub_0800fe9c:
+	.global dsk_extract
+	.type dsk_extract, %function
+dsk_extract:
 	push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}@ 0800fe9c
 	ldr r3, dat_0801009c                    @ 0800fea0
 	ldr r4, dat_080100a0                    @ 0800fea2
@@ -14178,7 +14178,7 @@ sub_0800fe9c:
 	mov r5, r2                              @ 0800feac
 	cbnz r3, loc_0800feca                   @ 0800feae
 	mov r1, r2                              @ 0800feb0
-	bl sub_08008b54                         @ 0800feb2
+	bl m4_chdir                             @ 0800feb2
 	ldr r3, [r4, #8]                        @ 0800feb6
 	cmp r3, #1                              @ 0800feb8
 	bne loc_08010080                        @ 0800feba
@@ -14334,7 +14334,7 @@ loc_0801003e:
 loc_0801004c:
 	mov r1, r5                              @ 0801004c
 	ldr r0, dat_080100b0                    @ 0801004e
-	bl sub_08008b54                         @ 08010050
+	bl m4_chdir                             @ 08010050
 	movs r3, #1                             @ 08010054
 	strb r3, [r5]                           @ 08010056
 	ldr r3, dat_0801009c                    @ 08010058
@@ -17338,7 +17338,7 @@ sub_0801171c:
 	mov.w r3, #0x3000000                    @ 0801173e
 	str r3, [r5, #0x18]                     @ 08011742
 	movs r0, #0x32                          @ 08011744
-	bl sub_08008a5c                         @ 08011746
+	bl delay_ticks                          @ 08011746
 	str r6, [r5, #0x18]                     @ 0801174a
 	mov r1, sp                              @ 0801174c
 	mov r0, r5                              @ 0801174e
@@ -17354,9 +17354,9 @@ dat_08011760:
 	.word 0x40020400                         @ 08011760
 
 	.thumb_func
-	.global sub_08011764
-	.type sub_08011764, %function
-sub_08011764:
+	.global cpc_reset
+	.type cpc_reset, %function
+cpc_reset:
 	push {r4, r5, lr}                       @ 08011764
 	ldr r4, dat_08011798                    @ 08011766
 	sub sp, #0x1c                           @ 08011768
@@ -17375,7 +17375,7 @@ sub_08011764:
 	mov.w r3, #0x3000000                    @ 08011786
 	str r3, [r4, #0x18]                     @ 0801178a
 	movs r0, #0x64                          @ 0801178c
-	bl sub_08008a5c                         @ 0801178e
+	bl delay_ticks                          @ 0801178e
 	add sp, #0x1c                           @ 08011792
 	pop {r4, r5, pc}                        @ 08011794
 	.balign 4
@@ -34559,7 +34559,7 @@ sub_0801bc40:
 	bl sub_080085bc                         @ 0801bd74
 	ldr r3, dat_0801bf7c                    @ 0801bd78
 	str r4, [r3, #0x18]                     @ 0801bd7a
-	bl sub_08011764                         @ 0801bd7c
+	bl cpc_reset                            @ 0801bd7c
 	mov r2, r7                              @ 0801bd80
 	ldr r1, dat_0801bf80                    @ 0801bd82
 	ldr r0, dat_0801bf84                    @ 0801bd84
@@ -34576,7 +34576,7 @@ loc_0801bda0:
 	bl f_unlink                             @ 0801bda2
 	ldr r0, dat_0801bf90                    @ 0801bda6
 	bl sub_08008650                         @ 0801bda8
-	bl sub_0800e4f4                         @ 0801bdac
+	bl romconfig_load                       @ 0801bdac
 	ldr r0, dat_0801bf94                    @ 0801bdb0
 	bl sub_080086a0                         @ 0801bdb2
 	ldr r0, dat_0801bf98                    @ 0801bdb6
@@ -34638,15 +34638,15 @@ loc_0801bdea:
 	mov.w r3, #0x80000                      @ 0801be34
 	str r3, [r6, #0x18]                     @ 0801be38
 	bl sub_08008b14                         @ 0801be3a
-	bl sub_0800da4c                         @ 0801be3e
+	bl roms_update                          @ 0801be3e
 	ldr r0, dat_0801bfa8                    @ 0801be42
-	bl sub_0800dcd0                         @ 0801be44
+	bl cpr_flash                            @ 0801be44
 	cbnz r0, loc_0801be50                   @ 0801be48
 	ldr r0, dat_0801bfa8                    @ 0801be4a
 	bl f_unlink                             @ 0801be4c
 loc_0801be50:
 	ldr r8, dat_0801bfac                    @ 0801be50
-	bl sub_0800d9a0                         @ 0801be54
+	bl m4rom_on                             @ 0801be54
 	movs r6, #0xf                           @ 0801be58
 	ldr.w r2, [r8, #0xc]                    @ 0801be5a
 	rbit r3, r6                             @ 0801be5e
@@ -34680,7 +34680,7 @@ loc_0801be50:
 	str r2, [r3, #0x18]                     @ 0801beb6
 	bl sub_0800bc68                         @ 0801beb8
 	movs r5, #0xf0                          @ 0801bebc
-	bl sub_0800d40c                         @ 0801bebe
+	bl esp_get_version                      @ 0801bebe
 	bl sub_0800e2c0                         @ 0801bec2
 	ldr.w r2, [r8, #8]                      @ 0801bec6
 	rbit r3, r5                             @ 0801beca

@@ -85,6 +85,114 @@
 0x08015514  f_puts               # 0.66
 0x08015548  f_printf             # 0.75
 
+# CPC command interface (see README "Firmware CPC commands"). The Z80 ROM sends
+# <size> <cmd lo> <cmd hi> <data...> to DATAPORT 0xFE00 and kicks ACKPORT
+# 0xFC00; the bus loop calls m4_command with interrupts enabled, which answers
+# in the M4 ROM's RAM copy (0x20002810 = Z80 0xC000): the response pointer at
+# Z80 0xFF02, entry <status> <cmd lo> <cmd hi> <data...>, plus a status byte
+# per response slot. Command names are Duke's own, from m4rom/m4cmds.i,
+# m4hackmenu/nmirom.s (C_COPYFILE2) and m4info.txt (C_NMI, C_ROMLOW). The
+# cases are labels inside m4_command (a tbh table over 0x4301..0x43ff).
+0x0800989c  m4_command           # (packet): switch on the 16-bit command at packet+1
+0x08009af4  cmd_nmi              # C_NMI 0x431D: nmi_trigger
+0x08009af8  cmd_ret_empty        # shared exit: status 0 (no data); also every unknown command
+0x08009afe  cmd_return           # shared epilogue
+0x08009b06  cmd_open             # C_OPEN 0x4301
+0x08009b44  cmd_config           # C_CONFIG 0x43FE: memcpy into the ROM config area (Z80 0xFF04+offset)
+0x08009b72  cmd_romcp            # C_ROMCP 0x43FC
+0x08009ba6  cmd_romlow           # C_ROMLOW 0x433D
+0x08009bb4  cmd_romwrite         # C_ROMWRITE 0x43FD
+0x08009bea  cmd_wifipow          # C_WIFIPOW 0x433C: PB12 low = ESP off; on: re-init, esp_get_version
+0x08009c02  cmd_getnetwork       # C_GETNETWORK 0x433B
+0x08009c12  cmd_netbind          # C_NETBIND 0x4338
+0x08009c28  cmd_netrssi          # C_NETRSSI 0x4337
+0x08009c36  cmd_nethostip        # C_NETHOSTIP 0x4336
+0x08009c5e  cmd_netrecv          # C_NETRECV 0x4335: copies from the socket buffer, no ESP request
+0x08009cf4  cmd_netaccept        # C_NETACCEPT 0x433A
+0x08009d46  cmd_netlisten        # C_NETLISTEN 0x4339
+0x08009d50  cmd_netsend          # C_NETSEND 0x4334
+0x08009dba  cmd_netclose         # C_NETCLOSE 0x4333
+0x08009dc2  cmd_netconnect       # C_NETCONNECT 0x4332
+0x08009e40  cmd_netsocket        # C_NETSOCKET 0x4331
+0x08009ec4  cmd_romlist          # C_ROMLIST 0x432C
+0x08009ee8  cmd_romsupdate       # C_ROMSUPDATE 0x432B
+0x08009f08  cmd_copyfile         # C_COPYFILE 0x432A
+0x08009fbe  cmd_copybuf          # C_COPYBUF 0x4329
+0x08009fe6  cmd_httpgetmem       # C_HTTPGETMEM 0x4328
+0x0800a02e  cmd_upgrade          # C_UPGRADE 0x4327
+0x0800a0a6  cmd_dskext           # C_DSKEXT 0x4330: |DSKX
+0x0800a0c6  cmd_ctrboot          # C_CTRBOOT 0x432E: |CTR (the bus loop jumps to cpc_bus_loop_ctr instead)
+0x0800a116  cmd_cmdrbtrun        # C_CMDRBTRUN 0x432D
+0x0800a164  cmd_version          # C_VERSION 0x4326
+0x0800a192  cmd_dirsetargs       # C_DIRSETARGS 0x4325
+0x0800a1d8  cmd_ctrupload        # C_CTRUPLOAD 0x432F: |CTRUP
+0x0800a23c  cmd_time             # C_TIME 0x4324
+0x0800a2b2  cmd_read2            # C_READ2 0x4312
+0x0800a37a  cmd_fsize            # C_FSIZE 0x4311
+0x0800a3ba  cmd_makedir          # C_MAKEDIR 0x4310
+0x0800a3dc  cmd_ramdisoff        # C_RAMDISOFF 0x431A
+0x0800a3ec  cmd_free             # C_FREE 0x4309
+0x0800a440  cmd_cd               # C_CD 0x4308
+0x0800a44a  cmd_eof              # C_EOF 0x4307
+0x0800a45e  cmd_readdir          # C_READDIR 0x4306
+0x0800a4e6  cmd_seek             # C_SEEK 0x4305
+0x0800a57c  cmd_httpget          # C_HTTPGET 0x4320
+0x0800a692  cmd_copyfile2        # C_COPYFILE2 0x431C (hack menu)
+0x0800a6d2  cmd_write2           # C_WRITE2 0x431B
+0x0800a6ec  cmd_erasefile        # C_ERASEFILE 0x430E
+0x0800a746  cmd_fstat            # C_FSTAT 0x4316
+0x0800a7bc  cmd_sdwrite          # C_SDWRITE 0x4315
+0x0800a800  cmd_sdread           # C_SDREAD 0x4314
+0x0800a840  cmd_getpath          # C_GETPATH 0x4313
+0x0800a8c4  cmd_write            # C_WRITE 0x4303
+0x0800a928  cmd_close            # C_CLOSE 0x4304
+0x0800a9a4  cmd_read             # C_READ 0x4302
+0x0800aa0e  cmd_rename           # C_RENAME 0x430F
+0x0800aa52  cmd_m4off            # C_M4OFF 0x4322
+0x0800aa6e  cmd_readsector       # C_READSECTOR 0x430B
+0x0800aa9a  cmd_ftell            # C_FTELL 0x430A
+0x0800aad8  cmd_romsoff          # C_ROMSOFF 0x4318: (keep slot, reset)
+0x0800aaf8  cmd_writesector      # C_WRITESECTOR 0x430C
+0x0800ab18  cmd_nmioff           # C_NMIOFF 0x4319
+0x0800ab26  cmd_snaflat          # C_SNAFLAT 0x4317: unpack a compressed SNA
+0x0800ab8e  cmd_netstat          # C_NETSTAT 0x4323
+0x0800aba6  cmd_setnetwork       # C_SETNETWORK 0x4321
+0x0800e694  cpc_bus_loop         # polls the CPC bus GPIOs; calls m4_command after a write to ACKPORT
+0x0800e9f4  cpc_bus_loop_ctr     # the same loop entered for C_CTRBOOT (cartridge mode)
+
+# Helpers behind the commands. Names guessed from use.
+0x08008a5c  delay_ticks          # busy-waits n SysTick ticks (10 ms: reload = clock/100) counted at 0x200069a0
+0x08008b54  m4_chdir             # C_CD and others: also enters .DSK/.CPR images as folders
+0x0800ce18  nmi_trigger          # PC7 low, lower ROM -> hack menu ROM 0x2000ef4c, copies captured Z80/CRTC state into it
+0x0800cf04  nmi_off              # restores the saved lower ROM pointer
+0x0800cfb4  esp_send             # (tag, type, arg16, data, len): SPI DMA frame 0x55 tag len+3 type arg data
+0x0800d0a8  esp_send_chunked     # esp_send in 160-byte pieces, arg = offset
+0x0800d100  esp_http_get         # 'HGET'
+0x0800d1c4  esp_get_network      # 'GETN'; these wait for the reply flag at 0x2000c960
+0x0800d1f8  esp_net_stat         # 'NETS'
+0x0800d22c  esp_net_rssi         # 'RSSI'
+0x0800d260  esp_net_socket       # 'CSOK'
+0x0800d294  esp_net_connect      # 'NCON'
+0x0800d2c8  esp_net_bind         # 'BIND'
+0x0800d2fc  esp_net_listen       # 'LIST'
+0x0800d330  esp_net_accept       # 'ACCP'
+0x0800d364  esp_net_hostip       # 'HOIP'
+0x0800d3a0  esp_net_send         # 'NSND'
+0x0800d3d8  esp_net_close        # 'NCLS'
+0x0800d40c  esp_get_version      # 'EVER'
+0x0800d9a0  m4rom_on             # puts the M4 ROM (0x20002810) into its slot, saving the old pointer
+0x0800d9c8  m4rom_off            # restores that slot's saved pointer
+0x0800d9e4  roms_off_except      # (slot): clears every upper ROM pointer but one
+0x0800da10  romlow_select        # (0 system, 1 romboard, 2 hack menu): lower ROM pointer at 0x10000408
+0x0800da4c  roms_update          # flashes new ROMs from /m4/romslots.bin, rebuilds the slot table, rewrites the files
+0x0800dcd0  cpr_flash            # |CTRUP: binary or RIFF .CPR cartridge into flash at 0x08060000
+0x0800de00  config_parse         # "ssid=", "pw=", "tz=", "ntp=", "name=", "dhcp=", "ip=" ... (|netset string)
+0x0800e31c  config_save          # writes /m4/config.txt
+0x0800e4f4  romconfig_load       # reads /m4/romconfig.bin and /m4/romslots.bin, writing defaults if missing
+0x0800e620  rom_list             # "%03d:%32s [D]/[N]/[E]/[!]" lines for C_ROMLIST
+0x0800fe9c  dsk_extract          # |DSKX: copies every file of a DSK image to a folder, " - OK" / " - FAIL"
+0x08011764  cpc_reset            # PB8/PB9 low as outputs, delay_ticks(100) = 1 s
+
 # RTC (see README "Firmware RTC"): Duke's code on the LL RTC driver, set up
 # like ST's StdPeriph example RTC/RTC_LSI (LSI clock, frequency measured with
 # TIM5 CH4 input capture). Names guessed unless marked. RAM: 0x2001966c

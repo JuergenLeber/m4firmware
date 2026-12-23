@@ -317,6 +317,91 @@ For R0.13b Duke had to adapt the file: R0.13 renamed `_VOLUMES` to
 `FF_VOLUMES` and dropped `_USE_WRITE`/`_USE_IOCTL`. The firmware's table
 has 9 entries.
 
+### Firmware CPC commands
+
+The CPC talks to the firmware with the command packets of Duke's M4 ROM.
+The command names are Duke's own and come from three places:
+
+* [m4rom](https://github.com/M4Duke/m4rom)'s `m4cmds.i`
+* `nmirom.s` in [m4hackmenu](https://github.com/M4Duke/m4hackmenu), which
+  adds `C_COPYFILE2` 0x431C
+* the developer section of
+  [m4info.txt](http://www.spinpoint.org/cpc/m4info.txt), which adds
+  `C_NMI` 0x431D and `C_ROMLOW` 0x433D
+
+A command travels like this:
+
+1. The Z80 writes `<size> <cmd lo> <cmd hi> <data…>` to DATAPORT `0xFE00`
+   and then writes to ACKPORT `0xFC00`.
+2. `cpc_bus_loop` (`0x0800e694`) sees the write to ACKPORT. It calls
+   `m4_command` (`0x0800989c`) with interrupts enabled.
+3. `m4_command` switches over 0x4301–0x43FF with a `tbh` table. Each case is
+   a label inside the function: `cmd_open`, `cmd_read` and so on, named
+   after the constant without `C_`.
+4. The answer goes into the M4 ROM's copy in RAM at `0x20002810`, which
+   the CPC sees as `0xC000`–`0xFFFF`:
+   * The Z80 word at `0xFF02` points to the response, which has the form
+     `<status> <cmd lo> <cmd hi> <data…>`.
+   * `C_CONFIG` writes the config area at `0xFF04`.
+
+Two commands are also handled outside `m4_command`:
+
+* For `C_CTRBOOT`, the bus loop jumps to `cpc_bus_loop_ctr` (cartridge
+  mode) without calling `m4_command`.
+* After `C_RAMDISOFF` and `C_NMI`, the bus loop changes its own mode flag.
+
+All 60 commands in the table match the documented constants. The other 194
+codes go to `cmd_ret_empty`, which answers with status 0 and no data. These
+include `C_FORMATTRACK` ("not implemented yet" in m4info) and the
+`C_WRITE_COC` 0x4343 listed in `m4cmds.i`.
+
+**Network commands.** The network commands ask the ESP through
+`esp_send(tag, type, arg, data, len)`:
+
+* `esp_send` sends `0x55`, the tag, `len + 3`, the type, a 16-bit argument
+  and the data over SPI DMA.
+* The `esp_net_*` helpers then wait for the reply flag at `0x2000c960`.
+* The tags are C multi-character constants, so they read reversed in the
+  image: `"KOSC"` is `'CSOK'`.
+
+| command | tag | command | tag |
+|---|---|---|---|
+| `C_NETSOCKET` | `CSOK` | `C_NETHOSTIP` | `HOIP` |
+| `C_NETCONNECT` | `NCON` | `C_NETRSSI` | `RSSI` |
+| `C_NETCLOSE` | `NCLS` | `C_NETSTAT` | `NETS` |
+| `C_NETSEND` | `NSND` | `C_GETNETWORK` | `GETN` |
+| `C_NETBIND` | `BIND` | `C_HTTPGET`, `C_HTTPGETMEM`, `C_UPGRADE` | `HGET` |
+| `C_NETLISTEN` | `LIST` | `C_TIME` (when the time is stale) | `NTPR` |
+| `C_NETACCEPT` | `ACCP` | `C_WIFIPOW` (on) | `EVER` |
+
+`C_NETRECV` sends no request. It copies from the socket buffer that the
+ESP's messages fill.
+
+**ROM commands.** The ROM commands change the CPC's ROM map in CCM RAM:
+
+| address | contents |
+|---|---|
+| `0x10000000` | one pointer per upper-ROM slot, 16 KB each |
+| `0x10000408` | the lower-ROM pointer |
+| `0x10000414` | the NMI ROM flag |
+
+The helpers that change it are:
+
+* `roms_off_except` (`C_ROMSOFF`)
+* `m4rom_off` / `m4rom_on` (`C_M4OFF`, `C_ROMSUPDATE`)
+* `romlow_select` (`C_ROMLOW`)
+* `nmi_trigger` / `nmi_off` (`C_NMI`, `C_NMIOFF`). `nmi_trigger` pulls PC7
+  low, maps in the hack-menu ROM and copies the captured Z80 state into it.
+* `roms_update` (`C_ROMSUPDATE`), which flashes new ROMs from
+  `/m4/romslots.bin`
+* `cpr_flash` (`C_CTRUPLOAD`)
+
+`cpc_reset` holds PB8/PB9 low for 100 SysTick ticks. A tick is 10 ms, so
+that is one second.
+
+The helper names are guessed from what the code does and which command
+uses it; the source is lost.
+
 ### Firmware RTC
 
 `get_fattime` (`0x080084e4`) gets the date and time from Duke's RTC code
@@ -338,7 +423,7 @@ StdPeriph's `RTC_WaitForSynchro` (similarity 1.00) and `NVIC_Init`:
   `LL_RTC_DateTypeDef` and returns day, month, year (since 2000), hour,
   minute and second in binary.
   * `get_fattime` packs these values into the FAT timestamp format.
-  * CPC command `0x4324` formats them as `"%02d:%02d:%02d %04d-%02d-%02d"`.
+  * `C_TIME` (`0x4324`, `cmd_time`) formats them as `"%02d:%02d:%02d %04d-%02d-%02d"`.
     If its last request is more than five minutes old, it also asks the ESP
     for a new time with `NTPR`.
 * `rtc_set_datetime` handles the ESP's `TIME` message. It converts the
