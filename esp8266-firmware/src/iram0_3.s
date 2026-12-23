@@ -462,11 +462,14 @@ req_setnetwork:
 	extui a2, a2, 0, 8                      # 401070f6
 	slli a2, a2, 8                          # 401070f9
 	or a2, a2, a3                           # 401070fc
-	subx8 a2, a2, a2                        # 401070ff
-	subx8 a2, a2, a2                        # 40107102
+	# fix: arg is the byte offset esp_send_chunked sends (0, 160), not a
+	# record index; the original computed 0x3ffefd58 + arg * 196 here
+	# (subx8, subx8, addx4) and put the last 36 bytes into the heap.
+	nop                                     # 401070ff (was subx8 a2, a2, a2)
+	nop                                     # 40107102 (was subx8 a2, a2, a2)
 	l32r a3, dat_40106f0c                   # 40107105
 	addi a4, a4, -3                         # 40107108
-	addx4 a2, a2, a5                        # 4010710b
+	add a2, a2, a5                          # 4010710b (was addx4 a2, a2, a5)
 	l32r a0, dat_40106f24                   # 4010710e
 	callx0 a0                               # 40107111
 	l8ui a2, a12, 0                         # 40107114

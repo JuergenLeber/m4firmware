@@ -45,7 +45,7 @@
 0x40220c44  stm_isr_init                         # ets_isr_attach(4 = GPIO, stm_request_isr), unmask
 0x40106f60  stm_request_isr                      # reads the frame into 0x3ffefd50 (tag, len) / 0x3ffefe1c (type, arg, data), compare tree over 15 tags
 0x4010706a  req_http_get                         # 'HGET': size, offset and mode to 0x3ffe9788/84/8c, http_get(url)
-0x401070e5  req_setnetwork                       # 'SETN': memcpy(0x3ffefd58 + arg * 196, data); type 1: wifi_apply_config, httpd_init, ntp_request (see README: arg is a byte offset)
+0x401070e5  req_setnetwork                       # 'SETN': memcpy(0x3ffefd58 + arg * 196, data); type 1: wifi_apply_config, httpd_init, ntp_request (original: arg * 196, see README; hand-patched in src)
 0x40107260  stm_request_done                     # acknowledges the GPIO interrupt, unmasks
 0x401074f4  spi_read                             # (buf, len): clocks len bytes in through HSPI W0
 0x40107284  spi_xfer                             # (byte): one full-duplex HSPI byte through W0

@@ -137,6 +137,19 @@ Things to know when changing code:
   `.text.*` (STM32) or `.irom0.text.*` (ESP) and call it from the
   disassembly. The linker scripts put it after the original code.
 
+### Hand patches
+
+The ESP sources carry hand patches, so `make -C esp8266-firmware verify`
+no longer reports "identical". Each patch is one commit, and the comments
+in the code mark it. To get back to the original image, check out
+`src/` from before the commit. To keep naming after a patch, run
+`make disasm` and then re-apply the patch commits with `git cherry-pick`
+or `git show <commit> -- esp8266-firmware/src | git apply`.
+
+| commit | file | change | bytes that differ from the original |
+|---|---|---|---|
+| `fix(esp): …SETN…` | `src/iram0_3.s` | `req_setnetwork`: arg is a byte offset (see "ESP request handlers") | 7 code bytes, the ESP image checksum, the M4 header CRC |
+
 ## ESP8266 SDK names
 
 `esp8266-firmware/symbols-sdk.txt` holds about 970 names (functions and
@@ -526,7 +539,14 @@ name is still terminated. Names of up to 20 characters work. The default
 `ntp.inet.tele.dk` has 16 characters.
 
 Longer names are silently cut to 20 characters, and every config upload
-writes 36 stray bytes into the ESP's heap.
+writes 36 stray bytes into the ESP's heap. The cut also spreads back to the
+STM32: `stm_send_config` (`SAVC`) sends the ESP's copy, so saving the web
+settings writes the cut name into `/m4/config.txt`.
+
+**Fixed** in `src/iram0_3.s` (see "Hand patches"): `req_setnetwork` now
+copies to `0x3ffefd58 + arg`. The two `subx8` became `nop` and `addx4`
+became `add`, so the image keeps its size and layout. A name already cut
+in `config.txt` stays cut until it is entered again.
 
 ### Firmware RTC
 
