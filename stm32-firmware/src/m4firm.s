@@ -9504,7 +9504,7 @@ loc_0800d56c:
 	add.w r2, r2, #0x100                    @ 0800d592
 	cmp r3, r2                              @ 0800d596
 	bne esp_msg_unknown                     @ 0800d598
-	bl esp_msg_wrte                         @ 0800d59a
+	b.w esp_msg_wrte_early                  @ 0800d59a  @ fix: was bl esp_msg_wrte, see the end of this file
 	add.w r6, r0, #0x214                    @ 0800d59e
 	b esp_msg_reply                         @ 0800d5a2
 loc_0800d5a4:
@@ -42719,3 +42719,87 @@ url_m4firm:
 	.asciz "leber.dev:80/cpc/M4FIRM.BIN"
 url_espfirm:
 	.asciz "leber.dev:80/cpc/ESPFIRM.BIN"
+
+	@ Hand patch (README "ESP uploads"): reply to 'WRTE' before writing to
+	@ the SD card. The EXTI4 handler jumps here instead of calling
+	@ esp_msg_wrte, in its own frame (push {r4, r5, r6, lr}, r5 = 0x20001124,
+	@ busy flag [0x200001fc] = 1). It checks the sum like esp_msg_wrte, arms
+	@ the 8-byte "WRTE" reply with the length as its value, and waits until
+	@ the ESP has clocked it out: SPI1 (preemption 0) preempts EXTI4 (2).
+	@ Then it sets the busy flag again, so the SPI1 handler answers every
+	@ byte with 0x01 and stores none, and only then calls f_write from the
+	@ receive buffer. The ESP (stm_send_sum_patched) clocks single bytes
+	@ before its next frame until the answer isn't 0x01 any more.
+	.set WRTE_REPLY_SPIN, 0x02000000        @ ~1 s at 168 MHz
+	.balign 2
+	.global esp_msg_wrte_early
+	.thumb_func
+esp_msg_wrte_early:
+	ldr r1, [r5]                            @ frame 0x2000ca70
+	ldrh.w r2, [r1, #7]                     @ len
+	add.w r0, r1, #9
+	add r0, r2                              @ end of the summed bytes
+	mov r3, r1
+	movs r4, #0
+1:	ldrb ip, [r3], #1
+	add r4, ip
+	cmp r3, r0
+	bne 1b
+	uxth r4, r4
+	ldrb ip, [r0]
+	ldrb r3, [r0, #1]
+	orr.w r3, ip, r3, lsl #8
+	cmp r3, r4
+	beq 2f
+	bl esp_msg_wrte                         @ bad sum: the original FFFFFFFF reply
+	add.w r6, r0, #0x214
+	b.w esp_msg_reply
+2:	ldr r3, [r5, #4]                        @ TX 0x20000214
+	movs r0, #0
+	strb r0, [r3]
+	movs r0, #0x55
+	strb r0, [r3, #1]
+	movs r0, #0x45                          @ 'E'
+	strb r0, [r3, #2]
+	movs r0, #0x54                          @ 'T'
+	strb r0, [r3, #3]
+	movs r0, #0x52                          @ 'R'
+	strb r0, [r3, #4]
+	movs r0, #0x57                          @ 'W'
+	strb r0, [r3, #5]
+	strb r2, [r3, #6]                       @ value: len (was the f_write count)
+	lsrs r0, r2, #8
+	strb r0, [r3, #7]
+	ldr r3, [r5, #8]                        @ SPI1 state 0x20000200
+	mov.w r6, #0x20000000
+	movs r0, #0
+	mov.w r4, #0x21c
+	str r4, [r3, #0x10]                     @ as esp_msg_reply: end offset,
+	str r0, [r3, #4]                        @ position,
+	movs r4, #8
+	str r4, [r3, #0xc]                      @ bytes left,
+	str.w r0, [r6, #0x1fc]                  @ not busy,
+	ldr r0, =0x40013c00
+	movs r4, #0x10
+	str r4, [r0, #0x14]                     @ clear EXTI_PR line 4
+	ldr r0, =WRTE_REPLY_SPIN
+3:	ldr r4, [r3, #0xc]                      @ wait until the ESP has read it
+	cbz r4, 4f
+	subs r0, #1
+	bne 3b
+4:	movs r4, #1
+	str.w r4, [r6, #0x1fc]                  @ busy: answer 0x01, store nothing
+	ldrb r3, [r1, #6]                       @ handle
+	ldr r0, =0x2000d2cd                     @ FIL table, as esp_msg_wrte
+	movw ip, #0x22d
+	subs r3, #1
+	mla r0, ip, r3, r0
+	adds r1, #9                             @ data, r2 = len
+	sub sp, #8
+	add r3, sp, #4                          @ bytes written (unused)
+	bl f_write
+	add sp, #8
+	movs r0, #0
+	str.w r0, [r6, #0x1fc]                  @ done: not busy
+	pop {r4, r5, r6, pc}
+	.ltorg

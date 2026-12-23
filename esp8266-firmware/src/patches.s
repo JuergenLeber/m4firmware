@@ -226,6 +226,10 @@ lit_ss_fmt_wrong:
 	.word fmt_ss_wrong
 lit_ss_fmt_slow:
 	.word fmt_ss_slow
+lit_ss_fmt_busy:
+	.word fmt_ss_busy
+lit_ss_fmt_waited:
+	.word fmt_ss_waited
 
 	.align 4
 fmt_ss_timeout:
@@ -236,6 +240,12 @@ fmt_ss_wrong:
 	.align 4
 fmt_ss_slow:
 	.asciz "stm_send_sum: %c%c%c%c reply after %d us\n"
+	.align 4
+fmt_ss_busy:
+	.asciz "stm_send_sum: %c%c%c%c STM32 still busy after %d us (%d polls), sending anyway\n"
+	.align 4
+fmt_ss_waited:
+	.asciz "stm_send_sum: %c%c%c%c waited %d us (%d polls) for the STM32 to finish\n"
 
 	.align 4
 	.global stm_send_sum_patched
@@ -280,6 +290,55 @@ stm_send_sum_patched:                       # (tag, len, data, hdr[3]) -> u16 re
 	or a3, a5, a5
 	l32r a0, lit_ss_gpio_output_set
 	callx0 a0                               # CS high: the STM32 holds the CPC
+	# New: wait until the STM32 has finished the previous message. It
+	# answers 0x01 while busy (the SD write after its early 'WRTE' reply,
+	# or an esp_send it is preparing), and 0x00 otherwise. Its SPI1 handler
+	# loads each answer one byte ahead, so the first answer still shows
+	# the state at the end of the last transfer and is ignored. A byte
+	# clocked while it's idle lands in its receive buffer, which GPIO0
+	# rising below resets. Gives up after STM_REPLY_TIMEOUT_US and sends
+	# anyway.
+	l32r a9, lit_ss_wdev_now
+	memw
+	l32i a10, a9, 0
+	s32i a10, a1, 64                        # wait start
+	s32i a15, a1, 4                         # polls = 0
+.Lss_idle:
+	movi.n a2, 0
+	l32r a0, lit_ss_spi_xfer
+	callx0 a0
+	extui a2, a2, 0, 8
+	l32i a3, a1, 4
+	addi.n a3, a3, 1
+	s32i a3, a1, 4
+	bltui a3, 2, .Lss_idle                  # 1st answer is from the last byte
+	bnei a2, 1, .Lss_idle_done
+	l32r a9, lit_ss_wdev_now
+	memw
+	l32i a2, a9, 0
+	l32i a10, a1, 64
+	sub a2, a2, a10
+	l32r a6, lit_ss_timeout
+	bgeu a6, a2, .Lss_idle
+	call0 .Lss_tag_args                     # a3..a6 = tag chars, a7 = us
+	l32i a2, a1, 4
+	s32i a2, a1, 0                          # 6th arg: polls
+	l32r a2, lit_ss_fmt_busy
+	l32r a0, lit_ss_printf
+	callx0 a0
+	j .Lss_idle_end
+.Lss_idle_done:
+	l32i a2, a1, 4
+	bltui a2, 3, .Lss_idle_end              # 2 polls: wasn't busy
+	call0 .Lss_tag_args
+	l32r a2, lit_ss_slow
+	bltu a7, a2, .Lss_idle_end              # print waits of 100 ms or more
+	l32i a2, a1, 4
+	s32i a2, a1, 0
+	l32r a2, lit_ss_fmt_waited
+	l32r a0, lit_ss_printf
+	callx0 a0
+.Lss_idle_end:
 	movi.n a5, 0
 	movi.n a4, 1
 	mov.n a3, a5

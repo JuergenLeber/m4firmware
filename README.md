@@ -217,6 +217,7 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix(esp): …busy-wait…` | `src/irom0.s`, `src/patches.s` | `tcp_recv` gets `sock_recv_nowait`, which hands back what the STM32 can't take instead of waiting (see "ESP request handlers") | 3 bytes of the literal at `0x4023c7cc`, 264 bytes appended to irom0, the M4 header size and CRC |
 | `fix(esp): …summer time…` | `src/irom0.s`, `src/patches.s` | `tm_eu_dst` switches at 01:00 UTC in every time zone (see "ESP web interface", time) | 2 instructions at `0x4023d32b` and `0x4023d360`, 28 bytes appended to irom0, the M4 header size and CRC |
 | `fix(esp): …reply timeout…` | `src/irom0.s`, `src/patches.s` | `stm_send_sum_patched`: 2 s time-based reply timeout instead of 600,000 polls, debug output on resends and slow replies (see "ESP uploads") | the literal at `0x40220e74`, 1040 bytes appended to irom0, the M4 header size and CRC |
+| `fix: …reply before writing…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/patches.s` | the STM32 replies to `WRTE` before it calls `f_write` and answers 0x01 while it writes; before each frame the ESP waits until that ends (see "ESP uploads"). **Update both firmwares together** | STM32: the `bl esp_msg_wrte` at `0x0800d59a` (now `b.w esp_msg_wrte_early`), 176 bytes appended, the header; ESP: the literal at `0x40220e74`, 272 more bytes in `stm_send_sum_patched`, the header |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
 
@@ -1023,9 +1024,58 @@ line gives the real rate. Calls into IRAM (`spi_xfer`, the ROM's
 can't reach them from flash. All callers already run from flash, so the
 flash cache is always on when it runs.
 
-This doesn't make the write itself asynchronous: the ESP still waits for
-each SD write. Freeing it would need the STM32 to reply before writing,
-which changes how the two take turns on the SPI link.
+**Changed** too (see "Hand patches"): the STM32 now replies to `WRTE`
+before it writes, so a slow SD write no longer looks like a lost reply.
+
+The protocol has a busy flag (`[0x200001fc]`). While it is set, the SPI1
+handler (in RAM at `0x20001134`) answers every byte with 0x01 and doesn't
+store it. Its own answers run one byte behind: each interrupt loads the
+answer to the *next* byte. SPI1 preempts EXTI4: the start-up code sets
+`AIRCR` to priority group 5, two preemption bits (`0x0801bd72`), before
+`NVIC_Init` gives EXTI4 preemption 2 and SPI1, SDIO and DMA2 stream 3
+preemption 0. That's also why `f_write`, which waits for the SDIO and DMA
+interrupts, works inside the EXTI4 handler.
+
+* **STM32.** The EXTI4 handler's `WRTE` branch (`0x0800d59a`) jumps to
+  `esp_msg_wrte_early` (appended):
+  1. It checks the sum like `esp_msg_wrte`. A bad sum goes on to
+     `esp_msg_wrte`, which sends the `FF FF FF FF` reply as before.
+  2. It arms the `WRTE` reply with the chunk length as its value (it was
+     `f_write`'s byte count; the ESP ignores it) and clears the busy flag,
+     the same way `esp_msg_reply` does.
+  3. It waits until the ESP has clocked out the reply (bytes left at
+     `0x2000020c` = 0), for at most about a second.
+  4. It sets the busy flag, calls `f_write` on the data in the receive
+     buffer, and clears the flag.
+
+  The CPC stays held during the write, as before: the bus loop can't run
+  until the EXTI4 handler returns.
+* **ESP.** `stm_send_sum_patched` raises CS (`GPIO15`) and then clocks
+  single bytes, before it raises GPIO0 for the frame, until the answer
+  isn't 0x01. It ignores the first answer, which still shows the state at
+  the end of the last transfer. When the STM32 is idle, that's two extra
+  bytes per message. The bytes land in the receive buffer, and the rising
+  GPIO0 (`esp_msg_rearm`) resets it. It gives up after 2 s and sends the
+  frame anyway. It prints:
+  * `stm_send_sum: <tag> STM32 still busy after <us> us (<polls> polls), sending anyway`
+  * `stm_send_sum: <tag> waited <us> us (<polls> polls) for the STM32 to finish`
+    when the wait took 100 ms or more.
+
+So the reply wait and the busy wait each have their own 2 s limit. The
+worst case before a resend is about 4 s, still below the hardware
+watchdog. During the busy wait the ESP doesn't resend, so a slow write is
+no longer written twice. The ESP still waits for each write before the
+next message, but now the wait is outside the reply.
+
+**Both firmwares must be updated together.** With the new STM32 and an
+old ESP, a frame sent during the write is dropped (all bytes answered
+0x01), and the STM32 then handles the old `WRTE` frame a second time. With an old
+STM32 and the new ESP nothing breaks: the busy wait just costs two bytes.
+
+The busy wait also sees `esp_send`, which sets the flag while it builds a
+request to the ESP. When the ESP sends while such a request is armed, its
+bytes eat into the request. The original had the same race: the frame
+itself would have gone into that request.
 
 **Removing a ROM** is not a POST. The page links to
 `roms.shtml?rmsl=N`, and `fs_open` notices the parameter. It writes

@@ -220,7 +220,7 @@
 0x0800c1c0  esp_msg_hdat         # 'HDAT' (type, data, checksum): HTTP data into the file or the 16 KB C_HTTPGETMEM buffer at 0x20008960
 0x0800c2d0  esp_msg_ndat         # 'NDAT' (socket, data, checksum): received socket data into the M4 ROM's socket buffer
 0x0800c414  esp_msg_npek         # 'NPEK' (socket): replies the free space (0x1000 - used) of its receive buffer
-0x0800c510  esp_msg_wrte         # 'WRTE' (data, checksum)
+0x0800c510  esp_msg_wrte         # 'WRTE' (data, checksum); patched: only reached for a bad sum, esp_msg_wrte_early (appended) replies before f_write
 0x0800c5cc  esp_msg_clse         # 'CLSE': f_close, sets the reply flag
 0x0800c65c  esp_msg_size         # 'SIZE': f_size of the open file
 0x0800c6d8  esp_msg_crom         # 'CROM' (slot): name of a ROM slot from /m4/romslots.bin
