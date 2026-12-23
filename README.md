@@ -592,7 +592,7 @@ checkbox, checkbox2, checkbox3, checkbox4, so those are indices 0–4.
 
 | parameter | page | action | then shows |
 |---|---|---|---|
-| `zone` `ntp` `navn` `ssid`(+`pw`) | settings | sets the time zone, the NTP server (cut to 31 characters), the device name (at most 14 characters, uppercased, `_` for any of `` \\*+=\|:;"?<>,`` and space) or the Wi-Fi network and password (password cut to 63 characters); `stm_send_config` | settings or `/restart.shtml` |
+| `zone` `ntp` `navn` `ssid`(+`pw`) | settings | sets the time zone, the NTP server (cut to 31 characters), the device name (at most 14 characters, uppercased, `_` for any of `` \*+=\|:;"?<>,`` and space) or the Wi-Fi network and password (password cut to 63 characters); `stm_send_config` | settings or `/restart.shtml` |
 | `ip`(+`nm` `gw`) `dns1`(+`dns2`) | settings | parsed with `mini_sscanf("%d.%d.%d.%d")`; `stm_send_config` | `/restart.shtml` |
 | `mres` `mrs2` `cres` `chlt` `cnmi` `cctr` | control | `stm_m4_reset`, `stm_cpc_reset`, `stm_cpc_halt`, `stm_cpc_nmi`, `stm_cpc_cartridge` | `/control.shtml` |
 | `run` `run2` | files | `stm_run`, then `stm_cpc_reset` | `/running.shtml` |
