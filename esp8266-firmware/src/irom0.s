@@ -34202,7 +34202,7 @@ dat_40220be0:
 	.align 4
 	.global dat_40220be4
 dat_40220be4:
-	.word fn_40107524                       # 40220be4
+	.word stm_send                          # 40220be4
 
 	.align 4
 	.global fn_40220be8
@@ -34358,9 +34358,9 @@ dat_40220cf8:
 	.ascii "EMIT"
 
 	.align 4
-	.global fn_40220cfc
-	.type fn_40220cfc, @function
-fn_40220cfc:
+	.global stm_send_time
+	.type stm_send_time, @function
+stm_send_time:
 	addi a1, a1, -32                        # 40220cfc
 	s32i.n a2, a1, 0                        # 40220cff
 	l32r a2, dat_40220cf8                   # 40220d01
@@ -43341,9 +43341,9 @@ dat_4023d078:
 	.word gmtime                            # 4023d078
 
 	.align 4
-	.global fn_4023d07c
-	.type fn_4023d07c, @function
-fn_4023d07c:
+	.global ntp_recv_cb
+	.type ntp_recv_cb, @function
+ntp_recv_cb:
 	l32r a2, dat_4023d064                   # 4023d07c
 	addi a1, a1, -48                        # 4023d07f
 	s32i.n a0, a1, 44                       # 4023d082
@@ -43399,7 +43399,7 @@ fn_4023d07c:
 	l32r a0, dat_40210d80                   # 4023d106
 	callx0 a0                               # 4023d109
 	l32i.n a2, a12, 0                       # 4023d10c
-	call0 fn_40220cfc                       # 4023d10e
+	call0 stm_send_time                     # 4023d10e
 	l32r a12, dat_4023d074                  # 4023d111
 	l32i a2, a12, 0                         # 4023d114
 	beqz.n a2, loc_4023d132                 # 4023d117
@@ -43458,7 +43458,7 @@ dat_4023d178:
 	.align 4
 	.global dat_4023d17c
 dat_4023d17c:
-	.word fn_4023d07c                       # 4023d17c
+	.word ntp_recv_cb                       # 4023d17c
 
 	.align 4
 	.global fn_4023d180

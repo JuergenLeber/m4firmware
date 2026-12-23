@@ -59,7 +59,7 @@
 0x08011e10  TM_FATFS_SD_disk_ioctl
 0x08011e14  TM_FATFS_SD_disk_read
 0x08011e18  TM_FATFS_SD_disk_write
-0x080084e4  get_fattime          # Duke's: packs the date/time from sub_080103a8 (year + 20); called by f_open, f_sync, f_mkdir, ...
+0x080084e4  get_fattime          # Duke's: packs rtc_get_datetime's result (year since 2000 + 20); called by f_open, f_sync, f_mkdir, ...
 
 # FatFs R0.13b (see README): functions the generated list misses or misplaces
 # (GCC placed static functions in another order than GCC 10 does).
@@ -84,6 +84,22 @@
 0x080154ec  f_putc               # 0.70
 0x08015514  f_puts               # 0.66
 0x08015548  f_printf             # 0.75
+
+# RTC (see README "Firmware RTC"): Duke's code on the LL RTC driver, set up
+# like ST's StdPeriph example RTC/RTC_LSI (LSI clock, frequency measured with
+# TIM5 CH4 input capture). Names guessed unless marked. RAM: 0x2001966c
+# LL_RTC_InitTypeDef, 0x20019668 LL_RTC_DateTypeDef, 0x20019678
+# LL_RTC_TimeTypeDef, 0x2000e8d8 capture state (tmpCC4[2], period, count,
+# LSI frequency).
+0x080100f8  rtc_bin2bcd          # x + x/10*6 (unused; the callers inline it)
+0x08010110  rtc_days             # day number of (year, month, day), month table at 0x20006810 (unused)
+0x08010158  rtc_weekday          # (rtc_days + 6) % 7; called by rtc_set_datetime
+0x080101bc  RTC_WaitForSynchro   # StdPeriph stm32f4xx_rtc.c, sim 1.00 (WPR 0xCA/0x53, RSF timeout 0x20000)
+0x08010200  rtc_init             # RTC_LSI's RTC_Config + GetLSIFrequency + prescaler (LSI/128 - 1), then time stamp on falling edge
+0x080103a8  rtc_get_datetime     # RTC TR/DR -> time/date structs + 6 bytes (day, month, year, h, m, s)
+0x08010480  rtc_set_datetime     # "TIME" from the ESP: LL_RTC_TIME_Init/DATE_Init (BCD), BKP0R = 0x32F2
+0x0801196c  NVIC_Init            # StdPeriph misc.c, sim 0.94; rtc_init enables TIM5_IRQn with it
+0x0801a028  LL_RCC_GetSystemClocksFreq # LL stm32f4xx_ll_rcc.c (sim 0.54, static helpers inlined differently): SYSCLK, HCLK, PCLK1, PCLK2
 
 # SD card driver: the same Tilen Majerle fatfs_sd_sdio.c as in the bootloader
 # (ST's stm324x9i_eval_sdio_sd.c + FIXED variants + FatFs glue), ported by

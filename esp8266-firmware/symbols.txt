@@ -4,3 +4,8 @@
 
 # built-in web file system (see tools/webfs.py), rebuilt from www/ by the Makefile
 0x40221920  webfs                blob  0x17f78
+
+# Time to the STM32 (see README "Firmware RTC"); names guessed
+0x40107524  stm_send                             # (tag, len, data): sends the 4-byte tag, 16-bit length, then the bytes
+0x40220cfc  stm_send_time                        # stm_send("TIME", 36, its own stack): see README, the time arrives by accident
+0x4023d07c  ntp_recv_cb                          # espconn recv callback of the 48-byte NTP request: gmtime(transmit time - 2208988800), os_printf, stm_send_time

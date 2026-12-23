@@ -336,7 +336,7 @@ get_fattime:
 	push {r4, r5, r6, lr}                   @ 080084e4
 	ldr r4, dat_08008514                    @ 080084e6
 	mov r0, r4                              @ 080084e8
-	bl sub_080103a8                         @ 080084ea
+	bl rtc_get_datetime                     @ 080084ea
 	ldrb r1, [r4]                           @ 080084ee
 	ldrb r6, [r4, #1]                       @ 080084f0
 	ldrb r2, [r4, #3]                       @ 080084f2
@@ -3741,7 +3741,7 @@ loc_0800a23c:
 	addw r8, sp, #0x4c4                     @ 0800a23c
 	mov r0, r8                              @ 0800a240
 	ldr sb, dat_0800a568                    @ 0800a242
-	bl sub_080103a8                         @ 0800a246
+	bl rtc_get_datetime                     @ 0800a246
 	ldrb.w r2, [r8, #3]                     @ 0800a24a
 	ldrb.w r3, [r8, #4]                     @ 0800a24e
 	ldr.w r0, [sb, #0x9e4]                  @ 0800a252
@@ -9765,7 +9765,7 @@ dat_0800d804:
 	.ascii "MORC"
 loc_0800d808:
 	adds r0, r1, #6                         @ 0800d808
-	bl sub_08010480                         @ 0800d80a
+	bl rtc_set_datetime                     @ 0800d80a
 	mov.w r6, #0x214                        @ 0800d80e
 	mov r0, r4                              @ 0800d812
 	b loc_0800d552                          @ 0800d814
@@ -14429,9 +14429,9 @@ dat_080100f4:
 	.word 0x2000e8d8                         @ 080100f4
 
 	.thumb_func
-	.global sub_080100f8
-	.type sub_080100f8, %function
-sub_080100f8:
+	.global rtc_bin2bcd
+	.type rtc_bin2bcd, %function
+rtc_bin2bcd:
 	ldr r3, dat_0801010c                    @ 080100f8
 	umull r2, r3, r3, r0                    @ 080100fa
 	lsrs r3, r3, #3                         @ 080100fe
@@ -14445,9 +14445,9 @@ dat_0801010c:
 	.word 0xcccccccd                         @ 0801010c
 
 	.thumb_func
-	.global sub_08010110
-	.type sub_08010110, %function
-sub_08010110:
+	.global rtc_days
+	.type rtc_days, %function
+rtc_days:
 	cmp r1, #1                              @ 08010110
 	push {r4, r5}                           @ 08010112
 	bls loc_08010138                        @ 08010114
@@ -14484,9 +14484,9 @@ dat_08010154:
 	.word 0x20006810                         @ 08010154
 
 	.thumb_func
-	.global sub_08010158
-	.type sub_08010158, %function
-sub_08010158:
+	.global rtc_weekday
+	.type rtc_weekday, %function
+rtc_weekday:
 	cmp r1, #1                              @ 08010158
 	push {r4, r5}                           @ 0801015a
 	bls loc_08010180                        @ 0801015c
@@ -14535,9 +14535,9 @@ dat_080101b8:
 	.word 0x92492493                         @ 080101b8
 
 	.thumb_func
-	.global sub_080101bc
-	.type sub_080101bc, %function
-sub_080101bc:
+	.global RTC_WaitForSynchro
+	.type RTC_WaitForSynchro, %function
+RTC_WaitForSynchro:
 	ldr r1, dat_080101fc                    @ 080101bc
 	sub sp, #8                              @ 080101be
 	movs r3, #0x53                          @ 080101c0
@@ -14575,9 +14575,9 @@ dat_080101fc:
 	.word 0x40002800                         @ 080101fc
 
 	.thumb_func
-	.global sub_08010200
-	.type sub_08010200, %function
-sub_08010200:
+	.global rtc_init
+	.type rtc_init, %function
+rtc_init:
 	ldr r2, dat_08010388                    @ 08010200
 	ldr r0, dat_0801038c                    @ 08010202
 	ldr r3, [r2, #0x40]                     @ 08010204
@@ -14611,7 +14611,7 @@ loc_08010230:
 	ldr r3, [r4, #0x70]                     @ 08010246
 	orr r3, r3, #0x8000                     @ 08010248
 	str r3, [r4, #0x70]                     @ 0801024c
-	bl sub_080101bc                         @ 0801024e
+	bl RTC_WaitForSynchro                   @ 0801024e
 	movs r6, #0x7f                          @ 08010252
 	movs r3, #0                             @ 08010254
 	mov.w r2, #-1                           @ 08010256
@@ -14673,7 +14673,7 @@ loc_08010282:
 	strb.w r7, [sp, #9]                     @ 080102de
 	strb.w r7, [sp, #0xa]                   @ 080102e2
 	strb.w r2, [sp, #8]                     @ 080102e6
-	bl sub_0801196c                         @ 080102ea
+	bl NVIC_Init                            @ 080102ea
 	ldr r3, [r6]                            @ 080102ee
 	orr r3, r3, #1                          @ 080102f0
 	str r3, [r6]                            @ 080102f4
@@ -14692,7 +14692,7 @@ loc_08010300:
 	str r3, [r0, #0xc]                      @ 08010310
 	bl LL_TIM_DeInit                        @ 08010312
 	add r0, sp, #0x20                       @ 08010316
-	bl sub_0801a028                         @ 08010318
+	bl LL_RCC_GetSystemClocksFreq           @ 08010318
 	ldr r3, dat_08010388                    @ 0801031c
 	ldr r3, [r3, #8]                        @ 0801031e
 	tst.w r3, #0x1c00                       @ 08010320
@@ -14769,9 +14769,9 @@ dat_080103a4:
 	.word 0x2000e8d8                         @ 080103a4
 
 	.thumb_func
-	.global sub_080103a8
-	.type sub_080103a8, %function
-sub_080103a8:
+	.global rtc_get_datetime
+	.type rtc_get_datetime, %function
+rtc_get_datetime:
 	push {r4, r5, r6, r7, lr}               @ 080103a8
 	ldr r7, dat_08010470                    @ 080103aa
 	ldr r3, dat_08010474                    @ 080103ac
@@ -14858,9 +14858,9 @@ dat_0801047c:
 	.word 0x20019668                         @ 0801047c
 
 	.thumb_func
-	.global sub_08010480
-	.type sub_08010480, %function
-sub_08010480:
+	.global rtc_set_datetime
+	.type rtc_set_datetime, %function
+rtc_set_datetime:
 	push.w {r4, r5, r6, r7, r8, lr}         @ 08010480
 	ldr r3, [r0, #4]                        @ 08010484
 	ldr r4, dat_08010550                    @ 08010486
@@ -14901,7 +14901,7 @@ sub_08010480:
 	mov r2, r6                              @ 080104e2
 	mov r1, r5                              @ 080104e4
 	mov r0, r7                              @ 080104e6
-	bl sub_08010158                         @ 080104e8
+	bl rtc_weekday                          @ 080104e8
 	umull r3, r1, r4, r7                    @ 080104ec
 	umull r3, r2, r4, r0                    @ 080104f0
 	umull lr, r3, r4, r6                    @ 080104f4
@@ -15114,7 +15114,7 @@ loc_080106b6:
 	strb.w r2, [sp, #7]                     @ 080106de
 	strb.w r1, [sp, #4]                     @ 080106e2
 	str r4, [sp, #0x4c]                     @ 080106e6
-	bl sub_0801196c                         @ 080106e8
+	bl NVIC_Init                            @ 080106e8
 	mov r0, r7                              @ 080106ec
 	bl LL_SPI_DeInit                        @ 080106ee
 	ldm r5!, {r0, r1, r2, r3}               @ 080106f2
@@ -17661,9 +17661,9 @@ dat_08011968:
 	.word 0x007a1200                         @ 08011968
 
 	.thumb_func
-	.global sub_0801196c
-	.type sub_0801196c, %function
-sub_0801196c:
+	.global NVIC_Init
+	.type NVIC_Init, %function
+NVIC_Init:
 	ldrb r3, [r0, #3]                       @ 0801196c
 	cbnz r3, loc_08011988                   @ 0801196e
 	ldrb r3, [r0]                           @ 08011970
@@ -28615,12 +28615,12 @@ TM_FATFS_SD_SDIO_disk_initialize:
 	strb.w r4, [sp, #5]                     @ 08017064
 	strb.w r4, [sp, #6]                     @ 08017068
 	strb.w r5, [sp, #7]                     @ 0801706c
-	bl sub_0801196c                         @ 08017070
+	bl NVIC_Init                            @ 08017070
 	movs r3, #0x3b                          @ 08017074
 	add r0, sp, #4                          @ 08017076
 	strb.w r3, [sp, #4]                     @ 08017078
 	strb.w r4, [sp, #5]                     @ 0801707c
-	bl sub_0801196c                         @ 08017080
+	bl NVIC_Init                            @ 08017080
 	bl SD_LowLevel_DeInit                   @ 08017084
 	bl SD_LowLevel_Init                     @ 08017088
 	bl SD_Init                              @ 0801708c
@@ -30682,9 +30682,9 @@ dat_0801a024:
 	.word 0x007a1200                         @ 0801a024
 
 	.thumb_func
-	.global sub_0801a028
-	.type sub_0801a028, %function
-sub_0801a028:
+	.global LL_RCC_GetSystemClocksFreq
+	.type LL_RCC_GetSystemClocksFreq, %function
+LL_RCC_GetSystemClocksFreq:
 	push {r3, r4, r5, lr}                   @ 0801a028
 	mov r4, r0                              @ 0801a02a
 	bl RCC_GetSystemClockFreq               @ 0801a02c
@@ -34564,7 +34564,7 @@ sub_0801bc40:
 	ldr r1, dat_0801bf80                    @ 0801bd82
 	ldr r0, dat_0801bf84                    @ 0801bd84
 	bl f_mount                              @ 0801bd86
-	bl sub_08010200                         @ 0801bd8a
+	bl rtc_init                             @ 0801bd8a
 	ldr r0, dat_0801bf88                    @ 0801bd8e
 	bl f_chdir                              @ 0801bd90
 	cmp r0, #0                              @ 0801bd94
@@ -34672,7 +34672,7 @@ loc_0801be50:
 	strb.w r4, [sp, #3]                     @ 0801be9c
 	strb.w r7, [sp, #1]                     @ 0801bea0
 	strb.w r7, [sp, #2]                     @ 0801bea4
-	bl sub_0801196c                         @ 0801bea8
+	bl NVIC_Init                            @ 0801bea8
 	mov r0, r4                              @ 0801beac
 	bl sub_080105a8                         @ 0801beae
 	ldr r3, dat_0801bf9c                    @ 0801beb2

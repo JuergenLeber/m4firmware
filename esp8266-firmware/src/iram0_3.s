@@ -36,7 +36,7 @@ fn_40106e10:
 	memw                                    # 40106e2c
 	s8i a2, a4, 1                           # 40106e2f
 	l32r a2, dat_40106e0c                   # 40106e32
-	call0 fn_40107524                       # 40106e35
+	call0 stm_send                          # 40106e35
 	l32i.n a0, a1, 12                       # 40106e38
 	addi a1, a1, 16                         # 40106e3a
 	ret.n                                   # 40106e3d
@@ -83,7 +83,7 @@ fn_40106e44:
 loc_40106e9b:
 	l32r a2, dat_40106e0c                   # 40106e9b
 	movi a3, 5                              # 40106e9e
-	call0 fn_40107524                       # 40106ea1
+	call0 stm_send                          # 40106ea1
 	l32i a0, a1, 12                         # 40106ea4
 	addi a1, a1, 16                         # 40106ea7
 	ret.n                                   # 40106eaa
@@ -952,9 +952,9 @@ loc_4010751b:
 	.byte 0x00
 
 	.align 4
-	.global fn_40107524
-	.type fn_40107524, @function
-fn_40107524:
+	.global stm_send
+	.type stm_send, @function
+stm_send:
 	addi a1, a1, -32                        # 40107524
 	s32i.n a12, a1, 24                      # 40107527
 	s32i.n a13, a1, 20                      # 40107529

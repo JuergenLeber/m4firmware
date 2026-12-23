@@ -317,6 +317,62 @@ For R0.13b Duke had to adapt the file: R0.13 renamed `_VOLUMES` to
 `FF_VOLUMES` and dropped `_USE_WRITE`/`_USE_IOCTL`. The firmware's table
 has 9 entries.
 
+### Firmware RTC
+
+`get_fattime` (`0x080084e4`) gets the date and time from Duke's RTC code
+(`0x080100b8`–`0x0801055f`). That code uses the LL RTC driver, plus
+StdPeriph's `RTC_WaitForSynchro` (similarity 1.00) and `NVIC_Init`:
+
+* `rtc_init` is ST's StdPeriph example `RTC/RTC_LSI` ported to registers
+  and LL, with the steps of its `RTC_Config()` and `GetLSIFrequency()`
+  inlined:
+  * It runs the RTC from the LSI and measures the LSI against PCLK1. TIM5
+    CH4 is remapped to the LSI, with capture prescaler 8, and two captures
+    are taken.
+  * The capture handler is `TIM5_IRQHandler`, which `rtc_init` installs in
+    the RAM vector table.
+  * The synchronous prescaler is then set to `LSI/128 − 1`, as in the
+    example's `main()`.
+  * Finally it turns on the time stamp on the falling edge.
+* `rtc_get_datetime` reads TR/DR into an `LL_RTC_TimeTypeDef`/
+  `LL_RTC_DateTypeDef` and returns day, month, year (since 2000), hour,
+  minute and second in binary.
+  * `get_fattime` packs these values into the FAT timestamp format.
+  * CPC command `0x4324` formats them as `"%02d:%02d:%02d %04d-%02d-%02d"`.
+    If its last request is more than five minutes old, it also asks the ESP
+    for a new time with `NTPR`.
+* `rtc_set_datetime` handles the ESP's `TIME` message. It converts the
+  fields to BCD, works out the weekday (`rtc_weekday`), calls
+  `LL_RTC_TIME_Init`/`LL_RTC_DATE_Init`, and writes ST's "RTC configured"
+  marker 0x32F2 to backup register 0.
+
+The `TIME` payload works by accident. On the ESP, `ntp_recv_cb`
+(`0x4023d07c`) does three things:
+
+1. It converts the NTP transmit time with `gmtime` and adds the time-zone
+   hours.
+2. It prints the time with `os_printf`.
+3. It calls `stm_send_time(tm)`.
+
+`stm_send_time` sends 36 bytes, `sizeof(struct tm)`, from its own stack
+instead of from `tm`. Those bytes start with the `tm` pointer, and the
+rest is what `os_printf_plus` left there: it saves its register arguments
+at the top of its 176-byte frame, where `stm_send_time`'s frame now lies.
+The STM32 reads the fields at the offsets those arguments landed at:
+
+| offset | field |
+|---|---|
+| 4 | hour |
+| 8 | minute |
+| 12 | second |
+| 16 | year + 1900 (the STM32 takes `(year + 48) & 0xff`, which is the year since 2000) |
+| 20 | month + 1 |
+| 32 | day of month (the printf's stack argument in the caller's frame) |
+
+The STM32's offsets match exactly where that `os_printf` call leaves its
+arguments. Any change to that `os_printf` call, or to the ESP's stack use,
+would break the clock.
+
 ### Firmware SD card driver
 
 The firmware (`0x0801591c`–`0x08017874`) uses the same Majerle
