@@ -31,7 +31,7 @@ body
 <table>
 <tr><td>Enabled</td><td><form method="get" action="/checkbox2.cgi"><!--#m4en--> type="checkbox" name="m4en"/></td>
 <td><input value="Set" type="submit"></form></td></tr>
-<tr><td>Rom number</td><td><form method="get" action="/config.cgi"><!--#m4rm--> type="Text" name="m4rm"/></td>
+<tr><td>Rom number</td><td><form method="get" action="/config.cgi"><!--#m4--> type="Text" name="m4"    /></td>
 <td><input value="Set" type="submit"></form></td></tr>
 <tr><td>Romboard start</td><td><form method="get" action="/config.cgi"><!--#m4rb--> type="Text" name="m4rb"/></td>
 <td><input value="Set" type="submit"></form></td></tr>

@@ -144,7 +144,8 @@ no longer reports "identical". Each patch is one commit, and the comments
 in the code mark it. To get back to the original image, check out
 `src/` from before the commit. To keep naming after a patch, run
 `make disasm` and then re-apply the patch commits with `git cherry-pick`
-or `git show <commit> -- esp8266-firmware/src | git apply`.
+or `git show <commit> -- esp8266-firmware/src esp8266-firmware/www | git apply`.
+`make disasm` also rewrites `www/` from the original image.
 
 **Installing ESPFIRM.BIN.** The STM32 never compares versions before
 flashing the ESP. At every start, `esp_flash_file("/ESPFIRM.BIN")`
@@ -176,6 +177,7 @@ version above 2.0.8 would replace the patched image.
 | commit | file | change | bytes that differ from the original |
 |---|---|---|---|
 | `fix(esp): …SETN…` | `src/iram0_3.s` | `req_setnetwork`: arg is a byte offset (see "ESP request handlers") | 7 code bytes, the ESP image checksum, the M4 header CRC |
+| `fix(esp): …Rom number…` | `www/roms.shtml` | "Rom number" uses the tag and field `m4` instead of `m4rm`, padded with 4 spaces to keep the file's length (see "ESP web interface") | 29 bytes of the page, its CRC32 in the web file system table, the M4 header CRC |
 
 ## ESP8266 SDK names
 
@@ -625,8 +627,12 @@ M4 ROM slot uses the tag `<!--#m4rm-->` and the field name `m4rm`. The
 firmware knows only `m4` for both. So the page shows the bold text
 `m4rm type="Text" name="m4rm"/>` instead of an input box. Its Set button
 submits nothing that `http_cgi` handles, and the slot can't be set from
-the web interface. Renaming `m4rm` to `m4` twice in `www/roms.shtml` would
-fix it. Every other form field matches a parameter `http_cgi` compares.
+the web interface. Every other form field matches a parameter `http_cgi`
+compares.
+
+**Fixed** in `www/roms.shtml` (see "Hand patches"): the field now uses
+`<!--#m4-->` and `name="m4"`. Four spaces before `/>` keep the file's
+length, so no other file in the web file system moves.
 
 The uploads (`uploadrom.shtml`, `uploadctr.shtml`, and the file upload in
 `files.shtml`) are POST requests to `roms.shtml`. They go through lwIP's
