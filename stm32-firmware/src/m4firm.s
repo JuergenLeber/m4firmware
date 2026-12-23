@@ -595,9 +595,9 @@ loc_080086c2:
 	bl f_open                               @ 080086d0
 	ldr r3, dat_0800890c                    @ 080086d4
 	str r3, [sp, #4]                        @ 080086d6
-	movs r3, #8                             @ 080086d8
+	movs r3, #0                             @ 080086d8  @ version 3.0.0: was #8
 	str r3, [sp]                            @ 080086da
-	movs r2, #2                             @ 080086dc
+	movs r2, #3                             @ 080086dc  @ version 3.0.0: was #2
 	mov r3, r6                              @ 080086de
 	ldr r1, dat_08008910                    @ 080086e0
 	ldr r0, dat_080088fc                    @ 080086e2
@@ -3640,11 +3640,11 @@ cmd_version:
 	ubfx r2, r3, #8, #8                     @ 0800a16e
 	str r2, [sp, #8]                        @ 0800a172
 	ubfx r3, r3, #0x10, #8                  @ 0800a174
-	movs r2, #8                             @ 0800a178
+	movs r2, #0                             @ 0800a178  @ version 3.0.0: was #8
 	strd r2, r3, [sp]                       @ 0800a17a
 	adds r0, r5, #3                         @ 0800a17e
 	movs r3, #0                             @ 0800a180
-	movs r2, #2                             @ 0800a182
+	movs r2, #3                             @ 0800a182  @ version 3.0.0: was #2
 	bl siprintf                             @ 0800a184
 	adds r0, #3                             @ 0800a188
 	uxtb r3, r0                             @ 0800a18a
@@ -3709,10 +3709,10 @@ dat_0800a210:
 	.word 0x2000e898                         @ 0800a210
 	.global dat_0800a214
 dat_0800a214:
-	.word dat_0801ec14                       @ 0800a214
+	.word url_version                        @ 0800a214  @ update URL: was dat_0801ec14 (spinpoint.org)
 	.global dat_0800a218
 dat_0800a218:
-	.word 0x00020008                         @ 0800a218
+	.word 0x00030000                         @ 0800a218  @ version 3.0.0: was 0x00020008
 	.global dat_0800a21c
 dat_0800a21c:
 	.word dat_0801ec38                       @ 0800a21c
@@ -5890,13 +5890,13 @@ dat_0800b7e4:
 	.word dat_0801ea80                       @ 0800b7e4
 	.global dat_0800b7e8
 dat_0800b7e8:
-	.word dat_0801ec54                       @ 0800b7e8
+	.word url_m4firm                         @ 0800b7e8  @ update URL: was dat_0801ec54 (spinpoint.org)
 	.global dat_0800b7ec
 dat_0800b7ec:
 	.word dat_0801ec68                       @ 0800b7ec
 	.global dat_0800b7f0
 dat_0800b7f0:
-	.word dat_0801eca4                       @ 0800b7f0
+	.word url_espfirm                        @ 0800b7f0  @ update URL: was dat_0801eca4 (spinpoint.org)
 	.global dat_0800b7f4
 dat_0800b7f4:
 	.word dat_0801ecb8                       @ 0800b7f4
@@ -6031,8 +6031,8 @@ loc_0800b922:
 	ldr r3, [sp, #0x240]                    @ 0800b92e
 	cmp r3, #0                              @ 0800b930
 	ble loc_0800b558                        @ 0800b932
-	strd r7, sb, [sp, #8]                   @ 0800b936
-	movs r3, #2                             @ 0800b93a
+	strd r7, r7, [sp, #8]                   @ 0800b936  @ version 3.0.0: was strd r7, sb (0, 8)
+	movs r3, #3                             @ 0800b93a  @ version 3.0.0: was #2
 	str r3, [sp, #4]                        @ 0800b93c
 	ldr.w r2, [sl]                          @ 0800b93e
 	ldr sb, dat_0800bc04                    @ 0800b942
@@ -6291,7 +6291,7 @@ dat_0800bbd8:
 	.word dat_0801ec74                       @ 0800bbd8
 	.global dat_0800bbdc
 dat_0800bbdc:
-	.word dat_0801eca4                       @ 0800bbdc
+	.word url_espfirm                        @ 0800bbdc  @ update URL: was dat_0801eca4 (spinpoint.org)
 	.global dat_0800bbe0
 dat_0800bbe0:
 	.word dat_0801ecb8                       @ 0800bbe0
@@ -42704,3 +42704,14 @@ z80_m4rom:
 cmd_netrecv_locked:
 	cpsid i
 	b.w cmd_netrecv
+
+	@ Hand patch (README "Version and update URL"): C_UPGRADE downloads from
+	@ here instead of spinpoint.org:80/cpc. esp_http_get passes the string to
+	@ the ESP's http_get as "host:port/path" (plain HTTP/1.0 with a Host header).
+	.balign 4
+url_version:
+	.asciz "leber.dev:80/cpc/version.bin"
+url_m4firm:
+	.asciz "leber.dev:80/cpc/M4FIRM.BIN"
+url_espfirm:
+	.asciz "leber.dev:80/cpc/ESPFIRM.BIN"

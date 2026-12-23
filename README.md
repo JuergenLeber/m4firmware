@@ -9,8 +9,8 @@ can be inserted or moved and the linker fixes up all references.
 | subproject | original | target | load address |
 |---|---|---|---|
 | [stm32-bootloader](stm32-bootloader/) | `m4board_bootloader.bin` | STM32F407VG (Cortex-M4F) | `0x08000000` (flash sectors 0–1) |
-| [stm32-firmware](stm32-firmware/) | `M4FIRM.BIN` v2.0.8 | STM32F407VG | file at `0x08008000`, image at `0x08008200` |
-| [esp8266-firmware](esp8266-firmware/) | `ESPFIRM.BIN` v2.0.8 | ESP8266 (ESP-12F, Xtensa LX106), non-OS SDK 2.2.1 | flash `0x0` + irom0 at `0x10000` |
+| [stm32-firmware](stm32-firmware/) | `M4FIRM.BIN` v2.0.8 (patched builds: 3.0.0) | STM32F407VG | file at `0x08008000`, image at `0x08008200` |
+| [esp8266-firmware](esp8266-firmware/) | `ESPFIRM.BIN` v2.0.8 (patched builds: 3.0.0) | ESP8266 (ESP-12F, Xtensa LX106), non-OS SDK 2.2.1 | flash `0x0` + irom0 at `0x10000` |
 
 ## Building
 
@@ -162,21 +162,46 @@ is deleted:
 3. It reads the flash back and compares the CRC.
 4. It reports the result in `report.txt` and deletes the file.
 
-The header's version is only printed ("ESP firmware v%d.%d.%d found."). A
-patched build therefore needs no new version number. Copy
+The header's version is only printed ("ESP firmware v%d.%d.%d found."). Copy
 `build/ESPFIRM.BIN` to the root of the SD card and restart the board.
+`M4FIRM.BIN` is installed the same way, by the bootloader.
 
-The version matters only for the online upgrade (`C_UPGRADE`).
-`version.bin` from spinpoint.org holds an M4 and an ESP version:
+**Version and update URL.** The patched builds are **3.0.0**, so they can
+be told apart from Duke's 2.0.8. The version is hard-coded in several
+places. `make VERSION=…` (default 3.0.0) sets only the container header:
 
-* The M4 version is compared with the built-in 0x00020008.
-* The ESP version is compared with what the ESP reports through `EVER`.
+| firmware | where | original | now |
+|---|---|---|---|
+| STM32 | `cmd_version` (`C_VERSION`, "M4 v%d.%d.%d"): `movs` at `0x0800a178`, `0x0800a182` | 2, 0, 8 | 3, 0, 0 |
+| STM32 | start-up line in `report.txt` ("M4 Firmware version %d.%d.%d%s"): `movs` at `0x080086d8`, `0x080086dc`. The minor is `r6`, which is 0 there | 2, 0, 8 | 3, 0, 0 |
+| STM32 | `cmd_upgrade`'s comparison word at `0x0800a218` | `0x00020008` | `0x00030000` |
+| STM32 | "Downloaded M4 firmware v… (current)": `movs` at `0x0800b93a` and `strd r7, sb` at `0x0800b936` (`sb` is 8 there, `r7` 0) | 2, 0, 8 | 3, 0, 0 (`strd r7, r7`) |
+| ESP | `stm_send_version` (`EVER` reply, shown by `C_VERSION`): bytes at `0x40220cc8`, `0x40220cd8` | `08 00 02 00` | `00 00 03 00` |
+| ESP | the web interface's `ver` tag: `movi` at `0x4023b13a`, `0x4023b140` | 2, 0, 8 | 3, 0, 0 |
 
-If either is newer, the file is downloaded to `/ESPFIRM.BIN` or
-`/M4FIRM.BIN` for the next start. The ESP's reported version comes from
-`stm_send_version`'s code (`08 00 02 00`), not from the container header.
-`make VERSION=…` does not change it. An online upgrade that offers an ESP
-version above 2.0.8 would replace the patched image.
+The online upgrade (`C_UPGRADE`, `cmd_upgrade`) asks the ESP's `http_get`
+for `version.bin`. It sends `GET /<path> HTTP/1.0` with a `Host:` header,
+on port 80, without TLS, and saves the body. `version.bin` holds two
+little-endian words: the M4 version, compared with the built-in one, and
+the ESP version, compared with what the ESP reports through `EVER`. If
+either is newer, the file is downloaded to `/M4FIRM.BIN` or
+`/ESPFIRM.BIN` for the next start. The URLs were:
+
+* `spinpoint.org:80/cpc/version.bin`
+* `spinpoint.org:80/cpc/M4FIRM.BIN`
+* `spinpoint.org:80/cpc/ESPFIRM.BIN`, used twice
+
+The two firmware URLs ended in the local file names: `"spinpoint.org:80/cpc"`
+runs on into `"/M4FIRM.BIN"`, which `f_open` also uses. So the patch doesn't
+edit them in place. It adds `url_version`, `url_m4firm` and `url_espfirm`
+(`leber.dev:80/cpc/…`) at the end of the image and points the four literals
+at `0x0800a214`, `0x0800b7e8`, `0x0800b7f0` and `0x0800bbdc` to them.
+
+For the upgrade to work, `http://leber.dev/cpc/version.bin`,
+`/cpc/M4FIRM.BIN` and `/cpc/ESPFIRM.BIN` must be served over plain HTTP,
+with status 200 and no redirect to HTTPS. A `version.bin` for 3.0.0 is
+`00 00 03 00 00 00 03 00`. Until those files exist, `C_UPGRADE` fails, but
+nothing else depends on them.
 
 | commit | file | change | bytes that differ from the original |
 |---|---|---|---|
@@ -186,6 +211,7 @@ version above 2.0.8 would replace the patched image.
 | `fix(esp): …cartridge slot…` | `src/irom0.s` | the cartridge test compares the slot with 48 instead of 38 (see "ESP uploads") | 2 code bytes at `0x4023bfa6`, the M4 header CRC |
 | `fix(esp): …busy-wait…` | `src/irom0.s`, `src/patches.s` | `tcp_recv` gets `sock_recv_nowait`, which hands back what the STM32 can't take instead of waiting (see "ESP request handlers") | 3 bytes of the literal at `0x4023c7cc`, 264 bytes appended to irom0, the M4 header size and CRC |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
+| `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
 
 New code goes into `src/patches.s`, in section `.irom0.text.patch`, which
 `link.ld` places after the original irom0 code, so nothing else moves.
@@ -815,7 +841,7 @@ that `stm_rom_config_get` (`GROM`) reads from the STM32 into `0x3fff07c8`.
 | 2 | `dhcp` | settings | `<input checked` or `<input` | config +132 = 1. When DHCP is on, it also calls `wifi_get_ip_info(STATION_IF, config +112)`, so `ip`, `nm` and `gw`, which follow it on the page, show the current lease |
 | 3–7 | `ip` `nm` `gw` `dns1` `dns2` | settings | `<input value="%d.%d.%d.%d"` | config +112, +116, +120, +124, +128 |
 | 8 | `mac` | settings | `%02X:…:%02X`, text only | `wifi_get_macaddr(STATION_IF, config +190)` |
-| 9 | `ver` | settings | `2.0.8`, text only | constants in the code |
+| 9 | `ver` | settings | `2.0.8` (3.0.0 in the patched build), text only | constants in the code |
 | 10 | `romn` | roms (32 times) | the slot's name, text only | `stm_rom_name` (`CROM`) for slot `0x3ffe9c30`. That counter goes up by one per tag and wraps from 31 to 0 |
 | 11 | `ssid` | settings | `<input value="%s"` | config +16, 32 bytes. The byte at +48 is zeroed while the value is printed, because the SSID may fill all 32 bytes |
 | 12 | `pw` | settings | `<input value="%s"` | config +48, the Wi-Fi password, in clear text |

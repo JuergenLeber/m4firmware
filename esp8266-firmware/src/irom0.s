@@ -34334,13 +34334,13 @@ stm_send_version:
 	l32r a4, dat_40220cb8                   # 40220cc0
 	addi a1, a1, -16                        # 40220cc3
 	s32i.n a0, a1, 12                       # 40220cc6
-	movi.n a2, 8                            # 40220cc8
+	movi.n a2, 0                            # 40220cc8  version 3.0.0: was 8
 	memw                                    # 40220cca
 	s8i a2, a4, 0                           # 40220ccd
 	movi.n a2, 0                            # 40220cd0
 	memw                                    # 40220cd2
 	s8i a2, a4, 1                           # 40220cd5
-	movi.n a3, 2                            # 40220cd8
+	movi.n a3, 3                            # 40220cd8  version 3.0.0: was 2
 	memw                                    # 40220cda
 	s8i a3, a4, 2                           # 40220cdd
 	memw                                    # 40220ce0
@@ -39318,9 +39318,9 @@ loc_4023b0f9:
 	.global loc_4023b137
 loc_4023b137:
 	l32r a3, dat_4023afd4                   # 4023b137
-	movi a6, 8                              # 4023b13a
+	movi a6, 0                              # 4023b13a  version 3.0.0: was 8
 	movi a5, 0                              # 4023b13d
-	movi a4, 2                              # 4023b140
+	movi a4, 3                              # 4023b140  version 3.0.0: was 2
 	mov.n a2, a13                           # 4023b143
 	call0 ets_sprintf                       # 4023b145
 	j loc_4023b217                          # 4023b148

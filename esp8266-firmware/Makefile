@@ -3,7 +3,7 @@ XTENSA  ?= $(HOME)/.platformio/packages/toolchain-xtensa/bin/xtensa-lx106-elf-
 PYTHON  ?= python3
 TOP     := ..
 ORIG    := $(TOP)/m4hardware/ESPFIRM.BIN
-VERSION ?= 2.0.8
+VERSION ?= 3.0.0
 BUILD   := build
 # --no-transform: assemble exactly what is written (no relaxation, no
 # instruction widening/narrowing, no automatic literal handling)

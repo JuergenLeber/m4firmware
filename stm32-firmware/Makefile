@@ -3,7 +3,7 @@ PREFIX  ?= arm-none-eabi-
 PYTHON  ?= python3
 TOP     := ..
 ORIG    := $(TOP)/m4hardware/M4FIRM.BIN
-VERSION ?= 2.0.8
+VERSION ?= 3.0.0
 BUILD   := build
 ASFLAGS := -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -I src
 
