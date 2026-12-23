@@ -219,7 +219,6 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix(esp): …reply timeout…` | `src/irom0.s`, `src/patches.s` | `stm_send_sum_patched`: 2 s time-based reply timeout instead of 600,000 polls, debug output on resends and slow replies (see "ESP uploads") | the literal at `0x40220e74`, 1040 bytes appended to irom0, the M4 header size and CRC |
 | `fix: …reply before writing…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/patches.s` | the STM32 replies to `WRTE` before it calls `f_write` and answers 0x01 while it writes; before each frame the ESP waits until that ends (see "ESP uploads"). **Update both firmwares together** | STM32: the `bl esp_msg_wrte` at `0x0800d59a` (now `b.w esp_msg_wrte_early`), 176 bytes appended, the header; ESP: the literal at `0x40220e74`, 272 more bytes in `stm_send_sum_patched`, the header |
 | `fix(stm32): …bus request…` | `stm32-firmware/src/m4firm.s` | `bus_read_end`: when the ESP asks, /BUSRQ goes low during the memory read, not after it, so the Z80 doesn't run one unserved machine cycle (see "Firmware bus loop") | 14 bytes at `0x0800e9da` (`b.w bus_read_end`, 5 `nop`), a label at `0x0800e6fe`, 40 bytes appended, the header |
-| `fix(stm32): …/ROMEN…` | `stm32-firmware/src/m4firm.s` | `bus_read_romen`: serve a ROM read only while /ROMEN (PB14) is low (see "Firmware bus loop") | 4 bytes at `0x0800e9bc` (`b.w bus_read_romen`), a label at `0x0800e9c0`, 24 bytes appended, the header |
 | `fix(stm32): …short CPC reset…` | `stm32-firmware/src/m4firm.s` | the bus loop resets its ROM state on /RESET low alone, not only when BRST is low too (see "Firmware bus loop") | 2 immediates at `0x0800e7c6` and `0x0800e7ce`, the header CRC |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
@@ -507,34 +506,29 @@ checks PA4 while the M4 still drives the data, before T3, and pulls
 the hold only if /BUSRQ is low (GPIOB ODR bit 15). A PA4 that rises after
 that check is picked up during the next read, instead of late.
 
-**The loop never looked at /ROMEN.** Whether it answers a read at all
-depends only on its own record of the Gate Array and ROM select writes.
-One missed write, and it puts M4 ROM bytes on the bus while the CPC reads
+**The loop never looks at /ROMEN.** Whether it answers a read depends
+only on its own record of the Gate Array and ROM select writes. One
+missed write, and it puts M4 ROM bytes on the bus while the CPC reads
 screen RAM or its own BASIC ROM. On a 6128 an idle CPC at the BASIC prompt
 showed colour garbage and restarted during web uploads (2.0.8: twice in
 two uploads; with the bus-request fix above: once in four).
 
-**Changed** (experiment, see "Hand patches"): the read path
-(`0x0800e9bc`) jumps to `bus_read_romen` (appended). It drives the bus
-only once /ROMEN (PB14) is low. The Gate Array pulls /ROMEN low for a read
-from an enabled ROM area. With RAMDIS (`r8` bit 2: cartridge and
-`C_ROMLOW` modes) the M4 also replaces RAM, so there it behaves as before.
+Checking /ROMEN (PB14) before driving was tried and **reverted**. Reading
+it once right after the wake, or polling it while /RD was low, made the
+6128 start with "Bad command" and stray pixels before "Ready", roughly
+once in ten CPC resets (2.0.8 and the build without the check: none in
+100 and in 50). /ROMEN evidently comes so late that the M4's byte is not
+always on the bus in time.
 
-The first version read PB14 once, right after waking. On the 6128 that
-was sometimes too early: the CPC started with "Bad command" and stray
-pixels, as M4 ROM reads went unserved. /ROMEN evidently comes some time
-after /RD. So `bus_read_romen` now polls: it drives as soon as /ROMEN is
-low, and gives up when /RD goes high again (a RAM read, or a ROM that is
-switched off).
-
-**A short CPC reset went unnoticed.** /RESET's falling edge (PB9,
-EXTI9 event) wakes the loop. It then forgot its ROM state (restart at
+**A short CPC reset can go unnoticed.** /RESET's falling edge (PB9,
+EXTI9 event) wakes the loop. It then forgets its ROM state (restart at
 `0x0800e69a`) only if both BRST (PB8) and /RESET read low
 (`ands r1, r2, #0x300` at `0x0800e7c6`). After a short press of the M4's
-CPC reset button, BRST was often high again by then. The CPC restarted
-while the M4 still went by its old ROM selection: "Bad command" and stray
-pixels before "Ready". **Fixed:** both tests (`0x0800e7c6`, `0x0800e7ce`)
-use /RESET alone (`#0x200`).
+CPC reset button, BRST may already be high again by then, and the CPC
+restarts while the M4 still goes by its old ROM selection. **Changed:**
+both tests (`0x0800e7c6`, `0x0800e7ce`) use /RESET alone (`#0x200`). The
+"Bad command" seen while this was found came from the /ROMEN check, so
+this change is a precaution, not a proven fix.
 
 So ESP interrupts only run while the Z80 is off the bus, and they never
 delay a bus cycle. The Z80 runs no refresh cycles while it is off the bus.
