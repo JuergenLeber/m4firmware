@@ -18303,9 +18303,9 @@ sub_08011d20:
 	bx lr                                   @ 08011d22
 
 	.thumb_func
-	.global sub_08011d24
-	.type sub_08011d24, %function
-sub_08011d24:
+	.global disk_register
+	.type disk_register, %function
+disk_register:
 	subs r3, r1, #7                         @ 08011d24
 	cmp r3, #1                              @ 08011d26
 	bhi loc_08011d4c                        @ 08011d28
@@ -18428,9 +18428,9 @@ dat_08011de0:
 	.word 0x20006854                         @ 08011de0
 
 	.thumb_func
-	.global sub_08011de4
-	.type sub_08011de4, %function
-sub_08011de4:
+	.global disk_ioctl
+	.type disk_ioctl, %function
+disk_ioctl:
 	ldr r3, dat_08011dfc                    @ 08011de4
 	add.w r0, r0, r0, lsl #2                @ 08011de6
 	add.w r3, r3, r0, lsl #2                @ 08011dea
@@ -18448,9 +18448,9 @@ dat_08011dfc:
 	.word 0x20006854                         @ 08011dfc
 
 	.thumb_func
-	.global sub_08011e00
-	.type sub_08011e00, %function
-sub_08011e00:
+	.global get_fattime
+	.type get_fattime, %function
+get_fattime:
 	ldr r0, dat_08011e04                    @ 08011e00
 	bx lr                                   @ 08011e02
 	.balign 4
@@ -18966,7 +18966,7 @@ loc_08012162:
 	movs r2, #0                             @ 08012162
 	ldrb r0, [r5, #1]                       @ 08012164
 	mov r1, r2                              @ 08012166
-	bl sub_08011de4                         @ 08012168
+	bl disk_ioctl                           @ 08012168
 	adds r0, #0                             @ 0801216c
 	it ne                                   @ 0801216e
 	movne r0, #1                            @ 08012170
@@ -24395,7 +24395,7 @@ loc_08014dc4:
 	add r2, sp, #0x38                       @ 08014dc4
 	movs r1, #3                             @ 08014dc6
 	mov r0, r4                              @ 08014dc8
-	bl sub_08011de4                         @ 08014dca
+	bl disk_ioctl                           @ 08014dca
 	cbnz r0, loc_08014dde                   @ 08014dce
 	ldr r2, [sp, #0x38]                     @ 08014dd0
 	subs r3, r2, #1                         @ 08014dd2
@@ -24454,7 +24454,7 @@ loc_08014e36:
 	add r2, sp, #0x3c                       @ 08014e36
 	movs r1, #1                             @ 08014e38
 	mov r0, r4                              @ 08014e3a
-	bl sub_08011de4                         @ 08014e3c
+	bl disk_ioctl                           @ 08014e3c
 	cbnz r0, loc_08014e5a                   @ 08014e40
 	and r3, sb, #8                          @ 08014e42
 	and r2, r3, #0xff                       @ 08014e46
@@ -25076,7 +25076,7 @@ loc_08015456:
 	movs r2, #0                             @ 08015456
 	mov r0, r4                              @ 08015458
 	mov r1, r2                              @ 0801545a
-	bl sub_08011de4                         @ 0801545c
+	bl disk_ioctl                           @ 0801545c
 	cmp r0, #0                              @ 08015460
 	bne loc_08014e5a                        @ 08015462
 	cmp r5, #0                              @ 08015466

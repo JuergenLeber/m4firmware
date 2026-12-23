@@ -81,9 +81,9 @@ order.
 
 * **Bootloader**: GCC/newlib-nano with semihosting stubs (librdimon), the
   STM32F4 Standard Peripheral Library 1.8.0 (misc, CRC, DMA, FLASH, GPIO,
-  RCC, SDIO, USART), and FAT code that is *not*
-  FatFs R0.12c. It reads `/M4FIRM.BIN` from the SD card, checks it and
-  programs it.
+  RCC, SDIO, USART), an SDIO SD card driver, and FatFs R0.11a from
+  elm-chan.org (see below). It reads `/M4FIRM.BIN` from the SD card,
+  checks it and programs it.
 * **STM32 firmware**: GCC/newlib-nano, the STM32CubeF4 LL drivers (DMA,
   EXTI, GPIO, RCC, RTC, SDMMC, SPI, TIM), the StdPeriph FLASH and NVIC
   functions, and ST's FatFs R0.12c (long file names on the heap). Two Z80 binaries are
@@ -158,13 +158,13 @@ some SDK functions that occur more than once and can't be told apart.
 ## STM32 library names
 
 `stm32-*/symbols-lib.txt` names the library code of the two STM32 images:
-about 160 functions in the bootloader and 240 in the firmware. Each line
+about 185 functions in the bootloader and 240 in the firmware. Each line
 says where the name comes from. `symbols.txt` (hand-written) takes
 precedence over `symbols-lib.txt`. `make lib-symbols` in a subproject (or
 `make symbols`) regenerates the file. It first runs `tools/stm32libs.sh`,
 which downloads GNU Arm Embedded 10.3-2021.10, StdPeriph 1.8.0, the
-STM32CubeF4 HAL/LL drivers and ST's FatFs, all pinned by commit or
-checksum, into `.sdk/stm32/`. Then it builds the drivers with that GCC at
+STM32CubeF4 HAL/LL drivers, ST's FatFs R0.12c and elm-chan's FatFs R0.11a,
+all pinned by commit or checksum, into `.sdk/stm32/`. Then it builds the drivers with that GCC at
 `-O1/-O2/-O3/-Os`.
 
 The names come from three sources, in this order of trust:
@@ -198,6 +198,35 @@ dropped. `f_mkfs`, `ff_memalloc`/`ff_memfree` and `malloc`/`free` are
 named by hand in `stm32-firmware/symbols.txt`. In
 the bootloader, `stdperiph:` names with similarity ≥ 0.9 are effectively
 certain. The `sim` value on each line says how close the match was.
+
+### Bootloader FatFs
+
+The bootloader's FAT code is **FatFs R0.11a** (elm-chan.org, September
+2015), configured as follows. Each setting is deduced from the image:
+
+| setting | value | evidence |
+|---|---|---|
+| version | R0.11a | `validate()` returns `FR_INVALID_OBJECT` (9) when the disk is not initialised; R0.11 returns `FR_NOT_READY` (3) – the only code difference between the two in this configuration. `f_findfirst`/`f_findnext` (new in R0.11) are present. |
+| `_FS_READONLY` | 1 | no write path: `move_window` reads without flushing, `disk_write` is never called; `FATFS` layout (`winsect` at 0x28, `win` at 0x2c) |
+| `_FS_RPATH` | 2 | `f_chdir`, `f_getcwd`; the extra `cdir` field in `FATFS` |
+| `_FS_MINIMIZE` | 1 | `f_stat` absent, `f_opendir`/`f_readdir`/`f_lseek` present |
+| `_USE_FIND` | 1 | `f_findfirst`, `f_findnext`, recursive `pattern_matching` |
+| `_USE_LABEL` | 1 | `f_getlabel` |
+| `_USE_STRFUNC` | 2 | `f_gets` that drops `'\r'` |
+| `_USE_LFN` | 0 | 8.3 names only, no code page tables |
+
+With this configuration built by GCC 10.3 at `-O1`, all public functions
+align in order with average similarity 0.79 (`f_close`, `f_closedir`,
+`f_findnext`, `f_findfirst`, `f_gets` ≥ 0.89). GCC placed a few static
+helpers differently. These, and the disk layer, are named by hand in
+`stm32-bootloader/symbols.txt` with the evidence for each.
+
+The disk layer is not ST's `ff_gen_drv`. It is a small dispatcher over a
+driver table in RAM (20-byte entries: init, status, ioctl, write, read),
+and `get_fattime` returns a constant 2013-07-28. The firmware has the same
+dispatcher (table at `0x20006854`) under its FatFs R0.12c. The SD card
+driver below it (from `0x08001700`) is built on the StdPeriph SDIO
+functions and is not identified yet.
 
 ## How the disassemblers work
 

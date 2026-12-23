@@ -16,3 +16,10 @@
 0x080157f4  ff_memalloc          # FatFs option/syscall.c (_USE_LFN 3): b malloc
 0x080157f8  ff_memfree           # FatFs option/syscall.c: b free
 0x08014d70  f_mkfs               # FatFs: "\xEB\xFE\x90MSDOS5.0", "NO NAME    FAT32   " boot sector strings
+
+# Disk layer under FatFs: the same driver-table dispatcher as in the bootloader
+# (table at 0x20006854; entry +0x10 read, +0xc write, +8 ioctl). The others
+# are carried over from the bootloader automatically; these two differ in
+# register allocation.
+0x08011d84  disk_read
+0x08011de4  disk_ioctl

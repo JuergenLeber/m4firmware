@@ -2,3 +2,23 @@
 # address     name                 [type: code|func|data|blob]  [size]
 # Vector table handlers are named automatically (STM32F40x).
 0x08000000  g_pfnVectors
+
+# FatFs R0.11a (read-only build, see README): static helpers that GCC placed
+# differently from the reference build, identified by callers and code
+0x08000614  pattern_matching     # recursive, upper-cases; called by f_findnext
+0x08000704  get_ldnumber         # called by find_volume, f_chdrive path parsing
+0x0800078c  validate             # returns FR_INVALID_OBJECT (9) on STA_NOINIT: R0.11a, not R0.11
+0x080007bc  get_fileinfo         # 8.3 name with '.', RDDEM 0x05 -> 0xE5; called by f_readdir
+0x08000fc4  clust2sect           # (clst - 2) * csize + database
+0x08000fdc  get_fat              # range check, then tail call into the split-off body
+0x08000b24  get_fat_part         # GCC's get_fat.part.0 (body without range check)
+
+# Disk layer under FatFs: a small driver table at 0x2000012c (20-byte
+# entries: init, status, ioctl, write, read), not ST's ff_gen_drv
+0x080004e8  disk_register        # name guessed: stores a driver in slot 7 or 8 (never called)
+0x08000518  disk_initialize      # called by find_volume
+0x08000530  disk_status          # called by find_volume, validate
+0x08000548  disk_read            # called by move_window, f_read, f_lseek
+0x08000574  disk_write           # unused (read-only FatFs)
+0x080005a0  disk_ioctl           # unused
+0x080005bc  get_fattime          # constant 0x42FC0000 = 2013-07-28 00:00

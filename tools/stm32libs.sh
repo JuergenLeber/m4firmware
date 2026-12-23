@@ -11,6 +11,7 @@
 #   SDKDIR/obj/spl/<opt>/*.o   STM32F4xx StdPeriph 1.8.0          (bootloader)
 #   SDKDIR/obj/ll/<opt>/*.o    STM32CubeF4 LL drivers             (firmware)
 #   SDKDIR/obj/ff/<opt>/*.o    FatFs R0.12c as shipped by ST      (firmware)
+#   SDKDIR/obj/ff011a/<opt>/*.o  FatFs R0.11a, bootloader config  (bootloader)
 # compiled with that GCC for -O1 -O2 -O3 -Os.
 set -eu
 
@@ -37,6 +38,9 @@ CMSIS_REPO=https://github.com/ARM-software/CMSIS_5.git
 CMSIS_COMMIT=55b19837f5703e418ca37894d5745b1dc05e4c91
 FF_REPO=https://github.com/STMicroelectronics/stm32_mw_fatfs.git
 FF_COMMIT=5042a94556d1c4477642fc6b09450725d18ab5e8     # tag r0.12c_stm32cube_20191011
+# FatFs R0.11a from elm-chan.org (the bootloader's FAT code)
+FF011A_URL=https://elm-chan.org/fsw/ff/arc/ff11a.zip
+FF011A_SHA256=505e60f416845754e2abd5d7eeabf6ee484e2e44539b53e23a570b318f16c7a5
 
 OPTS="O1 O2 O3 Os"
 
@@ -92,6 +96,14 @@ git_at "$SRC/hal" "$HAL_REPO" "$HAL_COMMIT"
 git_at "$SRC/cmsis_device_f4" "$DEV_REPO" "$DEV_COMMIT"
 git_at "$SRC/cmsis5" "$CMSIS_REPO" "$CMSIS_COMMIT" /CMSIS/Core/Include/
 git_at "$SRC/fatfs" "$FF_REPO" "$FF_COMMIT"
+if [ ! -f "$SRC/ff011a/src/ff.c" ]; then
+    curl -fsSL -o "$SRC/ff11a.zip" "$FF011A_URL"
+    [ "$(sha256 "$SRC/ff11a.zip")" = "$FF011A_SHA256" ] ||
+        { echo "stm32libs: ff11a.zip: checksum mismatch" >&2; exit 1; }
+    rm -rf "$SRC/ff011a"; mkdir "$SRC/ff011a"
+    (cd "$SRC/ff011a" && unzip -q "$SRC/ff11a.zip")
+    rm -f "$SRC/ff11a.zip"
+fi
 
 # --- objects ----------------------------------------------------------------
 build() {   # build SET OPT SRC... -- CFLAGS...
@@ -114,6 +126,21 @@ cp "$SRC/hal/Inc/stm32f4xx_hal_conf_template.h" "$SDK/conf/hal/stm32f4xx_hal_con
 # FatFs: ST's template configuration (long file names on the heap, _FS_LOCK 2,
 # mkfs, fast seek) - the firmware's f_open/f_mkfs call ff_memalloc/ff_memfree
 cp "$SRC/fatfs/src/ffconf_template.h" "$SDK/conf/ff/ffconf.h"
+# FatFs R0.11a as configured in the bootloader (deduced from the image:
+# FATFS layout, f_findfirst/f_getlabel/f_gets present, f_gets drops '\r',
+# no write path). ff.c includes "ff.h" with quotes, so it is copied next to
+# the configuration.
+mkdir -p "$SDK/conf/ff011a"
+cp "$SRC"/ff011a/src/ff.c "$SRC"/ff011a/src/ff.h "$SRC"/ff011a/src/diskio.h \
+   "$SRC"/ff011a/src/integer.h "$SDK/conf/ff011a/"
+sed -e 's/^\(#define[[:space:]]*_FS_READONLY[[:space:]]*\)[0-9]/\11/' \
+    -e 's/^\(#define[[:space:]]*_FS_MINIMIZE[[:space:]]*\)[0-9]/\11/' \
+    -e 's/^\(#define[[:space:]]*_USE_STRFUNC[[:space:]]*\)[0-9]/\12/' \
+    -e 's/^\(#define[[:space:]]*_USE_FIND[[:space:]]*\)[0-9]/\11/' \
+    -e 's/^\(#define[[:space:]]*_USE_LABEL[[:space:]]*\)[0-9]/\11/' \
+    -e 's/^\(#define[[:space:]]*_USE_LFN[[:space:]]*\)[0-9]/\10/' \
+    -e 's/^\(#define[[:space:]]*_FS_RPATH[[:space:]]*\)[0-9]/\12/' \
+    "$SRC/ff011a/src/ffconf.h" > "$SDK/conf/ff011a/ffconf.h"
 
 for opt in $OPTS; do
     # stm32f4xx_fmc.c is for the F42x/F43x/F446/F469 parts only
@@ -128,4 +155,5 @@ for opt in $OPTS; do
     build ff "$opt" "$SRC/fatfs/src/ff.c" "$SRC/fatfs/src/diskio.c" "$SRC/fatfs/src/ff_gen_drv.c" \
         "$SRC/fatfs/src/option/syscall.c" "$SRC/fatfs/src/option/unicode.c" -- \
         -w -I"$SDK/conf/ff" -I"$SRC/fatfs/src"
+    build ff011a "$opt" "$SDK/conf/ff011a/ff.c" -- -w -I"$SDK/conf/ff011a"
 done

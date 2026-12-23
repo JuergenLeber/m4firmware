@@ -285,10 +285,16 @@ def main():
     # callees confirms (or refutes) the names of those callees, and names the
     # callees nothing else matched (static helpers, other libraries)
     ifeat = dict(imgf)
+    # bodies of the accepted objects' functions, to check names from calls
+    ofeat = {}
+    for key, (score, label, pairs, of) in best.items():
+        for n, f in of:
+            ofeat.setdefault(clean(n), f)
     via = {}
     for _ in range(4):
         name_at = {ad: c[1] for ad, c in claims.items()}
         agree, disagree, votes = Counter(), Counter(), defaultdict(Counter)
+        weak = set()        # (target, name) only from the leftover rule
         for ad, c in claims.items():
             ic = [t for t in ifeat[ad].callees if t in ifeat]
             oc = [clean(n) for n in c[4].callees]
@@ -315,12 +321,20 @@ def main():
                     if t not in name_at and n != "?":
                         votes[t][n] += 1
             elif len(rest) == 1 and len(set(unknown)) == 1:
-                votes[unknown[0]][next(iter(rest))] += 1
+                # one callee left on each side; with differing inlining this
+                # is only trusted for functions of the object whose body can
+                # be compared (below), external callees need equal call counts
+                n = next(iter(rest))
+                if len(ic) == len(oc) or n in ofeat:
+                    votes[unknown[0]][n] += 1
+                    weak.add((unknown[0], n))
         known = set(name_at.values())
         added = 0
         for t, v in votes.items():
             if len(v) == 1:
                 (cn, k), = v.items()
+                if (t, cn) in weak and cn in ofeat and sim(ofeat[cn], ifeat[t]) < 0.5:
+                    continue        # weak evidence for a function that does not look like it
                 if cn not in known:
                     claims[t] = (0.0, cn, "call", "", Feat([], [], 0, ifeat[t].size))
                     via[t] = k

@@ -45,7 +45,7 @@ lib-symbols: | $(BUILD)
 	$(PY) $(TOP)/tools/armmatch.py $(IMG) \
 		--lib $(GCCLIB)/libc_nano.a --lib $(GCCLIB)/librdimon_nano.a --lib $(LIBGCC) -o $(BUILD)/newlib.syms
 	$(PY) $(TOP)/tools/armxfer.py --src $(TOP)/m4hardware/m4board_bootloader.bin --src-base 0x08000000 \
-		--src-symbols ../stm32-bootloader/symbols-lib.txt \
+		--src-symbols ../stm32-bootloader/symbols.txt --src-symbols ../stm32-bootloader/symbols-lib.txt \
 		--dst $(ORIG) --dst-skip 0x200 --dst-base 0x08008200 -o $(BUILD)/bootloader.syms
 	$(PY) $(TOP)/tools/armfuzzy.py $(IMG) \
 		$(foreach o,O1 O2 O3 Os,--set '$(o):$(SDK)/obj/ll/$(o)/*.o' --set '$(o):$(SDK)/obj/spl/$(o)/*.o') \
