@@ -34,7 +34,7 @@ disasm:
 
 # regenerate symbols-lib.txt: newlib/libgcc by exact match, names shared with
 # the bootloader by masked match, Cube LL drivers, StdPeriph 1.8.0 and FatFs
-# R0.12c by similarity + link order (see tools/stm32libs.sh, README)
+# R0.13b by similarity + link order (see tools/stm32libs.sh, README)
 SDK    := $(TOP)/.sdk/stm32
 GCCLIB := $(SDK)/gcc/arm-none-eabi/lib/thumb/v7e-m/nofp
 LIBGCC := $(SDK)/gcc/lib/gcc/arm-none-eabi/10.3.1/thumb/v7e-m/nofp/libgcc.a
@@ -51,7 +51,7 @@ lib-symbols: | $(BUILD)
 		$(foreach o,O1 O2 O3 Os,--set '$(o):$(SDK)/obj/ll/$(o)/*.o' --set '$(o):$(SDK)/obj/spl/$(o)/*.o') \
 		-o $(BUILD)/drivers.syms
 	$(PY) $(TOP)/tools/armfuzzy.py $(IMG) --thresh 0.4 --min-sim 0.45 \
-		$(foreach o,O1 O2 O3 Os,--set '$(o):$(SDK)/obj/ff/$(o)/*.o') -o $(BUILD)/fatfs.syms
+		$(foreach o,O1 O2 O3 Os,--set '$(o):$(SDK)/obj/ff013b/$(o)/*.o') -o $(BUILD)/fatfs.syms
 	$(PY) $(TOP)/tools/symmerge.py -o symbols-lib.txt $(BUILD)/newlib.syms $(BUILD)/bootloader.syms \
 		$(BUILD)/drivers.syms $(BUILD)/fatfs.syms
 

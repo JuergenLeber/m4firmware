@@ -17,12 +17,73 @@
 0x080157f8  ff_memfree           # FatFs option/syscall.c: b free
 0x08014d70  f_mkfs               # FatFs: "\xEB\xFE\x90MSDOS5.0", "NO NAME    FAT32   " boot sector strings
 
-# Disk layer under FatFs: the same driver-table dispatcher as in the bootloader
-# (table at 0x20006854; entry +0x10 read, +0xc write, +8 ioctl). The others
-# are carried over from the bootloader automatically; these two differ in
-# register allocation.
-0x08011d84  disk_read
+# Disk layer under FatFs: Tilen Majerle's diskio.c, revision 01b211cb61 (June
+# 2015), as in the bootloader, adapted by Duke to FatFs R0.13b (_VOLUMES and
+# _USE_WRITE/_USE_IOCTL no longer exist there). FATFS_LowLevelDrivers[9] is
+# initialised .data at 0x20006854 (0x08024a28): entry 0 SDIO, 1 USB, 2 SDRAM,
+# 3 SPI flash, 4..8 empty; 20 bytes each (init, status, ioctl, write, read).
+# Without -ffunction-sections the 25 __weak "return 1" stubs stay in .text,
+# overridden or not. USB/SDRAM/SPI flash ones are named from the table; the
+# overridden SD_SDIO ones each sit right before the USB stub of their kind;
+# the SPI-mode TM_FATFS_SD_* ones follow get_fattime in source order, as
+# GCC 10 emits them.
+0x08011cd4  TM_FATFS_SPI_FLASH_disk_status
+0x08011cd8  TM_FATFS_SPI_FLASH_disk_ioctl
+0x08011cdc  TM_FATFS_SPI_FLASH_disk_write
+0x08011ce0  TM_FATFS_SDRAM_disk_write
+0x08011ce4  TM_FATFS_SD_SDIO_disk_read_weak       # overridden by 0x080177e8
+0x08011ce8  TM_FATFS_USB_disk_read
+0x08011cec  TM_FATFS_SDRAM_disk_read
+0x08011cf0  TM_FATFS_SPI_FLASH_disk_read
+0x08011cf4  TM_FATFS_SD_SDIO_disk_write_weak      # overridden by 0x080174f0
+0x08011cf8  TM_FATFS_USB_disk_write
+0x08011cfc  TM_FATFS_SD_SDIO_disk_ioctl_weak      # overridden by 0x08015de8
+0x08011d00  TM_FATFS_USB_disk_ioctl
+0x08011d04  TM_FATFS_SDRAM_disk_ioctl
+0x08011d08  TM_FATFS_SD_SDIO_disk_initialize_weak # overridden by 0x0801703c
+0x08011d0c  TM_FATFS_USB_disk_initialize
+0x08011d10  TM_FATFS_SDRAM_disk_initialize
+0x08011d14  TM_FATFS_SPI_FLASH_disk_initialize
+0x08011d18  TM_FATFS_SD_SDIO_disk_status_weak     # overridden by 0x08016688
+0x08011d1c  TM_FATFS_USB_disk_status
+0x08011d20  TM_FATFS_SDRAM_disk_status
+0x08011d24  TM_FATFS_AddDriver   # only USER1/USER2 (7, 8) accepted (never called)
+0x08011d54  disk_initialize
+0x08011d6c  disk_status
+0x08011d84  disk_read            # count 0 -> RES_PARERR, then table entry +0x10
+0x08011db4  disk_write
 0x08011de4  disk_ioctl
+0x08011e00  get_fattime_weak     # Majerle's __weak default 2013-07-28, overridden by get_fattime
+0x08011e08  TM_FATFS_SD_disk_initialize
+0x08011e0c  TM_FATFS_SD_disk_status
+0x08011e10  TM_FATFS_SD_disk_ioctl
+0x08011e14  TM_FATFS_SD_disk_read
+0x08011e18  TM_FATFS_SD_disk_write
+0x080084e4  get_fattime          # Duke's: packs the date/time from sub_080103a8 (year + 20); called by f_open, f_sync, f_mkdir, ...
+
+# FatFs R0.13b (see README): functions the generated list misses or misplaces
+# (GCC placed static functions in another order than GCC 10 does).
+# Similarity against tools/stm32libs.sh's R0.13b objects, or other evidence.
+0x08011f1c  pattern_matching     # 0.97, recursive
+0x08012098  tchar2uni            # 0.97, calls ff_oem2uni
+0x080120bc  mem_cpy              # 1.00
+0x08012154  sync_fs              # 0.85, disk_ioctl(CTRL_SYNC)
+0x08012214  check_fs             # 0.90, called by find_volume
+0x08012708  get_fat              # 0.79
+0x080127cc  dir_sdi              # 0.90
+0x08012988  remove_chain         # 0.92: (obj, clst, pclst), FR_INT_ERR if clst < 2
+0x08012a14  dir_clear            # 0.70, multi-sector buffer from ff_memalloc (FF_USE_LFN 3)
+0x08012af8  dir_next             # 0.94, calls dir_clear, create_chain
+0x08012c18  dir_read             # 0.80
+0x0801358c  get_fileinfo         # 0.88, calls ff_uni2oem
+0x080136ec  f_mount              # called by Duke's code; a Z80-ROM word that looks like a pointer to 0x080136fd splits it for the matchers
+0x08013d54  putc_flush           # 0.87
+0x08013ebc  f_chdir              # 0.81
+0x08014334  f_closedir           # 0.69, after f_opendir
+0x08014c60  f_forward            # 0.92, calls the stream function twice (blx r8)
+0x080154ec  f_putc               # 0.70
+0x08015514  f_puts               # 0.66
+0x08015548  f_printf             # 0.75
 
 # SD card driver: the same Tilen Majerle fatfs_sd_sdio.c as in the bootloader
 # (ST's stm324x9i_eval_sdio_sd.c + FIXED variants + FatFs glue), ported by

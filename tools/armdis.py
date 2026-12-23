@@ -901,8 +901,13 @@ def main():
     syms, forced = {}, {}
     for path in args.symbols:
         s2, f2 = load_symbols(path)
+        # earlier files take precedence for names too: a name an earlier file
+        # gives to another address is dropped here (a hand-written correction
+        # in symbols.txt then moves a misplaced generated name)
+        taken = set(syms.values())
         for k, v in s2.items():
-            syms.setdefault(k, v)
+            if v not in taken:
+                syms.setdefault(k, v)
         for k, v in f2.items():
             forced.setdefault(k, v)
     # a name may only be used once

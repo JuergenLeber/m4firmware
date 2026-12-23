@@ -86,9 +86,9 @@ order.
   checks it and programs it.
 * **STM32 firmware**: GCC/newlib-nano, the STM32CubeF4 LL drivers (DMA,
   EXTI, GPIO, RCC, RTC, SDMMC, SPI, TIM), the StdPeriph FLASH and NVIC
-  functions, ST's FatFs R0.12c (long file names on the heap), and the same
-  Majerle SD card driver as the bootloader, ported to the LL API (see
-  below). Two Z80 binaries are
+  functions, FatFs R0.13b from elm-chan.org (long file names on the heap)
+  over Majerle's `diskio.c`, and the same Majerle SD card driver as the
+  bootloader, ported to the LL API (see below). Two Z80 binaries are
   embedded. They are extracted to `src/z80_m4rom.bin` (the 16 KB M4 ROM,
   part of `.data`, so it runs from RAM at `0x20002810`) and
   `src/z80_nmirom.bin` (the "M4 Hack Menu"; `/NMIROM.BIN` on the SD card
@@ -160,12 +160,12 @@ some SDK functions that occur more than once and can't be told apart.
 ## STM32 library names
 
 `stm32-*/symbols-lib.txt` names the library code of the two STM32 images:
-about 185 functions in the bootloader and 240 in the firmware. Each line
+about 185 functions in the bootloader and 265 in the firmware. Each line
 says where the name comes from. `symbols.txt` (hand-written) takes
 precedence over `symbols-lib.txt`. `make lib-symbols` in a subproject (or
 `make symbols`) regenerates the file. It first runs `tools/stm32libs.sh`,
 which downloads GNU Arm Embedded 10.3-2021.10, StdPeriph 1.8.0, the
-STM32CubeF4 HAL/LL drivers, ST's FatFs R0.12c and elm-chan's FatFs R0.11a,
+STM32CubeF4 HAL/LL drivers and elm-chan's FatFs R0.11a and R0.13b,
 all pinned by commit or checksum, into `.sdk/stm32/`. Then it builds the drivers with that GCC at
 `-O1/-O2/-O3/-Os`.
 
@@ -190,14 +190,12 @@ The names come from three sources, in this order of trust:
    contradictions. Callees that only the call graph identifies (for
    example `disk_read`) are named too.
 
-Treat the `fatfs:` names with the most care. The FatFs configuration
-differs from ST's template (three optional functions sit between
-`f_rename` and `f_mkfs`), so the per-function similarity is only 0.5–0.8.
-The order, the callees (`f_open` → `find_volume`, `ff_memalloc`,
-`follow_path`, …) and the strings confirm the overall assignment. Two
-pairs whose callees contradicted it (`check_fs`, `f_closedir`) were
-dropped. `f_mkfs`, `ff_memalloc`/`ff_memfree` and `malloc`/`free` are
-named by hand in `stm32-firmware/symbols.txt`. In
+Treat the `fatfs:` names with the most care. GCC placed FatFs's static
+functions in another order than GCC 10 does, which confuses the order
+alignment. Each FatFs name was therefore checked by hand (see below).
+Names the generated list misses or misplaces are in the `symbols.txt`
+files, which also take precedence for names: a name given there drops the
+same name from `symbols-lib.txt` at another address. In
 the bootloader, `stdperiph:` names with similarity ≥ 0.9 are effectively
 certain. The `sim` value on each line says how close the match was.
 
@@ -223,10 +221,10 @@ align in order with average similarity 0.79 (`f_close`, `f_closedir`,
 helpers differently. These, and the disk layer, are named by hand in
 `stm32-bootloader/symbols.txt` with the evidence for each.
 
-The disk layer is not ST's `ff_gen_drv`. It is a small dispatcher over a
-driver table in RAM (20-byte entries: init, status, ioctl, write, read),
-and `get_fattime` returns a constant 2013-07-28. The firmware has the same
-dispatcher (table at `0x20006854`) under its FatFs R0.12c.
+The disk layer under it is Tilen Majerle's `diskio.c` (see
+[Firmware FatFs and disk layer](#firmware-fatfs-and-disk-layer)), here
+with a single-entry driver table at `0x2000012c`. Its `get_fattime`
+returns a constant date, 2013-07-28.
 
 ### Bootloader SD card driver
 
@@ -257,8 +255,67 @@ Duke's changes on top of it:
   channel 4 for both directions.
 * `SD_Detect` reads the card-detect pin PC13 (high = no card) and runs
   `SD_Init` again after a card has been inserted.
-* The `disk_*` entries are reached through his driver table, not through
-  Majerle's `diskio.c`.
+
+### Firmware FatFs and disk layer
+
+The firmware's FAT code is **FatFs R0.13b** (elm-chan.org, April 2018),
+not ST's R0.12c, which earlier versions of this README assumed. The
+evidence:
+
+* `ff.c` passes the code page to `ff_uni2oem`/`ff_oem2uni`, and
+  `ff_wtoupper` takes a 32-bit character. That `ffunicode.c` API is new in
+  R0.13, and the 32-bit argument in R0.13a.
+* `f_mkfs(path, opt, au, work, len)` has the five arguments of R0.13–R0.13c.
+  R0.14 replaced them with a `MKFS_PARM` pointer.
+* `get_ldnumber` scores 0.86 against R0.13b and 0.65 against R0.13a.
+* `f_mkdir` calls `sync_window` itself, which R0.13b does and R0.13c no
+  longer does.
+
+Against the R0.13b objects that `tools/stm32libs.sh` builds, the 57 FatFs
+functions match with an average similarity of 0.84. ST's R0.12c, in its
+template configuration, has only 39 of them. Those average 0.71, against
+0.83 for R0.13b. The configuration is deduced from the image:
+
+| setting | value | evidence |
+|---|---|---|
+| `FF_USE_LFN` | 3 | buffers from `ff_memalloc`/`ff_memfree` (`malloc`/`free`) |
+| `FF_CODE_PAGE` | 850 | the constant passed to `ff_uni2oem`/`ff_oem2uni` |
+| `FF_VOLUMES` | 9 | `get_ldnumber` accepts drives 0–8 |
+| `FF_FS_LOCK` | 10 | `chk_lock`/`inc_lock` loop over 10 slots |
+| `FF_FS_RPATH` | 2 | `f_chdrive`, `f_chdir`, `f_getcwd` |
+| `FF_USE_FIND` | 2 | `f_findnext` also matches the short name (0.91; 0.80 with 1) |
+| `FF_USE_LABEL` | 1 | `f_getlabel`, `f_setlabel` |
+| `FF_USE_FORWARD` | 1 | `f_forward` calls a stream function (`blx`) |
+| `FF_USE_STRFUNC` | 2 | `putc_bfd` sends `'\r'` before `'\n'` |
+| `FF_USE_MKFS` | 1 | `f_mkfs` (never called) |
+| `FF_USE_FASTSEEK`, `FF_FS_TINY` | 0 | `f_lseek` 0.92 without, 0.61 with fast seek |
+
+`f_expand`, `f_chmod` and `f_utime` are absent. Duke's code mounts with
+`f_mount` at `0x080136ec` (a word in the Z80 ROM that looks like a pointer
+to `0x080136fd` made the matchers split it).
+
+Below FatFs sits **Tilen Majerle's `diskio.c`** from the same library
+collection as the SD driver (github.com/MaJerle/stm32f429, revision
+01b211cb61 of June 2015, the first with `TM_FATFS_AddDriver` and the last
+change to the file). The bootloader has it too:
+
+* `disk_*` dispatch through `FATFS_LowLevelDrivers[_VOLUMES]`, 20-byte
+  entries of init, status, ioctl, write, read. They return `RES_PARERR`
+  for an empty entry or a zero sector count.
+* `TM_FATFS_AddDriver` fills only the two user slots (7 and 8). Neither
+  image calls it.
+* The table is initialised data. In the firmware, entry 0 is the SDIO
+  driver and entries 1–3 are the USB, SDRAM and SPI flash drivers. The
+  image contains only their `__weak` "return 1" stubs.
+* All 25 `__weak` stubs stay in `.text`, even those overridden by the SD
+  driver, because the code was not built with `-ffunction-sections`.
+* Majerle's `__weak get_fattime` (a constant 2013-07-28) is overridden in
+  the firmware by Duke's `get_fattime` at `0x080084e4`, which packs the
+  real date and time.
+
+For R0.13b Duke had to adapt the file: R0.13 renamed `_VOLUMES` to
+`FF_VOLUMES` and dropped `_USE_WRITE`/`_USE_IOCTL`. The firmware's table
+has 9 entries.
 
 ### Firmware SD card driver
 

@@ -330,9 +330,9 @@ dat_080084e0:
 	.word 0x2000699c                         @ 080084e0
 
 	.thumb_func
-	.global sub_080084e4
-	.type sub_080084e4, %function
-sub_080084e4:
+	.global get_fattime
+	.type get_fattime, %function
+get_fattime:
 	push {r4, r5, r6, lr}                   @ 080084e4
 	ldr r4, dat_08008514                    @ 080084e6
 	mov r0, r4                              @ 080084e8
@@ -601,7 +601,7 @@ loc_080086c2:
 	mov r3, r6                              @ 080086de
 	ldr r1, dat_08008910                    @ 080086e0
 	ldr r0, dat_080088fc                    @ 080086e2
-	bl sub_08015548                         @ 080086e4
+	bl f_printf                             @ 080086e4
 	ldr r3, [sp, #0x230]                    @ 080086e8
 	str r3, [sp, #0x14]                     @ 080086ea
 	movs r1, #0x10                          @ 080086ec
@@ -726,7 +726,7 @@ loc_080087ec:
 	mov r2, r5                              @ 080087f4
 	ldr r1, dat_08008920                    @ 080087f6
 	ldr r0, dat_080088fc                    @ 080087f8
-	bl sub_08015548                         @ 080087fa
+	bl f_printf                             @ 080087fa
 loc_080087fe:
 	ldr r0, dat_080088fc                    @ 080087fe
 	bl f_close                              @ 08008800
@@ -750,11 +750,11 @@ loc_08008826:
 	str r3, [sp]                            @ 0800882e
 	ubfx r3, r2, #8, #8                     @ 08008830
 	ubfx r2, r2, #0x10, #8                  @ 08008834
-	bl sub_08015548                         @ 08008838
+	bl f_printf                             @ 08008838
 	mov r2, fp                              @ 0800883c
 	ldr r1, dat_08008928                    @ 0800883e
 	ldr r0, dat_080088fc                    @ 08008840
-	bl sub_08015548                         @ 08008842
+	bl f_printf                             @ 08008842
 	ldr r0, dat_080088fc                    @ 08008846
 	bl f_sync                               @ 08008848
 	ldr r3, [r6]                            @ 0800884c
@@ -769,12 +769,12 @@ loc_08008862:
 	mov r2, sl                              @ 08008862
 	ldr r1, dat_0800892c                    @ 08008864
 	ldr r0, dat_080088fc                    @ 08008866
-	bl sub_08015548                         @ 08008868
+	bl f_printf                             @ 08008868
 	ldr r0, dat_080088fc                    @ 0800886c
 	bl f_sync                               @ 0800886e
 	mov.w r1, #0x200                        @ 08008872
 	add r0, sp, #0x224                      @ 08008876
-	bl sub_080140e8                         @ 08008878
+	bl f_lseek                              @ 08008878
 	bl sub_08010890                         @ 0800887c
 	ldr r1, [sp, #0x14]                     @ 08008880
 	movs r0, #0                             @ 08008882
@@ -961,7 +961,7 @@ loc_080089f2:
 	beq loc_08008a1e                        @ 080089f8
 	ldr r1, dat_08008a3c                    @ 080089fa
 	ldr r0, dat_08008a40                    @ 080089fc
-	bl sub_08015548                         @ 080089fe
+	bl f_printf                             @ 080089fe
 	b loc_080087fe                          @ 08008a02
 loc_08008a04:
 	str.w sb, [r4]                          @ 08008a04
@@ -976,7 +976,7 @@ loc_08008a0a:
 loc_08008a1e:
 	ldr r1, dat_08008a44                    @ 08008a1e
 	ldr r0, dat_08008a40                    @ 08008a20
-	bl sub_08015548                         @ 08008a22
+	bl f_printf                             @ 08008a22
 	b loc_080087fe                          @ 08008a26
 loc_08008a28:
 	mov.w r7, #-1                           @ 08008a28
@@ -1193,7 +1193,7 @@ loc_08008c08:
 	ldr r0, dat_08008e70                    @ 08008c08
 	bl sub_080111c0                         @ 08008c0a
 	ldr r0, dat_08008e70                    @ 08008c0e
-	bl sub_08013ebc                         @ 08008c10
+	bl f_chdir                              @ 08008c10
 	cmp r0, #0                              @ 08008c14
 	bne loc_08008f38                        @ 08008c16
 	adds r4, #1                             @ 08008c1a
@@ -1204,14 +1204,14 @@ loc_08008c1e:
 	mov r3, r5                              @ 08008c22
 	mov r1, r4                              @ 08008c24
 	add r0, sp, #0x220                      @ 08008c26
-	bl sub_08014438                         @ 08008c28
+	bl f_findfirst                          @ 08008c28
 	cbz r0, loc_08008c3e                    @ 08008c2c
 	b loc_08008c48                          @ 08008c2e
 loc_08008c30:
 	ldrb r3, [r4, #8]                       @ 08008c30
 	lsls r3, r3, #0x1b                      @ 08008c32
 	bmi loc_08008ec6                        @ 08008c34
-	bl sub_080143ec                         @ 08008c38
+	bl f_findnext                           @ 08008c38
 	cbnz r0, loc_08008c48                   @ 08008c3c
 loc_08008c3e:
 	ldrb r3, [r4, #9]                       @ 08008c3e
@@ -1221,7 +1221,7 @@ loc_08008c3e:
 	bne loc_08008c30                        @ 08008c46
 loc_08008c48:
 	add r0, sp, #0x220                      @ 08008c48
-	bl sub_08014334                         @ 08008c4a
+	bl f_closedir                           @ 08008c4a
 	ldr r0, dat_08008e70                    @ 08008c4e
 	bl strlen                               @ 08008c50
 	cmp r0, #1                              @ 08008c54
@@ -1234,7 +1234,7 @@ loc_08008c60:
 	movs r3, #0                             @ 08008c62
 	strb r3, [r7, #0xc]                     @ 08008c64
 	ldr r0, dat_08008e70                    @ 08008c66
-	bl sub_08013ebc                         @ 08008c68
+	bl f_chdir                              @ 08008c68
 	movs r3, #0xff                          @ 08008c6c
 	strb r3, [r6]                           @ 08008c6e
 	add.w sp, sp, #0x370                    @ 08008c70
@@ -1286,7 +1286,7 @@ loc_08008cc6:
 	strb r3, [r0, #0xc]                     @ 08008cd2
 loc_08008cd4:
 	ldr r0, dat_08008e70                    @ 08008cd4
-	bl sub_08013ebc                         @ 08008cd6
+	bl f_chdir                              @ 08008cd6
 	movs r3, #0                             @ 08008cda
 	strb r3, [r6]                           @ 08008cdc
 	b loc_08008c90                          @ 08008cde
@@ -1298,7 +1298,7 @@ loc_08008ce0:
 	mov r0, r4                              @ 08008cea
 	movs r3, #0x2f                          @ 08008cec
 	strh r3, [r0, #0xc]!                    @ 08008cee
-	bl sub_08013ebc                         @ 08008cf2
+	bl f_chdir                              @ 08008cf2
 	strb r5, [r6]                           @ 08008cf6
 	b loc_08008c90                          @ 08008cf8
 loc_08008cfa:
@@ -1331,7 +1331,7 @@ loc_08008d38:
 	ldr r0, dat_08008e70                    @ 08008d38
 	bl sub_080111c0                         @ 08008d3a
 	ldr r0, dat_08008e70                    @ 08008d3e
-	bl sub_08013ebc                         @ 08008d40
+	bl f_chdir                              @ 08008d40
 	cmp r0, #0                              @ 08008d44
 	bne loc_08008c60                        @ 08008d46
 	adds r4, #1                             @ 08008d48
@@ -1416,7 +1416,7 @@ loc_08008e02:
 	movs r5, #0                             @ 08008e0e
 	strh r3, [r0, #0xc]!                    @ 08008e10
 	str r5, [r4, #8]                        @ 08008e14
-	bl sub_08013ebc                         @ 08008e16
+	bl f_chdir                              @ 08008e16
 	strb r5, [r6]                           @ 08008e1a
 	b loc_08008c90                          @ 08008e1c
 loc_08008e1e:
@@ -1446,7 +1446,7 @@ loc_08008e4e:
 	bl sub_080111c0                         @ 08008e50
 loc_08008e54:
 	ldr r0, dat_08008e70                    @ 08008e54
-	bl sub_08013ebc                         @ 08008e56
+	bl f_chdir                              @ 08008e56
 	cmp r0, #0                              @ 08008e5a
 	bne loc_08008c60                        @ 08008e5c
 	strb r0, [r6]                           @ 08008e60
@@ -1497,7 +1497,7 @@ loc_08008e9e:
 	movs r3, #0                             @ 08008ea8
 	strb r3, [r7, #0xc]                     @ 08008eaa
 	ldr r0, dat_08008fa4                    @ 08008eac
-	bl sub_08013ebc                         @ 08008eae
+	bl f_chdir                              @ 08008eae
 	add.w sp, sp, #0x370                    @ 08008eb2
 	pop.w {r4, r5, r6, r7, r8, sb, sl, pc}  @ 08008eb6
 loc_08008eba:
@@ -1519,7 +1519,7 @@ loc_08008ec6:
 	bl siprintf                             @ 08008edc
 loc_08008ee0:
 	add r0, sp, #0x220                      @ 08008ee0
-	bl sub_08014334                         @ 08008ee2
+	bl f_closedir                           @ 08008ee2
 	ldr r0, dat_08008fa4                    @ 08008ee6
 	bl strlen                               @ 08008ee8
 	cmp r0, #1                              @ 08008eec
@@ -1563,7 +1563,7 @@ loc_08008f38:
 	movs r4, #0                             @ 08008f3a
 	ldr r0, dat_08008fa4                    @ 08008f3c
 	strb.w r4, [sb, #0xc]                   @ 08008f3e
-	bl sub_08013ebc                         @ 08008f42
+	bl f_chdir                              @ 08008f42
 	movs r3, #0xff                          @ 08008f46
 	ldr r0, dat_08008fa4                    @ 08008f48
 	strb r3, [r6]                           @ 08008f4a
@@ -4231,7 +4231,7 @@ loc_0800a71e:
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a734
 loc_0800a738:
 	mov r0, r8                              @ 0800a738
-	bl sub_08014334                         @ 0800a73a
+	bl f_closedir                           @ 0800a73a
 	movs r3, #0                             @ 0800a73e
 	str.w r3, [sb, #4]                      @ 0800a740
 	b loc_0800a4da                          @ 0800a744
@@ -4266,7 +4266,7 @@ loc_0800a746:
 	mov fp, r2                              @ 0800a796
 	mov r1, r8                              @ 0800a798
 	ldr r2, dat_0800a8b8                    @ 0800a79a
-	bl sub_08014438                         @ 0800a79c
+	bl f_findfirst                          @ 0800a79c
 	mov r7, r0                              @ 0800a7a0
 loc_0800a7a2:
 	cmp r7, #0                              @ 0800a7a2
@@ -4275,7 +4275,7 @@ loc_0800a7a2:
 	strb r3, [r5, #3]                       @ 0800a7aa
 loc_0800a7ac:
 	mov r0, fp                              @ 0800a7ac
-	bl sub_08014334                         @ 0800a7ae
+	bl f_closedir                           @ 0800a7ae
 	movs r3, #3                             @ 0800a7b2
 	strb.w r3, [r6, r4, lsl #2]             @ 0800a7b4
 	b loc_08009afe                          @ 0800a7b8
@@ -4889,7 +4889,7 @@ loc_0800ad98:
 	subs r0, #0x10                          @ 0800ada4
 	mla r0, r5, r0, sb                      @ 0800ada6
 	adds r0, #1                             @ 0800adaa
-	bl sub_080140e8                         @ 0800adac
+	bl f_lseek                              @ 0800adac
 	ldrb.w r0, [sp, #0x249]                 @ 0800adb0
 	subs r0, #0x10                          @ 0800adb4
 	mla r0, r5, r0, sb                      @ 0800adb6
@@ -5104,7 +5104,7 @@ loc_0800af9c:
 	mov r0, r1                              @ 0800af9e
 	mov fp, r1                              @ 0800afa0
 	mov r1, r8                              @ 0800afa2
-	bl sub_08014438                         @ 0800afa4
+	bl f_findfirst                          @ 0800afa4
 	mov r7, r0                              @ 0800afa8
 	b loc_0800a7a2                          @ 0800afaa
 loc_0800afae:
@@ -5305,7 +5305,7 @@ loc_0800b1d6:
 	movw r0, #0x22d                         @ 0800b1e0
 	mla r0, r0, r3, r2                      @ 0800b1e4
 	mov r1, r7                              @ 0800b1e8
-	bl sub_080140e8                         @ 0800b1ea
+	bl f_lseek                              @ 0800b1ea
 	strb r0, [r5, #3]                       @ 0800b1ee
 	ldrb.w r0, [sp, #0x249]                 @ 0800b1f0
 	b loc_0800a520                          @ 0800b1f4
@@ -5783,7 +5783,7 @@ loc_0800b6be:
 	add r3, sb                              @ 0800b6d4
 	addw r0, r3, #0x581                     @ 0800b6d6
 	mov r1, r7                              @ 0800b6da
-	bl sub_080140e8                         @ 0800b6dc
+	bl f_lseek                              @ 0800b6dc
 	cmp r0, #0                              @ 0800b6e0
 	bne loc_0800b622                        @ 0800b6e2
 	strb r0, [r5, #3]                       @ 0800b6e4
@@ -5809,14 +5809,14 @@ loc_0800b714:
 	cmp r3, #2                              @ 0800b718
 	bne loc_0800a4da                        @ 0800b71a
 	mov r0, r7                              @ 0800b71e
-	bl sub_08014334                         @ 0800b720
+	bl f_closedir                           @ 0800b720
 	ldrb.w r3, [sb, #0x47f]                 @ 0800b724
 	movs r2, #0                             @ 0800b728
 	str.w r2, [sb, #4]                      @ 0800b72a
 	cmp r3, #0                              @ 0800b72e
 	beq loc_0800a4da                        @ 0800b730
 	ldr r0, dat_0800b804                    @ 0800b734
-	bl sub_08013ebc                         @ 0800b736
+	bl f_chdir                              @ 0800b736
 	b loc_0800a4da                          @ 0800b73a
 loc_0800b73e:
 	ldr r7, dat_0800b808                    @ 0800b73e
@@ -5994,7 +5994,7 @@ loc_0800b8c4:
 	adds r0, #1                             @ 0800b8ce
 	add.w r7, sb, #0x580                    @ 0800b8d0
 	add r0, r7                              @ 0800b8d4
-	bl sub_080140e8                         @ 0800b8d6
+	bl f_lseek                              @ 0800b8d6
 	ldrb.w r0, [sp, #0x249]                 @ 0800b8da
 	b loc_0800a2ec                          @ 0800b8de
 loc_0800b8e2:
@@ -6156,7 +6156,7 @@ loc_0800ba94:
 	movs r3, #1                             @ 0800ba94
 	addw r0, sp, #0x4c4                     @ 0800ba96
 	str.w r3, [sb, #4]                      @ 0800ba9a
-	bl sub_08013ebc                         @ 0800ba9e
+	bl f_chdir                              @ 0800ba9e
 	b loc_0800a4d0                          @ 0800baa2
 loc_0800baa6:
 	ldr r2, dat_0800bbec                    @ 0800baa6
@@ -6643,7 +6643,7 @@ sub_0800be44:
 	mla r0, r0, r3, r1                      @ 0800be58
 	ldr.w r1, [r2, #7]                      @ 0800be5c
 	str r5, [sp, #4]                        @ 0800be60
-	bl sub_080140e8                         @ 0800be62
+	bl f_lseek                              @ 0800be62
 	ldr r3, [r4, #4]                        @ 0800be66
 	strb r5, [r3]                           @ 0800be68
 	ldr r3, [r4, #4]                        @ 0800be6a
@@ -6952,7 +6952,7 @@ loc_0800c0c0:
 	uxtb r7, r4                             @ 0800c0dc
 	ubfx sl, r4, #8, #8                     @ 0800c0de
 	ubfx r8, r4, #0x10, #8                  @ 0800c0e2
-	bl sub_08014334                         @ 0800c0e6
+	bl f_closedir                           @ 0800c0e6
 	lsrs r4, r4, #0x18                      @ 0800c0ea
 	b loc_0800c002                          @ 0800c0ec
 loc_0800c0ee:
@@ -7987,7 +7987,7 @@ sub_0800c914:
 	add.w r3, r3, r3, lsr #31               @ 0800c930
 	movs r2, #1                             @ 0800c934
 	bic r5, r3, #1                          @ 0800c936
-	bl sub_080136ec                         @ 0800c93a
+	bl f_mount                              @ 0800c93a
 	bl sub_08008b14                         @ 0800c93e
 	ldr.w sl, [r8]                          @ 0800c942
 	add.w r0, sl, #6                        @ 0800c946
@@ -8038,7 +8038,7 @@ loc_0800c9b2:
 	movs r3, #0                             @ 0800c9b8
 	strb r3, [r0, #0xd]                     @ 0800c9ba
 	adds r0, #0xc                           @ 0800c9bc
-	bl sub_08013ebc                         @ 0800c9be
+	bl f_chdir                              @ 0800c9be
 	ldrh.w r0, [r6, #0xf0a]                 @ 0800c9c2
 	ldr.w r1, [r8]                          @ 0800c9c6
 	sub.w r0, r0, #0xc000                   @ 0800c9ca
@@ -10285,7 +10285,7 @@ loc_0800dc02:
 	ldr r5, [sp, #0xc]                      @ 0800dc10
 	add r0, sp, #0x2c                       @ 0800dc12
 	mov r1, r5                              @ 0800dc14
-	bl sub_080140e8                         @ 0800dc16
+	bl f_lseek                              @ 0800dc16
 	ldr.w r4, [fp]                          @ 0800dc1a
 	mov r3, r5                              @ 0800dc1e
 	add r3, r4                              @ 0800dc20
@@ -10433,7 +10433,7 @@ loc_0800dd5a:
 	add.w r5, r8, r6                        @ 0800dd5a
 	mov r1, r5                              @ 0800dd5e
 	add r0, sp, #0x1c                       @ 0800dd60
-	bl sub_080140e8                         @ 0800dd62
+	bl f_lseek                              @ 0800dd62
 	add r3, sp, #8                          @ 0800dd66
 	mov.w r2, #0x4000                       @ 0800dd68
 	mov r1, r7                              @ 0800dd6c
@@ -12013,7 +12013,7 @@ sub_0800ebd8:
 	stm.w r5, {r0, r1, r2, r3}              @ 0800ebe2
 	movs r1, #0                             @ 0800ebe6
 	mov r0, r5                              @ 0800ebe8
-	bl sub_080140e8                         @ 0800ebea
+	bl f_lseek                              @ 0800ebea
 	mov r1, r4                              @ 0800ebee
 	mov.w r2, #0x100                        @ 0800ebf0
 	add r3, sp, #4                          @ 0800ebf4
@@ -12488,7 +12488,7 @@ sub_0800ef54:
 	add.w r3, r3, #0x100                    @ 0800ef88
 	mla r1, r2, r1, r3                      @ 0800ef8c
 	add r0, sp, #0x28                       @ 0800ef90
-	bl sub_080140e8                         @ 0800ef92
+	bl f_lseek                              @ 0800ef92
 	mov.w r4, #0x100                        @ 0800ef96
 loc_0800ef9a:
 	ldrb.w r3, [r6, #0x30]                  @ 0800ef9a
@@ -12543,7 +12543,7 @@ loc_0800f006:
 	ldr r3, [sp, #0x258]                    @ 0800f018
 	add r0, sp, #0x28                       @ 0800f01a
 	add r1, r3                              @ 0800f01c
-	bl sub_080140e8                         @ 0800f01e
+	bl f_lseek                              @ 0800f01e
 loc_0800f022:
 	add r3, sp, #4                          @ 0800f022
 	ldr r2, [sp, #0x25c]                    @ 0800f024
@@ -12576,7 +12576,7 @@ loc_0800f05c:
 	mov r1, r4                              @ 0800f068
 loc_0800f06a:
 	add r0, sp, #0x28                       @ 0800f06a
-	bl sub_080140e8                         @ 0800f06c
+	bl f_lseek                              @ 0800f06c
 	b loc_0800ef9a                          @ 0800f070
 loc_0800f072:
 	ldr r3, dat_0800f0f4                    @ 0800f072
@@ -12603,7 +12603,7 @@ loc_0800f072:
 loc_0800f0a8:
 	add r1, r3                              @ 0800f0a8
 	add r0, sp, #0x28                       @ 0800f0aa
-	bl sub_080140e8                         @ 0800f0ac
+	bl f_lseek                              @ 0800f0ac
 	add r3, sp, #4                          @ 0800f0b0
 	ldr r2, [sp, #0x25c]                    @ 0800f0b2
 	ldr r1, [sp, #0x254]                    @ 0800f0b4
@@ -12619,7 +12619,7 @@ loc_0800f0c8:
 	add.w r1, r4, #0x100                    @ 0800f0ca
 	add r1, r3                              @ 0800f0ce
 	add r0, sp, #0x28                       @ 0800f0d0
-	bl sub_080140e8                         @ 0800f0d2
+	bl f_lseek                              @ 0800f0d2
 	b loc_0800f022                          @ 0800f0d6
 loc_0800f0d8:
 	subs r1, #1                             @ 0800f0d8
@@ -12670,7 +12670,7 @@ sub_0800f100:
 	add.w r3, r3, #0x100                    @ 0800f12e
 	mla r1, r2, r1, r3                      @ 0800f132
 	add r0, sp, #0x20                       @ 0800f136
-	bl sub_080140e8                         @ 0800f138
+	bl f_lseek                              @ 0800f138
 	mov.w r4, #0x100                        @ 0800f13c
 loc_0800f140:
 	ldrb.w r3, [r5, #0x30]                  @ 0800f140
@@ -12725,7 +12725,7 @@ loc_0800f1a8:
 loc_0800f1bc:
 	add r1, r3                              @ 0800f1bc
 	add r0, sp, #0x20                       @ 0800f1be
-	bl sub_080140e8                         @ 0800f1c0
+	bl f_lseek                              @ 0800f1c0
 loc_0800f1c4:
 	add r3, sp, #4                          @ 0800f1c4
 	ldr r2, [sp, #0x254]                    @ 0800f1c6
@@ -12756,7 +12756,7 @@ loc_0800f1f8:
 	mov r1, r4                              @ 0800f204
 loc_0800f206:
 	add r0, sp, #0x20                       @ 0800f206
-	bl sub_080140e8                         @ 0800f208
+	bl f_lseek                              @ 0800f208
 	b loc_0800f140                          @ 0800f20c
 loc_0800f20e:
 	ldr r3, dat_0800f274                    @ 0800f20e
@@ -12791,7 +12791,7 @@ loc_0800f254:
 	add.w r1, r4, #0x100                    @ 0800f256
 	add r1, r3                              @ 0800f25a
 	add r0, sp, #0x20                       @ 0800f25c
-	bl sub_080140e8                         @ 0800f25e
+	bl f_lseek                              @ 0800f25e
 	b loc_0800f1c4                          @ 0800f262
 loc_0800f264:
 	mov.w r1, #0x100                        @ 0800f264
@@ -12827,7 +12827,7 @@ sub_0800f27c:
 	ldr r4, dat_0800f578                    @ 0800f294
 	mov.w r1, #0x100                        @ 0800f296
 	add r0, sp, #0x260                      @ 0800f29a
-	bl sub_080140e8                         @ 0800f29c
+	bl f_lseek                              @ 0800f29c
 	mov r1, r4                              @ 0800f2a0
 	add r3, sp, #0x23c                      @ 0800f2a2
 	mov.w r2, #0x100                        @ 0800f2a4
@@ -12868,7 +12868,7 @@ loc_0800f2f0:
 	str r3, [r5, #0xc]                      @ 0800f302
 	strb.w r4, [sp, #0x23b]                 @ 0800f304
 	str r6, [r5, #0x20]                     @ 0800f308
-	bl sub_080140e8                         @ 0800f30a
+	bl f_lseek                              @ 0800f30a
 	add r3, sp, #0x23c                      @ 0800f30e
 	mov r2, r6                              @ 0800f310
 	addw r1, sp, #0x23b                     @ 0800f312
@@ -18163,149 +18163,149 @@ dat_08011cd0:
 	.word 0x40023800                         @ 08011cd0
 
 	.thumb_func
-	.global sub_08011cd4
-	.type sub_08011cd4, %function
-sub_08011cd4:
+	.global TM_FATFS_SPI_FLASH_disk_status
+	.type TM_FATFS_SPI_FLASH_disk_status, %function
+TM_FATFS_SPI_FLASH_disk_status:
 	movs r0, #1                             @ 08011cd4
 	bx lr                                   @ 08011cd6
 
 	.thumb_func
-	.global sub_08011cd8
-	.type sub_08011cd8, %function
-sub_08011cd8:
+	.global TM_FATFS_SPI_FLASH_disk_ioctl
+	.type TM_FATFS_SPI_FLASH_disk_ioctl, %function
+TM_FATFS_SPI_FLASH_disk_ioctl:
 	movs r0, #1                             @ 08011cd8
 	bx lr                                   @ 08011cda
 
 	.thumb_func
-	.global sub_08011cdc
-	.type sub_08011cdc, %function
-sub_08011cdc:
+	.global TM_FATFS_SPI_FLASH_disk_write
+	.type TM_FATFS_SPI_FLASH_disk_write, %function
+TM_FATFS_SPI_FLASH_disk_write:
 	movs r0, #1                             @ 08011cdc
 	bx lr                                   @ 08011cde
 
 	.thumb_func
-	.global sub_08011ce0
-	.type sub_08011ce0, %function
-sub_08011ce0:
+	.global TM_FATFS_SDRAM_disk_write
+	.type TM_FATFS_SDRAM_disk_write, %function
+TM_FATFS_SDRAM_disk_write:
 	movs r0, #1                             @ 08011ce0
 	bx lr                                   @ 08011ce2
 
 	.thumb_func
-	.global sub_08011ce4
-	.type sub_08011ce4, %function
-sub_08011ce4:
+	.global TM_FATFS_SD_SDIO_disk_read_weak
+	.type TM_FATFS_SD_SDIO_disk_read_weak, %function
+TM_FATFS_SD_SDIO_disk_read_weak:
 	movs r0, #1                             @ 08011ce4
 	bx lr                                   @ 08011ce6
 
 	.thumb_func
-	.global sub_08011ce8
-	.type sub_08011ce8, %function
-sub_08011ce8:
+	.global TM_FATFS_USB_disk_read
+	.type TM_FATFS_USB_disk_read, %function
+TM_FATFS_USB_disk_read:
 	movs r0, #1                             @ 08011ce8
 	bx lr                                   @ 08011cea
 
 	.thumb_func
-	.global sub_08011cec
-	.type sub_08011cec, %function
-sub_08011cec:
+	.global TM_FATFS_SDRAM_disk_read
+	.type TM_FATFS_SDRAM_disk_read, %function
+TM_FATFS_SDRAM_disk_read:
 	movs r0, #1                             @ 08011cec
 	bx lr                                   @ 08011cee
 
 	.thumb_func
-	.global sub_08011cf0
-	.type sub_08011cf0, %function
-sub_08011cf0:
+	.global TM_FATFS_SPI_FLASH_disk_read
+	.type TM_FATFS_SPI_FLASH_disk_read, %function
+TM_FATFS_SPI_FLASH_disk_read:
 	movs r0, #1                             @ 08011cf0
 	bx lr                                   @ 08011cf2
 
 	.thumb_func
-	.global sub_08011cf4
-	.type sub_08011cf4, %function
-sub_08011cf4:
+	.global TM_FATFS_SD_SDIO_disk_write_weak
+	.type TM_FATFS_SD_SDIO_disk_write_weak, %function
+TM_FATFS_SD_SDIO_disk_write_weak:
 	movs r0, #1                             @ 08011cf4
 	bx lr                                   @ 08011cf6
 
 	.thumb_func
-	.global sub_08011cf8
-	.type sub_08011cf8, %function
-sub_08011cf8:
+	.global TM_FATFS_USB_disk_write
+	.type TM_FATFS_USB_disk_write, %function
+TM_FATFS_USB_disk_write:
 	movs r0, #1                             @ 08011cf8
 	bx lr                                   @ 08011cfa
 
 	.thumb_func
-	.global sub_08011cfc
-	.type sub_08011cfc, %function
-sub_08011cfc:
+	.global TM_FATFS_SD_SDIO_disk_ioctl_weak
+	.type TM_FATFS_SD_SDIO_disk_ioctl_weak, %function
+TM_FATFS_SD_SDIO_disk_ioctl_weak:
 	movs r0, #1                             @ 08011cfc
 	bx lr                                   @ 08011cfe
 
 	.thumb_func
-	.global sub_08011d00
-	.type sub_08011d00, %function
-sub_08011d00:
+	.global TM_FATFS_USB_disk_ioctl
+	.type TM_FATFS_USB_disk_ioctl, %function
+TM_FATFS_USB_disk_ioctl:
 	movs r0, #1                             @ 08011d00
 	bx lr                                   @ 08011d02
 
 	.thumb_func
-	.global sub_08011d04
-	.type sub_08011d04, %function
-sub_08011d04:
+	.global TM_FATFS_SDRAM_disk_ioctl
+	.type TM_FATFS_SDRAM_disk_ioctl, %function
+TM_FATFS_SDRAM_disk_ioctl:
 	movs r0, #1                             @ 08011d04
 	bx lr                                   @ 08011d06
 
 	.thumb_func
-	.global sub_08011d08
-	.type sub_08011d08, %function
-sub_08011d08:
+	.global TM_FATFS_SD_SDIO_disk_initialize_weak
+	.type TM_FATFS_SD_SDIO_disk_initialize_weak, %function
+TM_FATFS_SD_SDIO_disk_initialize_weak:
 	movs r0, #1                             @ 08011d08
 	bx lr                                   @ 08011d0a
 
 	.thumb_func
-	.global sub_08011d0c
-	.type sub_08011d0c, %function
-sub_08011d0c:
+	.global TM_FATFS_USB_disk_initialize
+	.type TM_FATFS_USB_disk_initialize, %function
+TM_FATFS_USB_disk_initialize:
 	movs r0, #1                             @ 08011d0c
 	bx lr                                   @ 08011d0e
 
 	.thumb_func
-	.global sub_08011d10
-	.type sub_08011d10, %function
-sub_08011d10:
+	.global TM_FATFS_SDRAM_disk_initialize
+	.type TM_FATFS_SDRAM_disk_initialize, %function
+TM_FATFS_SDRAM_disk_initialize:
 	movs r0, #1                             @ 08011d10
 	bx lr                                   @ 08011d12
 
 	.thumb_func
-	.global sub_08011d14
-	.type sub_08011d14, %function
-sub_08011d14:
+	.global TM_FATFS_SPI_FLASH_disk_initialize
+	.type TM_FATFS_SPI_FLASH_disk_initialize, %function
+TM_FATFS_SPI_FLASH_disk_initialize:
 	movs r0, #1                             @ 08011d14
 	bx lr                                   @ 08011d16
 
 	.thumb_func
-	.global sub_08011d18
-	.type sub_08011d18, %function
-sub_08011d18:
+	.global TM_FATFS_SD_SDIO_disk_status_weak
+	.type TM_FATFS_SD_SDIO_disk_status_weak, %function
+TM_FATFS_SD_SDIO_disk_status_weak:
 	movs r0, #1                             @ 08011d18
 	bx lr                                   @ 08011d1a
 
 	.thumb_func
-	.global sub_08011d1c
-	.type sub_08011d1c, %function
-sub_08011d1c:
+	.global TM_FATFS_USB_disk_status
+	.type TM_FATFS_USB_disk_status, %function
+TM_FATFS_USB_disk_status:
 	movs r0, #1                             @ 08011d1c
 	bx lr                                   @ 08011d1e
 
 	.thumb_func
-	.global sub_08011d20
-	.type sub_08011d20, %function
-sub_08011d20:
+	.global TM_FATFS_SDRAM_disk_status
+	.type TM_FATFS_SDRAM_disk_status, %function
+TM_FATFS_SDRAM_disk_status:
 	movs r0, #1                             @ 08011d20
 	bx lr                                   @ 08011d22
 
 	.thumb_func
-	.global disk_register
-	.type disk_register, %function
-disk_register:
+	.global TM_FATFS_AddDriver
+	.type TM_FATFS_AddDriver, %function
+TM_FATFS_AddDriver:
 	subs r3, r1, #7                         @ 08011d24
 	cmp r3, #1                              @ 08011d26
 	bhi loc_08011d4c                        @ 08011d28
@@ -18448,9 +18448,9 @@ dat_08011dfc:
 	.word 0x20006854                         @ 08011dfc
 
 	.thumb_func
-	.global get_fattime
-	.type get_fattime, %function
-get_fattime:
+	.global get_fattime_weak
+	.type get_fattime_weak, %function
+get_fattime_weak:
 	ldr r0, dat_08011e04                    @ 08011e00
 	bx lr                                   @ 08011e02
 	.balign 4
@@ -18459,37 +18459,37 @@ dat_08011e04:
 	.word 0x42fc0000                         @ 08011e04
 
 	.thumb_func
-	.global sub_08011e08
-	.type sub_08011e08, %function
-sub_08011e08:
+	.global TM_FATFS_SD_disk_initialize
+	.type TM_FATFS_SD_disk_initialize, %function
+TM_FATFS_SD_disk_initialize:
 	movs r0, #1                             @ 08011e08
 	bx lr                                   @ 08011e0a
 
 	.thumb_func
-	.global sub_08011e0c
-	.type sub_08011e0c, %function
-sub_08011e0c:
+	.global TM_FATFS_SD_disk_status
+	.type TM_FATFS_SD_disk_status, %function
+TM_FATFS_SD_disk_status:
 	movs r0, #1                             @ 08011e0c
 	bx lr                                   @ 08011e0e
 
 	.thumb_func
-	.global sub_08011e10
-	.type sub_08011e10, %function
-sub_08011e10:
+	.global TM_FATFS_SD_disk_ioctl
+	.type TM_FATFS_SD_disk_ioctl, %function
+TM_FATFS_SD_disk_ioctl:
 	movs r0, #1                             @ 08011e10
 	bx lr                                   @ 08011e12
 
 	.thumb_func
-	.global sub_08011e14
-	.type sub_08011e14, %function
-sub_08011e14:
+	.global TM_FATFS_SD_disk_read
+	.type TM_FATFS_SD_disk_read, %function
+TM_FATFS_SD_disk_read:
 	movs r0, #1                             @ 08011e14
 	bx lr                                   @ 08011e16
 
 	.thumb_func
-	.global sub_08011e18
-	.type sub_08011e18, %function
-sub_08011e18:
+	.global TM_FATFS_SD_disk_write
+	.type TM_FATFS_SD_disk_write, %function
+TM_FATFS_SD_disk_write:
 	movs r0, #1                             @ 08011e18
 	bx lr                                   @ 08011e1a
 
@@ -18639,9 +18639,9 @@ dat_08011f18:
 	.word 0x2000e8e8                         @ 08011f18
 
 	.thumb_func
-	.global sub_08011f1c
-	.type sub_08011f1c, %function
-sub_08011f1c:
+	.global pattern_matching
+	.type pattern_matching, %function
+pattern_matching:
 	push.w {r3, r4, r5, r6, r7, r8, sb, lr} @ 08011f1c
 	mov r7, r0                              @ 08011f20
 	ldr r0, dat_08012000                    @ 08011f22
@@ -18736,7 +18736,7 @@ loc_08011fd0:
 	cmp r1, #0x2a                           @ 08011fe2
 	beq loc_08011fd0                        @ 08011fe4
 	mov r1, r4                              @ 08011fe6
-	bl sub_08011f1c                         @ 08011fe8
+	bl pattern_matching                     @ 08011fe8
 	cmp r0, #0                              @ 08011fec
 	bne loc_08011fb6                        @ 08011fee
 	ldrb r3, [r4]                           @ 08011ff0
@@ -18840,9 +18840,9 @@ loc_08012076:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08012098
-	.type sub_08012098, %function
-sub_08012098:
+	.global tchar2uni
+	.type tchar2uni, %function
+tchar2uni:
 	push {r3, r4, r5, lr}                   @ 08012098
 	ldr r3, [r0]                            @ 0801209a
 	mov r5, r0                              @ 0801209c
@@ -18854,7 +18854,7 @@ loc_080120a4:
 	pop {r3, r4, r5, pc}                    @ 080120a6
 loc_080120a8:
 	movw r1, #0x352                         @ 080120a8
-	bl sub_08015848                         @ 080120ac
+	bl ff_oem2uni                           @ 080120ac
 	cmp r0, #0                              @ 080120b0
 	bne loc_080120a4                        @ 080120b2
 	mov.w r0, #-1                           @ 080120b4
@@ -18862,9 +18862,9 @@ loc_080120a8:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_080120bc
-	.type sub_080120bc, %function
-sub_080120bc:
+	.global mem_cpy
+	.type mem_cpy, %function
+mem_cpy:
 	add r2, r1                              @ 080120bc
 	subs r0, #1                             @ 080120be
 loc_080120c0:
@@ -18951,9 +18951,9 @@ loc_0801214e:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08012154
-	.type sub_08012154, %function
-sub_08012154:
+	.global sync_fs
+	.type sync_fs, %function
+sync_fs:
 	push {r3, r4, r5, r6, r7, lr}           @ 08012154
 	ldrb r3, [r0, #3]                       @ 08012156
 	mov r5, r0                              @ 08012158
@@ -19031,9 +19031,9 @@ loc_08012190:
 	b loc_08012162                          @ 08012212
 
 	.thumb_func
-	.global sub_08012214
-	.type sub_08012214, %function
-sub_08012214:
+	.global check_fs
+	.type check_fs, %function
+check_fs:
 	movs r2, #0                             @ 08012214
 	mov.w r3, #-1                           @ 08012216
 	push {r4, lr}                           @ 0801221a
@@ -19162,7 +19162,7 @@ loc_08012316:
 loc_0801231c:
 	movs r1, #0                             @ 0801231c
 	mov r0, r7                              @ 0801231e
-	bl sub_08012214                         @ 08012320
+	bl check_fs                             @ 08012320
 	cmp r0, #2                              @ 08012324
 	beq loc_08012336                        @ 08012326
 	cmp r0, #4                              @ 08012328
@@ -19209,7 +19209,7 @@ loc_0801237a:
 loc_0801237e:
 	mov r1, r5                              @ 0801237e
 	mov r0, r7                              @ 08012380
-	bl sub_08012214                         @ 08012382
+	bl check_fs                             @ 08012382
 	cmp r0, #1                              @ 08012386
 	bhi loc_0801236e                        @ 08012388
 loc_0801238a:
@@ -19557,9 +19557,9 @@ loc_080126fc:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08012708
-	.type sub_08012708, %function
-sub_08012708:
+	.global get_fat
+	.type get_fat, %function
+get_fat:
 	cmp r1, #1                              @ 08012708
 	bls loc_08012740                        @ 0801270a
 	ldr r2, [r0, #0x1c]                     @ 0801270c
@@ -19643,9 +19643,9 @@ loc_08012796:
 	pop {r3, r4, r5, r6, r7, pc}            @ 080127ca
 
 	.thumb_func
-	.global sub_080127cc
-	.type sub_080127cc, %function
-sub_080127cc:
+	.global dir_sdi
+	.type dir_sdi, %function
+dir_sdi:
 	cmp.w r1, #0x200000                     @ 080127cc
 	blo loc_080127d6                        @ 080127d0
 	movs r0, #2                             @ 080127d2
@@ -19689,7 +19689,7 @@ loc_0801280c:
 	ldr r0, [r5]                            @ 0801281a
 	subs r4, r4, r6                         @ 0801281c
 loc_0801281e:
-	bl sub_08012708                         @ 0801281e
+	bl get_fat                              @ 0801281e
 	adds r3, r0, #1                         @ 08012822
 	mov r1, r0                              @ 08012824
 	bne loc_0801280c                        @ 08012826
@@ -19729,9 +19729,9 @@ loc_08012870:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global remove_chain
-	.type remove_chain, %function
-remove_chain:
+	.global create_chain
+	.type create_chain, %function
+create_chain:
 	push.w {r4, r5, r6, r7, r8, lr}         @ 08012878
 	mov r7, r0                              @ 0801287c
 	mov r8, r1                              @ 0801287e
@@ -19768,7 +19768,7 @@ loc_080128a8:
 loc_080128b4:
 	mov r1, r4                              @ 080128b4
 	ldr r0, [r7]                            @ 080128b6
-	bl sub_08012708                         @ 080128b8
+	bl get_fat                              @ 080128b8
 	cmp r0, #0                              @ 080128bc
 	bne loc_0801289a                        @ 080128be
 loc_080128c0:
@@ -19790,7 +19790,7 @@ loc_080128d8:
 	pop.w {r4, r5, r6, r7, r8, pc}          @ 080128da
 loc_080128de:
 	mov r0, r6                              @ 080128de
-	bl sub_08012708                         @ 080128e0
+	bl get_fat                              @ 080128e0
 	cmp r0, #1                              @ 080128e4
 	bls loc_080128ca                        @ 080128e6
 	adds r2, r0, #1                         @ 080128e8
@@ -19807,7 +19807,7 @@ loc_080128de:
 	movls r4, #2                            @ 08012900
 	mov r1, r4                              @ 08012902
 	ldr r0, [r7]                            @ 08012904
-	bl sub_08012708                         @ 08012906
+	bl get_fat                              @ 08012906
 	cmp r0, #1                              @ 0801290a
 	beq loc_080128ca                        @ 0801290c
 	adds r3, r0, #1                         @ 0801290e
@@ -19871,9 +19871,9 @@ loc_08012984:
 	b loc_08012896                          @ 08012986
 
 	.thumb_func
-	.global create_chain
-	.type create_chain, %function
-create_chain:
+	.global remove_chain
+	.type remove_chain, %function
+remove_chain:
 	cmp r1, #1                              @ 08012988
 	bls loc_0801299e                        @ 0801298a
 	push {r3, r4, r5, r6, r7, lr}           @ 0801298c
@@ -19928,7 +19928,7 @@ loc_080129e4:
 	mov r5, r4                              @ 080129ea
 loc_080129ec:
 	mov r1, r5                              @ 080129ec
-	bl sub_08012708                         @ 080129ee
+	bl get_fat                              @ 080129ee
 	mov r4, r0                              @ 080129f2
 	cbz r0, loc_08012a10                    @ 080129f4
 	cmp r0, #1                              @ 080129f6
@@ -19951,9 +19951,9 @@ loc_08012a10:
 	pop {r3, r4, r5, r6, r7, pc}            @ 08012a12
 
 	.thumb_func
-	.global dir_next
-	.type dir_next, %function
-dir_next:
+	.global dir_clear
+	.type dir_clear, %function
+dir_clear:
 	push.w {r3, r4, r5, r6, r7, r8, sb, lr} @ 08012a14
 	ldrb r3, [r0, #3]                       @ 08012a18
 	mov r6, r0                              @ 08012a1a
@@ -20068,9 +20068,9 @@ loc_08012aea:
 	pop.w {r3, r4, r5, r6, r7, r8, sb, pc}  @ 08012af4
 
 	.thumb_func
-	.global dir_read
-	.type dir_read, %function
-dir_read:
+	.global dir_next
+	.type dir_next, %function
+dir_next:
 	ldr r3, [r0, #0x1c]                     @ 08012af8
 	cbnz r3, loc_08012b00                   @ 08012afa
 	movs r0, #4                             @ 08012afc
@@ -20104,7 +20104,7 @@ loc_08012b18:
 	bne loc_08012b94                        @ 08012b38
 	mov r0, r2                              @ 08012b3a
 	str r2, [sp, #4]                        @ 08012b3c
-	bl sub_08012708                         @ 08012b3e
+	bl get_fat                              @ 08012b3e
 	cmp r0, #1                              @ 08012b42
 	mov sb, r0                              @ 08012b44
 	ldr r2, [sp, #4]                        @ 08012b46
@@ -20127,7 +20127,7 @@ loc_08012b60:
 	beq loc_08012bae                        @ 08012b68
 	mov r1, r0                              @ 08012b6a
 	mov r0, r2                              @ 08012b6c
-	bl dir_next                             @ 08012b6e
+	bl dir_clear                            @ 08012b6e
 	cbnz r0, loc_08012bae                   @ 08012b72
 	ldr r2, [sp, #4]                        @ 08012b74
 	ldr r3, [r2, #0x1c]                     @ 08012b76
@@ -20164,7 +20164,7 @@ loc_08012bb2:
 	ldr r1, [r4, #0x18]                     @ 08012bb2
 	str r2, [sp, #4]                        @ 08012bb4
 	mov r0, r4                              @ 08012bb6
-	bl remove_chain                         @ 08012bb8
+	bl create_chain                         @ 08012bb8
 	ldr r2, [sp, #4]                        @ 08012bbc
 	mov sb, r0                              @ 08012bbe
 	cmp r0, #0                              @ 08012bc0
@@ -20173,15 +20173,15 @@ loc_08012bb2:
 	b loc_08012b12                          @ 08012bc6
 
 	.thumb_func
-	.global sub_08012bc8
-	.type sub_08012bc8, %function
-sub_08012bc8:
+	.global dir_alloc
+	.type dir_alloc, %function
+dir_alloc:
 	push {r3, r4, r5, r6, r7, lr}           @ 08012bc8
 	mov r7, r1                              @ 08012bca
 	movs r1, #0                             @ 08012bcc
 	mov r4, r0                              @ 08012bce
 	ldr r6, [r0]                            @ 08012bd0
-	bl sub_080127cc                         @ 08012bd2
+	bl dir_sdi                              @ 08012bd2
 	mov r3, r0                              @ 08012bd6
 	cbnz r0, loc_08012c0e                   @ 08012bd8
 	mov r5, r0                              @ 08012bda
@@ -20189,7 +20189,7 @@ sub_08012bc8:
 loc_08012bde:
 	mov r5, r3                              @ 08012bde
 loc_08012be0:
-	bl dir_read                             @ 08012be0
+	bl dir_next                             @ 08012be0
 	mov r3, r0                              @ 08012be4
 	cbnz r0, loc_08012c0e                   @ 08012be6
 loc_08012be8:
@@ -20220,9 +20220,9 @@ loc_08012c0e:
 	pop {r3, r4, r5, r6, r7, pc}            @ 08012c16
 
 	.thumb_func
-	.global sub_08012c18
-	.type sub_08012c18, %function
-sub_08012c18:
+	.global dir_read
+	.type dir_read, %function
+dir_read:
 	push.w {r3, r4, r5, r6, r7, r8, sb, sl, fp, lr}@ 08012c18
 	mov.w r8, #0xff                         @ 08012c1c
 	mov r4, r0                              @ 08012c20
@@ -20236,7 +20236,7 @@ loc_08012c2c:
 loc_08012c2e:
 	movs r1, #0                             @ 08012c2e
 	mov r0, r4                              @ 08012c30
-	bl dir_read                             @ 08012c32
+	bl dir_next                             @ 08012c32
 	cmp r0, #0                              @ 08012c36
 	bne loc_08012cf8                        @ 08012c38
 loc_08012c3a:
@@ -20378,7 +20378,7 @@ dir_remove:
 	ldr r5, [r0]                            @ 08012d5a
 	ldr r6, [r0, #0x14]                     @ 08012d5c
 	beq loc_08012d6e                        @ 08012d5e
-	bl sub_080127cc                         @ 08012d60
+	bl dir_sdi                              @ 08012d60
 	mov r3, r0                              @ 08012d64
 	cbz r0, loc_08012d6e                    @ 08012d66
 loc_08012d68:
@@ -20396,7 +20396,7 @@ loc_08012d76:
 	cmp r6, r2                              @ 08012d80
 	mov r0, r4                              @ 08012d82
 	bls loc_08012d68                        @ 08012d84
-	bl dir_read                             @ 08012d86
+	bl dir_next                             @ 08012d86
 	mov r3, r0                              @ 08012d8a
 	cbnz r0, loc_08012d9e                   @ 08012d8c
 loc_08012d8e:
@@ -20424,7 +20424,7 @@ dir_find:
 	sub sp, #0x14                           @ 08012db2
 	mov r6, r0                              @ 08012db4
 	ldr r7, [r0]                            @ 08012db6
-	bl sub_080127cc                         @ 08012db8
+	bl dir_sdi                              @ 08012db8
 	cmp r0, #0                              @ 08012dbc
 	bne loc_08012e6c                        @ 08012dbe
 	mov.w r3, #-1                           @ 08012dc0
@@ -20442,7 +20442,7 @@ loc_08012dd4:
 loc_08012ddc:
 	movs r1, #0                             @ 08012ddc
 	mov r0, r6                              @ 08012dde
-	bl dir_read                             @ 08012de0
+	bl dir_next                             @ 08012de0
 	cmp r0, #0                              @ 08012de4
 	bne loc_08012e6c                        @ 08012de6
 loc_08012de8:
@@ -20537,11 +20537,11 @@ loc_08012e8a:
 loc_08012ebe:
 	cmp.w sl, #0xfe                         @ 08012ebe
 	bhi loc_08012f04                        @ 08012ec2
-	bl sub_08015870                         @ 08012ec4
+	bl ff_wtoupper                          @ 08012ec4
 	ldr r3, [sp]                            @ 08012ec8
 	mov r6, r0                              @ 08012eca
 	ldrh.w r0, [r3, sl, lsl #1]             @ 08012ecc
-	bl sub_08015870                         @ 08012ed0
+	bl ff_wtoupper                          @ 08012ed0
 	cmp r6, r0                              @ 08012ed4
 	bne loc_08012f04                        @ 08012ed6
 	mov r3, sb                              @ 08012ed8
@@ -20635,7 +20635,7 @@ loc_08012f7e:
 	add r0, sp, #0x14                       @ 08012f7e
 	str r5, [sp, #0x14]                     @ 08012f80
 	ldr r6, [r3, #0xc]                      @ 08012f82
-	bl sub_08012098                         @ 08012f84
+	bl tchar2uni                            @ 08012f84
 	adds r5, r0, #1                         @ 08012f88
 	mov.w r4, #0                            @ 08012f8a
 	beq loc_08012fda                        @ 08012f8e
@@ -20671,7 +20671,7 @@ loc_08012fc4:
 	bhi loc_08012fda                        @ 08012fc6
 	strh.w r0, [r6, r4, lsl #1]             @ 08012fc8
 	add r0, sp, #0x14                       @ 08012fcc
-	bl sub_08012098                         @ 08012fce
+	bl tchar2uni                            @ 08012fce
 	adds r5, r0, #1                         @ 08012fd2
 	add.w r4, r4, #1                        @ 08012fd4
 	bne loc_08012f90                        @ 08012fd8
@@ -20697,7 +20697,7 @@ loc_08012ffa:
 	strb.w r3, [r8, #0x2f]                  @ 08012ffc
 	mov r0, r8                              @ 08013000
 	movs r1, #0                             @ 08013002
-	bl sub_080127cc                         @ 08013004
+	bl dir_sdi                              @ 08013004
 	add sp, #0x1c                           @ 08013008
 	pop.w {r4, r5, r6, r7, r8, sb, sl, fp, pc}@ 0801300a
 loc_0801300e:
@@ -20963,7 +20963,7 @@ loc_08013258:
 	uxtb.w r3, lr                           @ 08013262
 	str r2, [sp, #0xc]                      @ 08013266
 	str r3, [sp, #4]                        @ 08013268
-	bl sub_080157fc                         @ 0801326a
+	bl ff_uni2oem                           @ 0801326a
 	tst.w r0, #0x80                         @ 0801326e
 	ldr r3, [sp, #8]                        @ 08013272
 	ldr r2, [sp, #0xc]                      @ 08013274
@@ -21066,7 +21066,7 @@ loc_08013330:
 	mov r4, r0                              @ 08013336
 	mov r1, r5                              @ 08013338
 	add r0, sp, #0x14                       @ 0801333a
-	bl sub_080120bc                         @ 0801333c
+	bl mem_cpy                              @ 0801333c
 	ldrb.w r3, [sp, #0x1f]                  @ 08013340
 	lsls r2, r3, #0x1f                      @ 08013344
 	bpl loc_08013432                        @ 08013346
@@ -21076,7 +21076,7 @@ loc_08013330:
 	add r1, sp, #0x14                       @ 08013350
 	mov r0, r5                              @ 08013352
 	mov.w sb, #1                            @ 08013354
-	bl sub_080120bc                         @ 08013358
+	bl mem_cpy                              @ 08013358
 	mov.w r8, #0x7e                         @ 0801335c
 	mov r3, sb                              @ 08013360
 loc_08013362:
@@ -21134,7 +21134,7 @@ loc_080133ae:
 	add r1, sp, #0x14                       @ 080133e0
 	mov r0, r5                              @ 080133e2
 	ldr.w sl, [r6, #0xc]                    @ 080133e4
-	bl sub_080120bc                         @ 080133e8
+	bl mem_cpy                              @ 080133e8
 	cmp.w sb, #5                            @ 080133ec
 	bls loc_08013420                        @ 080133f0
 	sub.w lr, sl, #2                        @ 080133f2
@@ -21172,7 +21172,7 @@ loc_08013432:
 	lsr.w r8, r3, #2                        @ 0801343e
 	add.w r1, r8, #1                        @ 08013442
 	mov r0, r4                              @ 08013446
-	bl sub_08012bc8                         @ 08013448
+	bl dir_alloc                            @ 08013448
 	cmp r0, #0                              @ 0801344c
 	bne loc_08013576                        @ 0801344e
 	cmp.w r8, #0                            @ 08013452
@@ -21180,7 +21180,7 @@ loc_08013432:
 	ldr r1, [r4, #0x14]                     @ 08013458
 	mov r0, r4                              @ 0801345a
 	sub.w r1, r1, r8, lsl #5                @ 0801345c
-	bl sub_080127cc                         @ 08013460
+	bl dir_sdi                              @ 08013460
 	cmp r0, #0                              @ 08013464
 	bne loc_08013576                        @ 08013466
 	mov r3, r0                              @ 0801346a
@@ -21259,7 +21259,7 @@ loc_0801351a:
 	movs r1, #0                             @ 08013520
 	strb r3, [r6, #3]                       @ 08013522
 	mov r0, r4                              @ 08013524
-	bl dir_read                             @ 08013526
+	bl dir_next                             @ 08013526
 	cbnz r0, loc_08013576                   @ 0801352a
 	subs.w r8, r8, #1                       @ 0801352c
 	bne loc_0801348e                        @ 08013530
@@ -21268,7 +21268,7 @@ loc_0801351a:
 loc_08013536:
 	movs r1, #1                             @ 08013536
 	mov r0, r4                              @ 08013538
-	bl sub_08012bc8                         @ 0801353a
+	bl dir_alloc                            @ 0801353a
 	cbnz r0, loc_08013576                   @ 0801353e
 loc_08013540:
 	ldr r1, [r4, #0x1c]                     @ 08013540
@@ -21285,7 +21285,7 @@ loc_08013552:
 	mov r1, r5                              @ 0801355a
 	movs r2, #0xb                           @ 0801355c
 	ldr r0, [r4, #0x20]                     @ 0801355e
-	bl sub_080120bc                         @ 08013560
+	bl mem_cpy                              @ 08013560
 	ldrb.w r3, [r4, #0x2f]                  @ 08013564
 	ldr r1, [r4, #0x20]                     @ 08013568
 	and r3, r3, #0x18                       @ 0801356a
@@ -21311,9 +21311,9 @@ dat_08013588:
 	.word dat_0801e4e4                       @ 08013588
 
 	.thumb_func
-	.global sub_0801358c
-	.type sub_0801358c, %function
-sub_0801358c:
+	.global get_fileinfo
+	.type get_fileinfo, %function
+get_fileinfo:
 	push.w {r3, r4, r5, r6, r7, r8, sb, lr} @ 0801358c
 	movs r4, #0                             @ 08013590
 	ldr r6, [r0]                            @ 08013592
@@ -21346,7 +21346,7 @@ loc_080135b2:
 loc_080135c8:
 	orr.w r0, r0, sb, lsl #16               @ 080135c8
 	movw r1, #0x352                         @ 080135cc
-	bl sub_080157fc                         @ 080135d0
+	bl ff_uni2oem                           @ 080135d0
 	cmp r0, #0xff                           @ 080135d4
 	rsb.w r3, r5, #0xff                     @ 080135d6
 	bls loc_080136b0                        @ 080135da
@@ -21486,9 +21486,9 @@ loc_080136dc:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_080136ec
-	.type sub_080136ec, %function
-sub_080136ec:
+	.global f_mount
+	.type f_mount, %function
+f_mount:
 	push {r4, r5, r6, r7, lr}               @ 080136ec
 	sub sp, #0x14                           @ 080136ee
 	add r3, sp, #0x10                       @ 080136f0
@@ -21496,7 +21496,6 @@ sub_080136ec:
 	str r1, [r3, #-0x4]!                    @ 080136f4
 	mov r0, r3                              @ 080136f8
 	str r1, [sp]                            @ 080136fa
-f_mount:
 	mov r7, r2                              @ 080136fc
 	bl get_ldnumber                         @ 080136fe
 	cmp r0, #0                              @ 08013702
@@ -21741,7 +21740,7 @@ loc_080138fc:
 	mov r6, r3                              @ 08013900
 loc_08013902:
 	ldr r0, [r5]                            @ 08013902
-	bl sub_08012708                         @ 08013904
+	bl get_fat                              @ 08013904
 	cmp r0, #1                              @ 08013908
 	mov r1, r0                              @ 0801390a
 	rsb r3, r8, r6                          @ 0801390c
@@ -21805,7 +21804,7 @@ loc_08013978:
 	orr.w r8, r2, r8, lsl #8                @ 08013986
 	beq loc_080139fa                        @ 0801398a
 loc_0801398c:
-	bl sub_080084e4                         @ 0801398c
+	bl get_fattime                          @ 0801398c
 	lsrs r1, r0, #8                         @ 08013990
 	lsrs r2, r0, #0x10                      @ 08013992
 	lsrs r3, r0, #0x18                      @ 08013994
@@ -21839,7 +21838,7 @@ loc_0801398c:
 	mov r1, r8                              @ 080139ce
 	add r0, sp, #0x10                       @ 080139d0
 	ldr.w sb, [r3, #0x34]                   @ 080139d2
-	bl create_chain                         @ 080139d6
+	bl remove_chain                         @ 080139d6
 	mov r4, r0                              @ 080139da
 	cmp r0, #0                              @ 080139dc
 	bne loc_080137ee                        @ 080139de
@@ -21963,7 +21962,7 @@ loc_08013ad2:
 	add r1, sb                              @ 08013adc
 	mov r2, r4                              @ 08013ade
 	mov r0, r7                              @ 08013ae0
-	bl sub_080120bc                         @ 08013ae2
+	bl mem_cpy                              @ 08013ae2
 	b loc_08013ab6                          @ 08013ae6
 loc_08013ae8:
 	cbnz r3, loc_08013b28                   @ 08013ae8
@@ -22002,7 +22001,7 @@ loc_08013b22:
 loc_08013b28:
 	ldr r1, [r5, #0x1c]                     @ 08013b28
 	ldr r0, [r5]                            @ 08013b2a
-	bl sub_08012708                         @ 08013b2c
+	bl get_fat                              @ 08013b2c
 	b loc_08013aec                          @ 08013b30
 loc_08013b32:
 	ldrb r0, [r1, #1]                       @ 08013b32
@@ -22024,7 +22023,7 @@ loc_08013b4c:
 	add.w r0, r7, r0, lsl #9                @ 08013b56
 	mov.w r2, #0x200                        @ 08013b5a
 	mov r1, sb                              @ 08013b5e
-	bl sub_080120bc                         @ 08013b60
+	bl mem_cpy                              @ 08013b60
 	b loc_08013ab4                          @ 08013b64
 loc_08013b66:
 	movs r0, #0                             @ 08013b66
@@ -22075,7 +22074,7 @@ loc_08013bac:
 	add r0, sb                              @ 08013bb6
 	mov r2, r5                              @ 08013bb8
 	mov r1, r8                              @ 08013bba
-	bl sub_080120bc                         @ 08013bbc
+	bl mem_cpy                              @ 08013bbc
 	ldrb r3, [r4, #0x14]                    @ 08013bc0
 	orn r3, r3, #0x7f                       @ 08013bc2
 	strb r3, [r4, #0x14]                    @ 08013bc6
@@ -22174,7 +22173,7 @@ loc_08013c84:
 loc_08013c8a:
 	ldr r1, [r4, #0x1c]                     @ 08013c8a
 	mov r0, r4                              @ 08013c8c
-	bl remove_chain                         @ 08013c8e
+	bl create_chain                         @ 08013c8e
 	cmp r0, #0                              @ 08013c92
 	bne loc_08013c06                        @ 08013c94
 loc_08013c96:
@@ -22203,7 +22202,7 @@ loc_08013ca8:
 loc_08013cc6:
 	mov r1, sb                              @ 08013cc6
 	mov r0, r4                              @ 08013cc8
-	bl remove_chain                         @ 08013cca
+	bl create_chain                         @ 08013cca
 	cmp r0, #0                              @ 08013cce
 	bne loc_08013c06                        @ 08013cd0
 	b loc_08013c96                          @ 08013cd2
@@ -22221,7 +22220,7 @@ loc_08013ce8:
 	add.w r1, r8, r1, lsl #9                @ 08013ce8
 	mov.w r2, #0x200                        @ 08013cec
 	add.w r0, r4, #0x2c                     @ 08013cf0
-	bl sub_080120bc                         @ 08013cf4
+	bl mem_cpy                              @ 08013cf4
 	ldrb r3, [r4, #0x14]                    @ 08013cf8
 	and r3, r3, #0x7f                       @ 08013cfa
 	strb r3, [r4, #0x14]                    @ 08013cfe
@@ -22232,9 +22231,9 @@ loc_08013d02:
 	b loc_08013b96                          @ 08013d06
 
 	.thumb_func
-	.global sub_08013d08
-	.type sub_08013d08, %function
-sub_08013d08:
+	.global putc_bfd
+	.type putc_bfd, %function
+putc_bfd:
 	push {r4, r5, r6, r7, lr}               @ 08013d08
 	cmp r1, #0xa                            @ 08013d0a
 	sub sp, #0xc                            @ 08013d0c
@@ -22271,14 +22270,14 @@ loc_08013d30:
 	b loc_08013d26                          @ 08013d48
 loc_08013d4a:
 	movs r1, #0xd                           @ 08013d4a
-	bl sub_08013d08                         @ 08013d4c
+	bl putc_bfd                             @ 08013d4c
 	b loc_08013d14                          @ 08013d50
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08013d54
-	.type sub_08013d54, %function
-sub_08013d54:
+	.global putc_flush
+	.type putc_flush, %function
+putc_flush:
 	ldr r2, [r0, #4]                        @ 08013d54
 	cmp r2, #0                              @ 08013d56
 	blt loc_08013d84                        @ 08013d58
@@ -22324,7 +22323,7 @@ f_sync:
 	lsls r3, r2, #0x18                      @ 08013da8
 	bmi loc_08013e1e                        @ 08013daa
 loc_08013dac:
-	bl sub_080084e4                         @ 08013dac
+	bl get_fattime                          @ 08013dac
 	ldr r1, [r4, #0x24]                     @ 08013db0
 	mov r5, r0                              @ 08013db2
 	ldr r0, [sp, #4]                        @ 08013db4
@@ -22365,7 +22364,7 @@ loc_08013dd8:
 	strb r5, [r3, #0x19]                    @ 08013dfe
 	mov r0, r1                              @ 08013e00
 	strb r2, [r1, #3]                       @ 08013e02
-	bl sub_08012154                         @ 08013e04
+	bl sync_fs                              @ 08013e04
 	ldrb r3, [r4, #0x14]                    @ 08013e08
 	bic r3, r3, #0x40                       @ 08013e0a
 	strb r3, [r4, #0x14]                    @ 08013e0e
@@ -22448,9 +22447,9 @@ dat_08013e90:
 	.word 0x2000e8e8                         @ 08013e90
 
 	.thumb_func
-	.global sub_08013e94
-	.type sub_08013e94, %function
-sub_08013e94:
+	.global f_chdrive
+	.type f_chdrive, %function
+f_chdrive:
 	push {lr}                               @ 08013e94
 	sub sp, #0xc                            @ 08013e96
 	add r3, sp, #8                          @ 08013e98
@@ -22471,9 +22470,9 @@ dat_08013eb8:
 	.word 0x2000e8e8                         @ 08013eb8
 
 	.thumb_func
-	.global sub_08013ebc
-	.type sub_08013ebc, %function
-sub_08013ebc:
+	.global f_chdir
+	.type f_chdir, %function
+f_chdir:
 	push {r4, r5, r6, lr}                   @ 08013ebc
 	sub sp, #0x48                           @ 08013ebe
 	movs r2, #0                             @ 08013ec0
@@ -22551,9 +22550,9 @@ loc_08013f46:
 	b loc_08013f14                          @ 08013f52
 
 	.thumb_func
-	.global f_lseek
-	.type f_lseek, %function
-f_lseek:
+	.global f_getcwd
+	.type f_getcwd, %function
+f_getcwd:
 	push.w {r4, r5, r6, r7, r8, sb, lr}     @ 08013f54
 	sub sp, #0x164                          @ 08013f58
 	mov r7, r1                              @ 08013f5a
@@ -22590,7 +22589,7 @@ loc_08013f7a:
 loc_08013fa4:
 	movs r1, #0x20                          @ 08013fa4
 	add r0, sp, #0x10                       @ 08013fa6
-	bl sub_080127cc                         @ 08013fa8
+	bl dir_sdi                              @ 08013fa8
 	cmp r0, #0                              @ 08013fac
 	bne loc_080140c8                        @ 08013fae
 	ldr r1, [sp, #0x2c]                     @ 08013fb2
@@ -22610,20 +22609,20 @@ loc_08013fd2:
 	movs r1, #0                             @ 08013fd2
 	add r0, sp, #0x10                       @ 08013fd4
 	str r3, [sp, #0x18]                     @ 08013fd6
-	bl sub_080127cc                         @ 08013fd8
+	bl dir_sdi                              @ 08013fd8
 	cbz r0, loc_08013fec                    @ 08013fdc
 	b loc_080140c8                          @ 08013fde
 loc_08013fe0:
 	cmp sb, r3                              @ 08013fe0
 	beq loc_08014026                        @ 08013fe2
 loc_08013fe4:
-	bl dir_read                             @ 08013fe4
+	bl dir_next                             @ 08013fe4
 	cmp r0, #0                              @ 08013fe8
 	bne loc_080140aa                        @ 08013fea
 loc_08013fec:
 	movs r1, #0                             @ 08013fec
 	add r0, sp, #0x10                       @ 08013fee
-	bl sub_08012c18                         @ 08013ff0
+	bl dir_read                             @ 08013ff0
 	movs r1, #0                             @ 08013ff4
 	cmp r0, #0                              @ 08013ff6
 	bne loc_080140aa                        @ 08013ff8
@@ -22645,7 +22644,7 @@ loc_08013fec:
 loc_08014026:
 	add r1, sp, #0x48                       @ 08014026
 	add r0, sp, #0x10                       @ 08014028
-	bl sub_0801358c                         @ 0801402a
+	bl get_fileinfo                         @ 0801402a
 	ldrb.w r3, [sp, #0x5e]                  @ 0801402e
 	cmp r3, #0                              @ 08014032
 	beq loc_080140cc                        @ 08014034
@@ -22743,9 +22742,9 @@ dat_080140e4:
 	.word 0x2000e8e8                         @ 080140e4
 
 	.thumb_func
-	.global sub_080140e8
-	.type sub_080140e8, %function
-sub_080140e8:
+	.global f_lseek
+	.type f_lseek, %function
+f_lseek:
 	push {r4, r5, r6, r7, lr}               @ 080140e8
 	sub sp, #0xc                            @ 080140ea
 	mov r6, r1                              @ 080140ec
@@ -22793,7 +22792,7 @@ loc_0801413e:
 	subs r6, r6, r7                         @ 08014144
 	b loc_0801416c                          @ 08014146
 loc_08014148:
-	bl remove_chain                         @ 08014148
+	bl create_chain                         @ 08014148
 	mov r2, r0                              @ 0801414c
 	cmp r0, #0                              @ 0801414e
 	beq loc_0801424a                        @ 08014150
@@ -22821,7 +22820,7 @@ loc_0801416c:
 	bmi loc_08014148                        @ 08014178
 	mov r1, r2                              @ 0801417a
 	ldr r0, [r4]                            @ 0801417c
-	bl sub_08012708                         @ 0801417e
+	bl get_fat                              @ 0801417e
 	mov r2, r0                              @ 08014182
 	b loc_08014152                          @ 08014184
 loc_08014186:
@@ -22871,7 +22870,7 @@ loc_080141d4:
 loc_080141d8:
 	mov r1, r2                              @ 080141d8
 	mov r0, r4                              @ 080141da
-	bl remove_chain                         @ 080141dc
+	bl create_chain                         @ 080141dc
 	cmp r0, #1                              @ 080141e0
 	mov r2, r0                              @ 080141e2
 	beq loc_080141f0                        @ 080141e4
@@ -23003,7 +23002,7 @@ loc_080142cc:
 	strh r3, [r5, #4]                       @ 080142ce
 	movs r1, #0                             @ 080142d0
 	mov r0, r5                              @ 080142d2
-	bl sub_080127cc                         @ 080142d4
+	bl dir_sdi                              @ 080142d4
 	mov r4, r0                              @ 080142d8
 	cbnz r0, loc_080142f0                   @ 080142da
 	ldr r3, [r5, #8]                        @ 080142dc
@@ -23053,9 +23052,9 @@ loc_0801431e:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08014334
-	.type sub_08014334, %function
-sub_08014334:
+	.global f_closedir
+	.type f_closedir, %function
+f_closedir:
 	push {r4, r5, r6, lr}                   @ 08014334
 	sub sp, #8                              @ 08014336
 	add r1, sp, #4                          @ 08014338
@@ -23119,7 +23118,7 @@ f_readdir:
 	mov r1, r4                              @ 080143a0
 	str r0, [r3, #0xc]                      @ 080143a2
 	mov r0, r7                              @ 080143a4
-	bl sub_08012c18                         @ 080143a6
+	bl dir_read                             @ 080143a6
 	ands r8, r0, #0xfb                      @ 080143aa
 	mov r4, r0                              @ 080143ae
 	beq loc_080143c8                        @ 080143b0
@@ -23137,10 +23136,10 @@ loc_080143c0:
 loc_080143c8:
 	mov r1, r5                              @ 080143c8
 	mov r0, r7                              @ 080143ca
-	bl sub_0801358c                         @ 080143cc
+	bl get_fileinfo                         @ 080143cc
 	mov r1, r8                              @ 080143d0
 	mov r0, r7                              @ 080143d2
-	bl dir_read                             @ 080143d4
+	bl dir_next                             @ 080143d4
 	cmp r0, #4                              @ 080143d8
 	ite ne                                  @ 080143da
 	movne r4, r0                            @ 080143dc
@@ -23149,13 +23148,13 @@ loc_080143c8:
 loc_080143e2:
 	mov r1, r5                              @ 080143e2
 	mov r0, r7                              @ 080143e4
-	bl sub_080127cc                         @ 080143e6
+	bl dir_sdi                              @ 080143e6
 	b loc_080143ba                          @ 080143ea
 
 	.thumb_func
-	.global sub_080143ec
-	.type sub_080143ec, %function
-sub_080143ec:
+	.global f_findnext
+	.type f_findnext, %function
+f_findnext:
 	push.w {r3, r4, r5, r6, r7, r8, sb, lr} @ 080143ec
 	mov r5, r1                              @ 080143f0
 	mov r7, r0                              @ 080143f2
@@ -23168,13 +23167,13 @@ loc_080143fe:
 	cbz r0, loc_08014430                    @ 08014402
 	ldr r6, [r7, #0x34]                     @ 08014404
 	mov r0, r6                              @ 08014406
-	bl sub_08011f1c                         @ 08014408
+	bl pattern_matching                     @ 08014408
 	mov r3, r4                              @ 0801440c
 	mov r2, r4                              @ 0801440e
 	mov r1, sb                              @ 08014410
 	cbnz r0, loc_08014430                   @ 08014412
 	mov r0, r6                              @ 08014414
-	bl sub_08011f1c                         @ 08014416
+	bl pattern_matching                     @ 08014416
 	cbnz r0, loc_08014430                   @ 0801441a
 loc_0801441c:
 	mov r1, r5                              @ 0801441c
@@ -23192,9 +23191,9 @@ loc_08014430:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08014438
-	.type sub_08014438, %function
-sub_08014438:
+	.global f_findfirst
+	.type f_findfirst, %function
+f_findfirst:
 	push {r3, r4, r5, lr}                   @ 08014438
 	mov r5, r1                              @ 0801443a
 	str r3, [r0, #0x34]                     @ 0801443c
@@ -23207,7 +23206,7 @@ loc_0801444a:
 	mov r1, r5                              @ 0801444a
 	mov r0, r4                              @ 0801444c
 	pop.w {r3, r4, r5, lr}                  @ 0801444e
-	b sub_080143ec                          @ 08014452
+	b f_findnext                            @ 08014452
 	.byte 0x00, 0xbf
 
 	.thumb_func
@@ -23243,7 +23242,7 @@ loc_08014470:
 	cbz r6, loc_0801449e                    @ 08014494
 	mov r1, r6                              @ 08014496
 	add r0, sp, #8                          @ 08014498
-	bl sub_0801358c                         @ 0801449a
+	bl get_fileinfo                         @ 0801449a
 loc_0801449e:
 	mov r0, r5                              @ 0801449e
 	bl ff_memfree                           @ 080144a0
@@ -23361,7 +23360,7 @@ loc_08014580:
 loc_08014586:
 	mov r1, r4                              @ 08014586
 	mov r0, r5                              @ 08014588
-	bl sub_08012708                         @ 0801458a
+	bl get_fat                              @ 0801458a
 	adds r3, r0, #1                         @ 0801458e
 	add.w r4, r4, #1                        @ 08014590
 	bne loc_08014574                        @ 08014594
@@ -23407,7 +23406,7 @@ loc_080145ca:
 	cbz r5, loc_0801461a                    @ 080145d2
 	ldr r1, [r4, #0x1c]                     @ 080145d4
 	ldr r0, [r4]                            @ 080145d6
-	bl sub_08012708                         @ 080145d8
+	bl get_fat                              @ 080145d8
 	adds r2, r0, #1                         @ 080145dc
 	beq loc_0801464c                        @ 080145de
 	cmp r0, #1                              @ 080145e0
@@ -23441,7 +23440,7 @@ loc_0801461a:
 	mov r2, r5                              @ 0801461a
 	ldr r1, [r4, #8]                        @ 0801461c
 	mov r0, r4                              @ 0801461e
-	bl create_chain                         @ 08014620
+	bl remove_chain                         @ 08014620
 	str r5, [r4, #8]                        @ 08014624
 loc_08014626:
 	ldrb r3, [r4, #0x14]                    @ 08014626
@@ -23470,7 +23469,7 @@ loc_08014650:
 	mov r1, r0                              @ 08014650
 	ldr r2, [r4, #0x1c]                     @ 08014652
 	mov r0, r4                              @ 08014654
-	bl create_chain                         @ 08014656
+	bl remove_chain                         @ 08014656
 	b loc_08014626                          @ 0801465a
 loc_0801465c:
 	movs r0, #1                             @ 0801465c
@@ -23555,13 +23554,13 @@ loc_080146e6:
 	movs r1, #0                             @ 080146f2
 	str r4, [sp, #0x48]                     @ 080146f4
 	str r6, [sp, #0x50]                     @ 080146f6
-	bl sub_080127cc                         @ 080146f8
+	bl dir_sdi                              @ 080146f8
 	mov r4, r0                              @ 080146fc
 	cmp r0, #0                              @ 080146fe
 	bne loc_080146a4                        @ 08014700
 	mov r1, r0                              @ 08014702
 	add r0, sp, #0x48                       @ 08014704
-	bl sub_08012c18                         @ 08014706
+	bl dir_read                             @ 08014706
 	mov r4, r0                              @ 0801470a
 	cmp r0, #0                              @ 0801470c
 	beq loc_080146d0                        @ 0801470e
@@ -23576,7 +23575,7 @@ loc_08014714:
 	cbnz r6, loc_0801473a                   @ 08014720
 loc_08014722:
 	ldr r0, [sp, #0xc]                      @ 08014722
-	bl sub_08012154                         @ 08014724
+	bl sync_fs                              @ 08014724
 	mov r4, r0                              @ 08014728
 	b loc_080146a4                          @ 0801472a
 loc_0801472c:
@@ -23589,7 +23588,7 @@ loc_0801473a:
 	mov r2, r4                              @ 0801473a
 	mov r1, r6                              @ 0801473c
 	add r0, sp, #0x10                       @ 0801473e
-	bl create_chain                         @ 08014740
+	bl remove_chain                         @ 08014740
 	mov r4, r0                              @ 08014744
 	cmp r0, #0                              @ 08014746
 	bne loc_080146a4                        @ 08014748
@@ -23638,7 +23637,7 @@ loc_08014796:
 	and r1, r3, #0xff                       @ 080147a2
 	cbnz r3, loc_080147d4                   @ 080147a6
 	add r0, sp, #0x10                       @ 080147a8
-	bl remove_chain                         @ 080147aa
+	bl create_chain                         @ 080147aa
 	ldr r2, [sp, #0xc]                      @ 080147ae
 	ldrh r3, [r2, #0xa]                     @ 080147b0
 	lsls r3, r3, #9                         @ 080147b2
@@ -23647,12 +23646,12 @@ loc_08014796:
 	cbnz r0, loc_080147d8                   @ 080147b8
 	movs r4, #7                             @ 080147ba
 loc_080147bc:
-	bl sub_080084e4                         @ 080147bc
+	bl get_fattime                          @ 080147bc
 loc_080147c0:
 	mov r1, r6                              @ 080147c0
 	add r0, sp, #0x10                       @ 080147c2
 	movs r2, #0                             @ 080147c4
-	bl create_chain                         @ 080147c6
+	bl remove_chain                         @ 080147c6
 	b loc_08014788                          @ 080147ca
 loc_080147cc:
 	movs r0, #0x11                          @ 080147cc
@@ -23674,12 +23673,12 @@ loc_080147e0:
 	ldrb r3, [r2, #3]                       @ 080147e8
 	cmp r3, #0                              @ 080147ea
 	bne loc_080148d0                        @ 080147ec
-	bl sub_080084e4                         @ 080147ee
+	bl get_fattime                          @ 080147ee
 	mov r7, r0                              @ 080147f2
 loc_080147f4:
 	mov r1, r6                              @ 080147f4
 	ldr r0, [sp, #0xc]                      @ 080147f6
-	bl dir_next                             @ 080147f8
+	bl dir_clear                            @ 080147f8
 	mov r4, r0                              @ 080147fc
 	cmp r0, #0                              @ 080147fe
 	bne loc_080147c0                        @ 08014800
@@ -23716,7 +23715,7 @@ loc_08014858:
 	movs r2, #0x20                          @ 08014858
 	add.w r0, r4, #0x58                     @ 0801485a
 	str r3, [sp]                            @ 0801485e
-	bl sub_080120bc                         @ 08014860
+	bl mem_cpy                              @ 08014860
 	ldr r1, [sp, #0x18]                     @ 08014864
 	ldr r2, [sp, #0xc]                      @ 08014866
 	strb.w r1, [r4, #0x72]                  @ 08014868
@@ -23755,7 +23754,7 @@ loc_080148b4:
 	strb r0, [r2, #0xb]                     @ 080148b8
 	mov r0, r1                              @ 080148ba
 	strb r3, [r1, #3]                       @ 080148bc
-	bl sub_08012154                         @ 080148be
+	bl sync_fs                              @ 080148be
 	mov r4, r0                              @ 080148c2
 	b loc_08014788                          @ 080148c4
 loc_080148c6:
@@ -23768,7 +23767,7 @@ loc_080148d0:
 	mov r0, r2                              @ 080148d0
 	bl sync_window                          @ 080148d2
 	mov r4, r0                              @ 080148d6
-	bl sub_080084e4                         @ 080148d8
+	bl get_fattime                          @ 080148d8
 	mov r7, r0                              @ 080148dc
 	cmp r4, #0                              @ 080148de
 	bne loc_080147c0                        @ 080148e0
@@ -23842,11 +23841,11 @@ loc_08014964:
 	movs r2, #0x20                          @ 08014972
 	ldr r1, [sp, #0x50]                     @ 08014974
 	add r0, sp, #0x10                       @ 08014976
-	bl sub_080120bc                         @ 08014978
+	bl mem_cpy                              @ 08014978
 	add r0, sp, #0x68                       @ 0801497c
 	movs r2, #0x38                          @ 0801497e
 	add r1, sp, #0x30                       @ 08014980
-	bl sub_080120bc                         @ 08014982
+	bl mem_cpy                              @ 08014982
 	add r0, sp, #0x68                       @ 08014986
 	ldr r1, [sp]                            @ 08014988
 	bl follow_path                          @ 0801498a
@@ -23865,7 +23864,7 @@ loc_08014998:
 	movs r2, #0x13                          @ 080149a6
 	add.w r0, r4, #0xd                      @ 080149a8
 	add.w r1, sp, #0x1d                     @ 080149ac
-	bl sub_080120bc                         @ 080149b0
+	bl mem_cpy                              @ 080149b0
 	ldrb.w r3, [sp, #0x1b]                  @ 080149b4
 	ldr r0, [sp, #0xc]                      @ 080149b8
 	lsls r2, r3, #0x1b                      @ 080149ba
@@ -23912,7 +23911,7 @@ loc_08014a0c:
 	cmp r0, #0                              @ 08014a14
 	bne loc_08014952                        @ 08014a16
 	ldr r0, [sp, #0xc]                      @ 08014a18
-	bl sub_08012154                         @ 08014a1a
+	bl sync_fs                              @ 08014a1a
 	mov r4, r0                              @ 08014a1e
 	b loc_08014952                          @ 08014a20
 loc_08014a22:
@@ -23956,9 +23955,9 @@ loc_08014a6a:
 	b loc_08014a0c                          @ 08014a6e
 
 	.thumb_func
-	.global sub_08014a70
-	.type sub_08014a70, %function
-sub_08014a70:
+	.global f_getlabel
+	.type f_getlabel, %function
+f_getlabel:
 	push {r4, r5, r6, r7, lr}               @ 08014a70
 	sub sp, #0x4c                           @ 08014a72
 	mov r5, r1                              @ 08014a74
@@ -23976,7 +23975,7 @@ sub_08014a70:
 	add r0, sp, #0x10                       @ 08014a8e
 	mov r1, r4                              @ 08014a90
 	str r3, [sp, #0x10]                     @ 08014a92
-	bl sub_080127cc                         @ 08014a94
+	bl dir_sdi                              @ 08014a94
 	cbz r0, loc_08014ade                    @ 08014a98
 loc_08014a9a:
 	cmp r0, #4                              @ 08014a9a
@@ -24018,7 +24017,7 @@ loc_08014ada:
 loc_08014ade:
 	add r0, sp, #0x10                       @ 08014ade
 	movs r1, #1                             @ 08014ae0
-	bl sub_08012c18                         @ 08014ae2
+	bl dir_read                             @ 08014ae2
 	cmp r0, #0                              @ 08014ae6
 	bne loc_08014a9a                        @ 08014ae8
 	ldr r2, [sp, #0x30]                     @ 08014aea
@@ -24051,9 +24050,9 @@ loc_08014b1e:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08014b24
-	.type sub_08014b24, %function
-sub_08014b24:
+	.global f_setlabel
+	.type f_setlabel, %function
+f_setlabel:
 	push {r4, r5, lr}                       @ 08014b24
 	sub sp, #0x64                           @ 08014b26
 	movs r2, #2                             @ 08014b28
@@ -24077,12 +24076,12 @@ loc_08014b40:
 	movs r5, #0                             @ 08014b50
 loc_08014b52:
 	add r0, sp, #4                          @ 08014b52
-	bl sub_08012098                         @ 08014b54
+	bl tchar2uni                            @ 08014b54
 	cmp.w r0, #0x10000                      @ 08014b58
 	bhs loc_08014c0c                        @ 08014b5c
-	bl sub_08015870                         @ 08014b5e
+	bl ff_wtoupper                          @ 08014b5e
 	movw r1, #0x352                         @ 08014b62
-	bl sub_080157fc                         @ 08014b66
+	bl ff_uni2oem                           @ 08014b66
 	cmp r0, #0                              @ 08014b6a
 	beq loc_08014c0c                        @ 08014b6c
 	cmp r0, #0x2b                           @ 08014b6e
@@ -24142,11 +24141,11 @@ loc_08014bd4:
 	mov r1, r3                              @ 08014bda
 	add r0, sp, #0x28                       @ 08014bdc
 	str r2, [sp, #0x28]                     @ 08014bde
-	bl sub_080127cc                         @ 08014be0
+	bl dir_sdi                              @ 08014be0
 	cbnz r0, loc_08014c0e                   @ 08014be4
 	movs r1, #1                             @ 08014be6
 	add r0, sp, #0x28                       @ 08014be8
-	bl sub_08012c18                         @ 08014bea
+	bl dir_read                             @ 08014bea
 	cbnz r0, loc_08014c1a                   @ 08014bee
 	cbnz r4, loc_08014c24                   @ 08014bf0
 	ldr r3, [sp, #0x48]                     @ 08014bf2
@@ -24156,7 +24155,7 @@ loc_08014bf8:
 	ldr r0, [sp, #0xc]                      @ 08014bf8
 	movs r3, #1                             @ 08014bfa
 	strb r3, [r0, #3]                       @ 08014bfc
-	bl sub_08012154                         @ 08014bfe
+	bl sync_fs                              @ 08014bfe
 	b loc_08014c0e                          @ 08014c02
 loc_08014c04:
 	ldrb.w r3, [sp, #0x10]                  @ 08014c04
@@ -24182,12 +24181,12 @@ loc_08014c24:
 	add r1, sp, #0x10                       @ 08014c24
 	movs r2, #0xb                           @ 08014c26
 	ldr r0, [sp, #0x48]                     @ 08014c28
-	bl sub_080120bc                         @ 08014c2a
+	bl mem_cpy                              @ 08014c2a
 	b loc_08014bf8                          @ 08014c2e
 loc_08014c30:
 	add r0, sp, #0x28                       @ 08014c30
 	movs r1, #1                             @ 08014c32
-	bl sub_08012bc8                         @ 08014c34
+	bl dir_alloc                            @ 08014c34
 	cmp r0, #0                              @ 08014c38
 	bne loc_08014c0e                        @ 08014c3a
 	ldr r3, [sp, #0x48]                     @ 08014c3c
@@ -24202,7 +24201,7 @@ loc_08014c42:
 	add r1, sp, #0x10                       @ 08014c50
 	ldr r0, [sp, #0x48]                     @ 08014c52
 	movs r2, #0xb                           @ 08014c54
-	bl sub_080120bc                         @ 08014c56
+	bl mem_cpy                              @ 08014c56
 	b loc_08014bf8                          @ 08014c5a
 	.balign 4
 	.global dat_08014c5c
@@ -24210,9 +24209,9 @@ dat_08014c5c:
 	.word dat_0801e4f4+1                     @ 08014c5c
 
 	.thumb_func
-	.global sub_08014c60
-	.type sub_08014c60, %function
-sub_08014c60:
+	.global f_forward
+	.type f_forward, %function
+f_forward:
 	push.w {r4, r5, r6, r7, r8, sb, lr}     @ 08014c60
 	mov r7, r3                              @ 08014c64
 	sub sp, #0xc                            @ 08014c66
@@ -24340,7 +24339,7 @@ loc_08014d44:
 loc_08014d5c:
 	ldr r1, [r4, #0x1c]                     @ 08014d5c
 	ldr r0, [r4]                            @ 08014d5e
-	bl sub_08012708                         @ 08014d60
+	bl get_fat                              @ 08014d60
 	b loc_08014cac                          @ 08014d64
 loc_08014d66:
 	movs r0, #0                             @ 08014d66
@@ -24721,7 +24720,7 @@ loc_08015072:
 	movs r2, #0xb                           @ 08015082
 	ldr r1, dat_080152f0                    @ 08015084
 	str r3, [sp, #0x1c]                     @ 08015086
-	bl sub_080120bc                         @ 08015088
+	bl mem_cpy                              @ 08015088
 	ldr r2, [sp, #0x3c]                     @ 0801508c
 	ldr r3, [sp, #0x1c]                     @ 0801508e
 	strb r3, [r6, #0xb]                     @ 08015090
@@ -24762,7 +24761,7 @@ loc_080150ca:
 	strb r3, [r6, #0x1a]                    @ 080150f6
 	strb r2, [r6, #0x1c]                    @ 080150f8
 	beq loc_080152f8                        @ 080150fa
-	bl sub_080084e4                         @ 080150fe
+	bl get_fattime                          @ 080150fe
 	lsrs r2, r0, #8                         @ 08015102
 	lsr.w ip, r0, #0x10                     @ 08015104
 	lsr.w lr, r0, #0x18                     @ 08015108
@@ -24780,7 +24779,7 @@ loc_080150ca:
 	add.w r0, r6, #0x2b                     @ 0801512e
 	strb.w ip, [r6, #0x29]                  @ 08015132
 	strb.w lr, [r6, #0x2a]                  @ 08015136
-	bl sub_080120bc                         @ 0801513a
+	bl mem_cpy                              @ 0801513a
 	movs r2, #0x55                          @ 0801513e
 	movs r3, #0xaa                          @ 08015140
 	strb.w r2, [r6, #0x1fe]                 @ 08015142
@@ -24952,7 +24951,7 @@ dat_080152f0:
 dat_080152f4:
 	.word dat_0801efc4                       @ 080152f4
 loc_080152f8:
-	bl sub_080084e4                         @ 080152f8
+	bl get_fattime                          @ 080152f8
 	lsr.w r3, sb, #8                        @ 080152fc
 	lsr.w lr, r0, #8                        @ 08015300
 	lsrs r1, r0, #0x10                      @ 08015304
@@ -24985,7 +24984,7 @@ loc_080152f8:
 	strb.w sb, [r6, #0x24]                  @ 08015362
 	add.w r0, r6, #0x47                     @ 08015366
 	strb.w fp, [r6, #0x30]                  @ 0801536a
-	bl sub_080120bc                         @ 0801536e
+	bl mem_cpy                              @ 0801536e
 	movs r1, #0x55                          @ 08015372
 	movs r2, #0xaa                          @ 08015374
 	strb.w r1, [r6, #0x1fe]                 @ 08015376
@@ -25094,9 +25093,9 @@ dat_0801547c:
 	.word dat_0801efb0                       @ 0801547c
 
 	.thumb_func
-	.global sub_08015480
-	.type sub_08015480, %function
-sub_08015480:
+	.global f_gets
+	.type f_gets, %function
+f_gets:
 	push.w {r4, r5, r6, r7, r8, lr}         @ 08015480
 	subs r7, r1, #1                         @ 08015484
 	cmp r7, #0                              @ 08015486
@@ -25151,9 +25150,9 @@ loc_080154e4:
 	b loc_080154de                          @ 080154ea
 
 	.thumb_func
-	.global sub_080154ec
-	.type sub_080154ec, %function
-sub_080154ec:
+	.global f_putc
+	.type f_putc, %function
+f_putc:
 	push {r4, lr}                           @ 080154ec
 	sub sp, #0x50                           @ 080154ee
 	mov r4, r1                              @ 080154f0
@@ -25167,16 +25166,16 @@ loc_080154f6:
 	mov r1, r0                              @ 08015500
 	add r0, sp, #4                          @ 08015502
 	str r4, [sp, #4]                        @ 08015504
-	bl sub_08013d08                         @ 08015506
+	bl putc_bfd                             @ 08015506
 	add r0, sp, #4                          @ 0801550a
-	bl sub_08013d54                         @ 0801550c
+	bl putc_flush                           @ 0801550c
 	add sp, #0x50                           @ 08015510
 	pop {r4, pc}                            @ 08015512
 
 	.thumb_func
-	.global sub_08015514
-	.type sub_08015514, %function
-sub_08015514:
+	.global f_puts
+	.type f_puts, %function
+f_puts:
 	push {r4, lr}                           @ 08015514
 	sub sp, #0x50                           @ 08015516
 	mov r4, r0                              @ 08015518
@@ -25193,20 +25192,20 @@ loc_08015520:
 	cbz r1, loc_0801553e                    @ 0801552e
 loc_08015530:
 	add r0, sp, #4                          @ 08015530
-	bl sub_08013d08                         @ 08015532
+	bl putc_bfd                             @ 08015532
 	ldrb r1, [r4, #1]!                      @ 08015536
 	cmp r1, #0                              @ 0801553a
 	bne loc_08015530                        @ 0801553c
 loc_0801553e:
 	add r0, sp, #4                          @ 0801553e
-	bl sub_08013d54                         @ 08015540
+	bl putc_flush                           @ 08015540
 	add sp, #0x50                           @ 08015544
 	pop {r4, pc}                            @ 08015546
 
 	.thumb_func
-	.global sub_08015548
-	.type sub_08015548, %function
-sub_08015548:
+	.global f_printf
+	.type f_printf, %function
+f_printf:
 	push {r1, r2, r3}                       @ 08015548
 	push.w {r4, r5, r6, r7, r8, sb, lr}     @ 0801554a
 	sub sp, #0x70                           @ 0801554e
@@ -25229,13 +25228,13 @@ loc_0801556a:
 	beq loc_0801558c                        @ 0801556c
 	adds r6, #1                             @ 0801556e
 	add r0, sp, #0x24                       @ 08015570
-	bl sub_08013d08                         @ 08015572
+	bl putc_bfd                             @ 08015572
 	ldrb r1, [r6]                           @ 08015576
 	cmp r1, #0                              @ 08015578
 	bne loc_0801556a                        @ 0801557a
 loc_0801557c:
 	add r0, sp, #0x24                       @ 0801557c
-	bl sub_08013d54                         @ 0801557e
+	bl putc_flush                           @ 0801557e
 	add sp, #0x70                           @ 08015582
 	pop.w {r4, r5, r6, r7, r8, sb, lr}      @ 08015584
 	add sp, #0xc                            @ 08015588
@@ -25377,7 +25376,7 @@ loc_080156a8:
 	adds r7, #1                             @ 080156a8
 	mov r1, sb                              @ 080156aa
 	add r0, sp, #0x24                       @ 080156ac
-	bl sub_08013d08                         @ 080156ae
+	bl putc_bfd                             @ 080156ae
 	cmp r8, r7                              @ 080156b2
 	bne loc_080156a8                        @ 080156b4
 loc_080156b6:
@@ -25386,7 +25385,7 @@ loc_080156b6:
 loc_080156bc:
 	ldrb r1, [r4, #-0x1]!                   @ 080156bc
 	add r0, sp, #0x24                       @ 080156c0
-	bl sub_08013d08                         @ 080156c2
+	bl putc_bfd                             @ 080156c2
 	cmp r4, r8                              @ 080156c6
 	bne loc_080156bc                        @ 080156c8
 	cmp r5, r7                              @ 080156ca
@@ -25396,7 +25395,7 @@ loc_080156d2:
 	adds r4, #1                             @ 080156d2
 	mov r1, sb                              @ 080156d4
 	add r0, sp, #0x24                       @ 080156d6
-	bl sub_08013d08                         @ 080156d8
+	bl putc_bfd                             @ 080156d8
 	cmp r5, r4                              @ 080156dc
 	bhi loc_080156d2                        @ 080156de
 	b loc_08015566                          @ 080156e0
@@ -25430,7 +25429,7 @@ loc_0801571a:
 loc_0801571c:
 	movs r1, #0x20                          @ 0801571c
 	add r0, sp, #0x24                       @ 0801571e
-	bl sub_08013d08                         @ 08015720
+	bl putc_bfd                             @ 08015720
 	cmp r5, r7                              @ 08015724
 	add.w r8, r7, #1                        @ 08015726
 	bhi loc_0801571a                        @ 0801572a
@@ -25439,7 +25438,7 @@ loc_0801571c:
 	cbz r1, loc_08015742                    @ 08015732
 loc_08015734:
 	add r0, sp, #0x24                       @ 08015734
-	bl sub_08013d08                         @ 08015736
+	bl putc_bfd                             @ 08015736
 	ldrb r1, [sb, #1]!                      @ 0801573a
 	cmp r1, #0                              @ 0801573e
 	bne loc_08015734                        @ 08015740
@@ -25449,7 +25448,7 @@ loc_08015742:
 loc_08015748:
 	movs r1, #0x20                          @ 08015748
 	add r0, sp, #0x24                       @ 0801574a
-	bl sub_08013d08                         @ 0801574c
+	bl putc_bfd                             @ 0801574c
 	cmp r5, r4                              @ 08015750
 	add.w r4, r4, #1                        @ 08015752
 	bhi loc_08015748                        @ 08015756
@@ -25480,14 +25479,14 @@ loc_08015780:
 	adds r2, r3, #4                         @ 08015784
 	ldrb r1, [r3]                           @ 08015786
 	str r2, [sp]                            @ 08015788
-	bl sub_08013d08                         @ 0801578a
+	bl putc_bfd                             @ 0801578a
 	b loc_08015566                          @ 0801578e
 loc_08015790:
 	mov.w ip, #2                            @ 08015790
 	b loc_0801575e                          @ 08015794
 loc_08015796:
 	add r0, sp, #0x24                       @ 08015796
-	bl sub_08013d08                         @ 08015798
+	bl putc_bfd                             @ 08015798
 	b loc_08015566                          @ 0801579c
 loc_0801579e:
 	ldrb r1, [r6, #2]                       @ 0801579e
@@ -25548,9 +25547,9 @@ ff_memfree:
 	b.w free                                @ 080157f8
 
 	.thumb_func
-	.global sub_080157fc
-	.type sub_080157fc, %function
-sub_080157fc:
+	.global ff_uni2oem
+	.type ff_uni2oem, %function
+ff_uni2oem:
 	cmp r0, #0x7f                           @ 080157fc
 	bls loc_08015812                        @ 080157fe
 	cmp.w r0, #0x10000                      @ 08015800
@@ -25593,9 +25592,9 @@ dat_08015844:
 	.word dat_0801e528                       @ 08015844
 
 	.thumb_func
-	.global sub_08015848
-	.type sub_08015848, %function
-sub_08015848:
+	.global ff_oem2uni
+	.type ff_oem2uni, %function
+ff_oem2uni:
 	cmp r0, #0x7f                           @ 08015848
 	bls loc_08015856                        @ 0801584a
 	movw r3, #0x352                         @ 0801584c
@@ -25619,9 +25618,9 @@ dat_0801586c:
 	.word dat_0801e528                       @ 0801586c
 
 	.thumb_func
-	.global sub_08015870
-	.type sub_08015870, %function
-sub_08015870:
+	.global ff_wtoupper
+	.type ff_wtoupper, %function
+ff_wtoupper:
 	cmp.w r0, #0x10000                      @ 08015870
 	bhs loc_080158b8                        @ 08015874
 	ldr r3, dat_08015918                    @ 08015876
@@ -34564,10 +34563,10 @@ sub_0801bc40:
 	mov r2, r7                              @ 0801bd80
 	ldr r1, dat_0801bf80                    @ 0801bd82
 	ldr r0, dat_0801bf84                    @ 0801bd84
-	bl sub_080136ec                         @ 0801bd86
+	bl f_mount                              @ 0801bd86
 	bl sub_08010200                         @ 0801bd8a
 	ldr r0, dat_0801bf88                    @ 0801bd8e
-	bl sub_08013ebc                         @ 0801bd90
+	bl f_chdir                              @ 0801bd90
 	cmp r0, #0                              @ 0801bd94
 	beq loc_0801bfd6                        @ 0801bd96
 	ldr r0, dat_0801bf88                    @ 0801bd9a
@@ -34820,7 +34819,7 @@ loc_0801bfd4:
 	b loc_0801bfd4                          @ 0801bfd4
 loc_0801bfd6:
 	ldr r0, dat_0801bfe4                    @ 0801bfd6
-	bl sub_08013ebc                         @ 0801bfd8
+	bl f_chdir                              @ 0801bfd8
 	b loc_0801bda0                          @ 0801bfdc
 	.balign 4
 	.global dat_0801bfe0
@@ -42623,21 +42622,21 @@ z80_m4rom:
 	.word TM_FATFS_SD_SDIO_disk_ioctl        @ 08024a30
 	.word TM_FATFS_SD_SDIO_disk_write        @ 08024a34
 	.word TM_FATFS_SD_SDIO_disk_read         @ 08024a38
-	.word sub_08011d0c                       @ 08024a3c
-	.word sub_08011d1c                       @ 08024a40
-	.word sub_08011d00                       @ 08024a44
-	.word sub_08011cf8                       @ 08024a48
-	.word sub_08011ce8                       @ 08024a4c
-	.word sub_08011d10                       @ 08024a50
-	.word sub_08011d20                       @ 08024a54
-	.word sub_08011d04                       @ 08024a58
-	.word sub_08011ce0                       @ 08024a5c
-	.word sub_08011cec                       @ 08024a60
-	.word sub_08011d14                       @ 08024a64
-	.word sub_08011cd4                       @ 08024a68
-	.word sub_08011cd8                       @ 08024a6c
-	.word sub_08011cdc                       @ 08024a70
-	.word sub_08011cf0                       @ 08024a74
+	.word TM_FATFS_USB_disk_initialize       @ 08024a3c
+	.word TM_FATFS_USB_disk_status           @ 08024a40
+	.word TM_FATFS_USB_disk_ioctl            @ 08024a44
+	.word TM_FATFS_USB_disk_write            @ 08024a48
+	.word TM_FATFS_USB_disk_read             @ 08024a4c
+	.word TM_FATFS_SDRAM_disk_initialize     @ 08024a50
+	.word TM_FATFS_SDRAM_disk_status         @ 08024a54
+	.word TM_FATFS_SDRAM_disk_ioctl          @ 08024a58
+	.word TM_FATFS_SDRAM_disk_write          @ 08024a5c
+	.word TM_FATFS_SDRAM_disk_read           @ 08024a60
+	.word TM_FATFS_SPI_FLASH_disk_initialize @ 08024a64
+	.word TM_FATFS_SPI_FLASH_disk_status     @ 08024a68
+	.word TM_FATFS_SPI_FLASH_disk_ioctl      @ 08024a6c
+	.word TM_FATFS_SPI_FLASH_disk_write      @ 08024a70
+	.word TM_FATFS_SPI_FLASH_disk_read       @ 08024a74
 	.word 0x00000000                         @ 08024a78
 	.word 0x00000000                         @ 08024a7c
 	.word 0x00000000                         @ 08024a80

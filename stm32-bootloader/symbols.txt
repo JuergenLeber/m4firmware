@@ -13,15 +13,19 @@
 0x08000fdc  get_fat              # range check, then tail call into the split-off body
 0x08000b24  get_fat_part         # GCC's get_fat.part.0 (body without range check)
 
-# Disk layer under FatFs: a small driver table at 0x2000012c (20-byte
-# entries: init, status, ioctl, write, read), not ST's ff_gen_drv
-0x080004e8  disk_register        # name guessed: stores a driver in slot 7 or 8 (never called)
+# Disk layer under FatFs: Tilen Majerle's diskio.c (github.com/MaJerle/
+# stm32f429, revision 01b211cb61 of June 2015: the first with
+# TM_FATFS_AddDriver). FATFS_LowLevelDrivers[_VOLUMES] at 0x2000012c has one
+# 20-byte entry (init, status, ioctl, write, read) for the SDIO driver. Its 25
+# __weak stubs (return 1) sit at 0x080004d4-0x080004e4 and 0x080005c4-
+# 0x08000610; nothing refers to them, so which is which can't be told.
+0x080004e8  TM_FATFS_AddDriver   # only USER1/USER2 (7, 8) accepted (never called)
 0x08000518  disk_initialize      # called by find_volume
 0x08000530  disk_status          # called by find_volume, validate
 0x08000548  disk_read            # called by move_window, f_read, f_lseek
 0x08000574  disk_write           # unused (read-only FatFs)
 0x080005a0  disk_ioctl           # unused
-0x080005bc  get_fattime          # constant 0x42FC0000 = 2013-07-28 00:00
+0x080005bc  get_fattime          # Majerle's __weak default: 0x42FC0000 = 2013-07-28 00:00
 
 # SD card driver: Tilen Majerle's fatfs_sd_sdio.c (TM STM32F4 libraries,
 # 2015 - ST's stm324x9i_eval_sdio_sd.c V1.0.3 plus FIXED multi-block

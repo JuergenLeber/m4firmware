@@ -653,9 +653,9 @@ sub_080004e4:
 	bx lr                                   @ 080004e6
 
 	.thumb_func
-	.global disk_register
-	.type disk_register, %function
-disk_register:
+	.global TM_FATFS_AddDriver
+	.type TM_FATFS_AddDriver, %function
+TM_FATFS_AddDriver:
 	subs r3, r1, #7                         @ 080004e8
 	cmp r3, #1                              @ 080004ea
 	bhi loc_08000510                        @ 080004ec
