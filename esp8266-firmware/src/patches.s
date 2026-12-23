@@ -218,6 +218,8 @@ lit_ss_timeout:
 	.word STM_REPLY_TIMEOUT_US
 lit_ss_slow:
 	.word STM_REPLY_SLOW_US
+lit_ss_wrte:
+	.word 0x57525445                        # 'WRTE' (bytes "ETRW")
 lit_ss_printf:
 	.word os_printf_plus
 lit_ss_fmt_timeout:
@@ -290,6 +292,11 @@ stm_send_sum_patched:                       # (tag, len, data, hdr[3]) -> u16 re
 	or a3, a5, a5
 	l32r a0, lit_ss_gpio_output_set
 	callx0 a0                               # CS high: the STM32 holds the CPC
+	# Only before an SD write: the STM32 is busy only while it writes
+	# the previous WRTE chunk. Before other frames (NDAT, HDAT, NPEK) the
+	# two extra bytes could eat into a request the STM32 has armed.
+	l32r a2, lit_ss_wrte
+	bne a13, a2, .Lss_idle_end
 	# New: wait until the STM32 has finished the previous message. It
 	# answers 0x01 while busy (the SD write after its early 'WRTE' reply,
 	# or an esp_send it is preparing), and 0x00 otherwise. Its SPI1 handler

@@ -1179,6 +1179,14 @@ request to the ESP. When the ESP sends while such a request is armed, its
 bytes eat into the request. The original had the same race: the frame
 itself would have gone into that request.
 
+**Changed:** the busy wait now runs only before `WRTE` frames
+(`lit_ss_wrte`). Only an SD write keeps the STM32 busy for long, and
+`WRTE` frames follow each other during an upload. With the wait before
+every `NDAT`, TELTEST 5 on a 6128 hung with garbage on screen after 18 and
+3–4 lines; with ESP 2.0.8 and the same STM32 build it ran well past that.
+[H] The two extra bytes per `NDAT` eat into the STM32's armed requests
+(`NSND`, `NETS`, …), which TELTEST sends all the time.
+
 **Removing a ROM** is not a POST. The page links to
 `roms.shtml?rmsl=N`, and `fs_open` notices the parameter. It writes
 status 3 ("remove") and an empty name into slot N's `romconfig.bin` entry,
