@@ -220,6 +220,7 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix: …reply before writing…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/patches.s` | the STM32 replies to `WRTE` before it calls `f_write` and answers 0x01 while it writes; before each frame the ESP waits until that ends (see "ESP uploads"). **Update both firmwares together** | STM32: the `bl esp_msg_wrte` at `0x0800d59a` (now `b.w esp_msg_wrte_early`), 176 bytes appended, the header; ESP: the literal at `0x40220e74`, 272 more bytes in `stm_send_sum_patched`, the header |
 | `fix(stm32): …bus request…` | `stm32-firmware/src/m4firm.s` | `bus_read_end`: when the ESP asks, /BUSRQ goes low during the memory read, not after it, so the Z80 doesn't run one unserved machine cycle (see "Firmware bus loop") | 14 bytes at `0x0800e9da` (`b.w bus_read_end`, 5 `nop`), a label at `0x0800e6fe`, 40 bytes appended, the header |
 | `fix(stm32): …/ROMEN…` | `stm32-firmware/src/m4firm.s` | `bus_read_romen`: serve a ROM read only while /ROMEN (PB14) is low (see "Firmware bus loop") | 4 bytes at `0x0800e9bc` (`b.w bus_read_romen`), a label at `0x0800e9c0`, 24 bytes appended, the header |
+| `fix(stm32): …short CPC reset…` | `stm32-firmware/src/m4firm.s` | the bus loop resets its ROM state on /RESET low alone, not only when BRST is low too (see "Firmware bus loop") | 2 immediates at `0x0800e7c6` and `0x0800e7ce`, the header CRC |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
 
@@ -521,6 +522,15 @@ cartridge and `C_ROMLOW` modes) the M4 also replaces RAM, so there it
 behaves as before. The check adds about 10 cycles (60 ns at 168 MHz)
 before the data is driven. If /ROMEN comes later than that, the M4 would
 miss real ROM reads, and the CPC wouldn't start with the M4 ROM.
+
+**A short CPC reset went unnoticed.** /RESET's falling edge (PB9,
+EXTI9 event) wakes the loop. It then forgot its ROM state (restart at
+`0x0800e69a`) only if both BRST (PB8) and /RESET read low
+(`ands r1, r2, #0x300` at `0x0800e7c6`). After a short press of the M4's
+CPC reset button, BRST was often high again by then. The CPC restarted
+while the M4 still went by its old ROM selection: "Bad command" and stray
+pixels before "Ready". **Fixed:** both tests (`0x0800e7c6`, `0x0800e7ce`)
+use /RESET alone (`#0x200`).
 
 So ESP interrupts only run while the Z80 is off the bus, and they never
 delay a bus cycle. The Z80 runs no refresh cycles while it is off the bus.

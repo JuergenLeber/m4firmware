@@ -11615,11 +11615,11 @@ loc_0800e7b0:
 	beq loc_0800e9bc                        @ 0800e7be
 	cmp r3, #2                              @ 0800e7c2
 	beq loc_0800e7d6                        @ 0800e7c4
-	ands r1, r2, #0x300                     @ 0800e7c6
+	ands r1, r2, #0x200                     @ 0800e7c6  @ fix: was #0x300 (BRST and /RESET both low)
 	bne loc_0800e7b0                        @ 0800e7ca
 loc_0800e7cc:
 	ldrh r2, [r0, #0x10]                    @ 0800e7cc
-	ands r1, r2, #0x300                     @ 0800e7ce
+	ands r1, r2, #0x200                     @ 0800e7ce  @ fix: was #0x300, wait for /RESET high
 	beq loc_0800e7cc                        @ 0800e7d2
 	b loc_0800e69a                          @ 0800e7d4
 loc_0800e7d6:
