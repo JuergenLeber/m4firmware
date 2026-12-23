@@ -9,7 +9,7 @@ BUILD   := build
 # instruction widening/narrowing, no automatic literal handling)
 ASFLAGS := --no-transform -I $(BUILD) -I src
 
-SRCS    := dram0_0 dram0_1 iram0_2 iram0_3 irom0
+SRCS    := dram0_0 dram0_1 iram0_2 iram0_3 irom0 patches
 OBJS    := $(SRCS:%=$(BUILD)/%.o)
 WWW     := $(shell cat www/files.txt | grep -v '^\#' | sed 's|^|www/|')
 

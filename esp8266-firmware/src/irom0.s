@@ -41296,8 +41296,10 @@ loc_4023bfc6:
 	.byte 0x00, 0x00
 	.global loc_4023bfe2
 loc_4023bfe2:
-	movi a3, 10                             # 4023bfe2
-	or a2, a1, a1                           # 4023bfe5
+	# fix: leave ROM mode, so the slot is not marked (src/patches.s);
+	# was movi a3, 10 / or a2, a1, a1
+	call0 upload_as_file                    # 4023bfe2
+	nop                                     # 4023bfe5
 	call0 stm_file_open                     # 4023bfe8
 	l32r a3, dat_4023bdf4                   # 4023bfeb
 	s32i a2, a3, 0                          # 4023bfee

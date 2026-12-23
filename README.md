@@ -178,6 +178,12 @@ version above 2.0.8 would replace the patched image.
 |---|---|---|---|
 | `fix(esp): …SETN…` | `src/iram0_3.s` | `req_setnetwork`: arg is a byte offset (see "ESP request handlers") | 7 code bytes, the ESP image checksum, the M4 header CRC |
 | `fix(esp): …Rom number…` | `www/roms.shtml` | "Rom number" uses the tag and field `m4` instead of `m4rm`, padded with 4 spaces to keep the file's length (see "ESP web interface") | 29 bytes of the page, its CRC32 in the web file system table, the M4 header CRC |
+| `fix(esp): …oversized ROM upload…` | `src/irom0.s`, `src/patches.s`, `Makefile` | an oversized ROM upload leaves ROM mode, so its slot is not marked (see "ESP uploads") | 6 code bytes at `0x4023bfe2`, 12 bytes appended to irom0, the M4 header size and CRC |
+
+New code goes into `src/patches.s`, in section `.irom0.text.patch`, which
+`link.ld` places after the original irom0 code, so nothing else moves.
+`make disasm` doesn't touch that file. It only drops the call to it in
+`src/irom0.s`, which the commit re-applies.
 
 ## ESP8266 SDK names
 
@@ -691,8 +697,25 @@ Some details of the ROM upload:
   the top byte of the file length, which is 0 for anything under 64 KB.
 * **Out-of-range slots:** slot numbers above 31, other than 48, become 30.
 * **Oversized ROMs:** a ROM upload larger than 0x4080 bytes doesn't go into
-  a slot. It is saved as `/<filename>` in the root of the SD card, but
-  `httpd_post_finished` still marks the slot as status 2 with the new name.
+  a slot. It is saved as `/<filename>` in the root of the SD card. The
+  original left ROM mode on, so `httpd_post_finished` still marked the slot
+  as status 2 with the new name. The STM32 then flashed the slot's old
+  data from `romslots.bin` under that name.
+
+  **Fixed** in `src/irom0.s` and `src/patches.s` (see "Hand patches"). At
+  `loc_4023bfe2`, where both kinds of upload open `/<filename>`, the
+  `movi a3, 10` / `or a2, a1, a1` pair became `call0 upload_as_file` and a
+  `nop`. `upload_as_file` sets the mode to 0 through a15 (the upload state
+  `0x3fff07e4`) and then loads the same two registers. The oversized file
+  is then handled like any file upload. The slot stays as it was, and the
+  AMSDOS header is kept, so the file is saved exactly as uploaded. A file
+  upload already has mode 0, so it is not affected.
+* **Cartridge slot test:** the code that picks `romslots.bin` compares the
+  slot with 38 (`movi.n a2, 38` at `0x4023bfa6`), not 48. A cartridge
+  upload (slot 48) of at most 0x4080 bytes is therefore written into
+  `romslots.bin` at 48 × 16 KB, past the 32 slots, instead of into
+  `/CARTIMG.BIN`. This is likely a typo. It is not patched. Cartridge
+  images are normally larger than that, and they go to `/CARTIMG.BIN`.
 
 **Removing a ROM** is not a POST. The page links to
 `roms.shtml?rmsl=N`, and `fs_open` notices the parameter. It writes
