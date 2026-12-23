@@ -1,0 +1,60 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+	"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<link rel="stylesheet" href="stylesheet.css" type="text/css" charset="utf-8" />
+<script type="text/javascript">
+function getSlotParam(oForm, element_name) 
+{	frmElement = oForm.elements[element_name];
+	frmElement.value ='15';
+	var regex = new RegExp("[?&]" + 'slot' + "(=([^&#]*)|&|#|$)"),
+	results = regex.exec(window.location.href);
+	if (!results)
+		return;
+	if (!results[2])
+		return;
+	frmElement.value = decodeURIComponent(results[2].replace(/\+/g, " "));
+}
+</script>
+<style type="text/css">
+body
+{
+	font-family: 'cpc';
+}
+</style>
+
+	<title>Roms</title>
+	
+</head>
+
+<body bgcolor="navy" onload="getSlotParam(document.forms[0], 'slotnum');">
+<center><font color="#ffffff"><h2>Roms</h2></font></center>
+<!--<span class="cpc_line"></span>-->
+<center>
+<div class="headers">
+<table>
+<td><a href="files.shtml" class="myButton">Files</a></td>
+<td><a href="roms.shtml" class="myButton">Roms</a></td>
+<td><a href="control.shtml" class="myButton">Control</a></td>
+<td><a href="settings.shtml" class="myButton">Settings</a></td>
+</table></div></center>
+<!--<span class="cpc_line"></span>-->
+<br>
+<center>
+<font color="#ffffff">
+<div class="container">
+<table width = "100%">
+<form name="up" enctype="multipart/form-data" action="roms.shtml" method="POST"><input type="hidden" name="slotnum" />
+<tr><td>Slot name:</td><td><input type="text" name="slotname" value=""/></td></tr>
+<tr><td>Rom file:</td><td><input name="uploadedfile" type="file" /></td></tr>
+<br>
+<tr><td></td><td><input type="submit" value="Upload" /></form></td></tr>
+	
+</table>
+</div>
+</font>
+</center>
+<br>
+</body></html>

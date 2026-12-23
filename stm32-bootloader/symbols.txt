@@ -1,0 +1,4 @@
+# Symbol / classification overrides for tools/armdis.py
+# address     name                 [type: code|func|data|blob]  [size]
+# Vector table handlers are named automatically (STM32F40x).
+0x08000000  g_pfnVectors

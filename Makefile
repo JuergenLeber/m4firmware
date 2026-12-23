@@ -1,0 +1,11 @@
+# M4 board firmware - top level
+SUBDIRS := stm32-bootloader stm32-firmware esp8266-firmware
+
+all verify clean disasm:
+	@for d in $(SUBDIRS); do $(MAKE) -C $$d $@ || exit 1; done
+
+# python environment for the disassemblers (capstone)
+venv:
+	python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+.PHONY: all verify clean disasm venv

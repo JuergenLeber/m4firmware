@@ -1,0 +1,6 @@
+# Symbol / classification overrides for tools/espdis.py
+# address     name                 [type: code|func|data|blob]  [size]
+0x40100004  call_user_start                      # image entry point (SDK libmain)
+
+# built-in web file system (see tools/webfs.py), rebuilt from www/ by the Makefile
+0x40221920  webfs                blob  0x17f78

@@ -1,0 +1,11 @@
+# Symbol / classification overrides for tools/armdis.py
+# address     name                 [type: code|func|data|blob]  [size]
+# Vector table handlers are named automatically (STM32F40x).
+0x08008200  g_pfnVectors
+
+# Embedded Z80 ROMs (CPC side), emitted via .incbin so they can be replaced/rebuilt separately
+0x080179a0  z80_nmirom           blob  0x1f3a    # "M4 Hack Menu", copied to RAM unless /NMIROM.BIN exists
+0x080209e4  z80_m4rom            blob  0x4000    # M4 ROM (RSX commands), part of .data -> RAM 0x20002810
+
+# .data initialiser (copied by Reset_Handler to RAM 0x20001000..0x2000697c)
+0x0801f1d4  _sidata

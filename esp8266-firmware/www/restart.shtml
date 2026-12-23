@@ -1,0 +1,24 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+	"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+	<!--#gurl-->/settings.shtml" http-equiv="refresh" />
+	<link rel="stylesheet" href="stylesheet.css" type="text/css" charset="utf-8" />
+
+<style type="text/css">
+body
+{
+	font-family: 'cpc';
+}
+</style>
+
+	<title>Restarting...</title>
+	
+</head>
+
+<body bgcolor="navy">
+<center><font color="#ffffff"><h1>Please wait.<br><br>Restarting...</h1></font></center>
+<!--<span class="cpc_line"></span>-->
+</body>
+</html>

@@ -1,0 +1,4 @@
+[submodule "m4hardware"]
+	path = m4hardware
+	url = https://github.com/M4Duke/m4hardware.git
+	branch = main

@@ -1,0 +1,8 @@
+entry 0x40100004
+flash_mode 0
+flash_size_freq 0x40
+section .dram0.seg0 0x3ffe8000 0x874 dram0_0.s
+section .dram0.seg1 0x3ffe8880 0xd1c dram0_1.s
+section .iram0.seg2 0x40100000 0x6e00 iram0_2.s
+section .iram0.seg3 0x40106e00 0xa5c iram0_3.s
+section .irom0.text 0x40210000 0x4dbb4 irom0.s

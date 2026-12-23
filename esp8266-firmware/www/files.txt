@@ -1,0 +1,17 @@
+# order of files in the web file system (max 20)
+index.shtml
+cpcfont.eot
+cpcfont.woff
+cpcfont.woff2
+cpcfont.ttf
+cpcfont.svg
+stylesheet.css
+roms.shtml
+settings.shtml
+restart.shtml
+uploadrom.shtml
+uploadctr.shtml
+control.shtml
+files.shtml
+upload.html
+running.shtml
