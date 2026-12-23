@@ -94,8 +94,8 @@ order.
   `src/z80_nmirom.bin` (the "M4 Hack Menu"; `/NMIROM.BIN` on the SD card
   overrides it). The assembler pulls both in with `.incbin`, so they can be
   replaced without touching the ARM code.
-* **ESP8266 firmware**: Espressif non-OS SDK 2.2.1 (cfd48f3), lwIP 1.3.1
-  httpd, Duke's application code, and the web file system.
+* **ESP8266 firmware**: Espressif non-OS SDK 2.2.1 (cfd48f3), lwIP 1.4's
+  contrib httpd, Duke's application code, and the web file system.
 
 ## Editing
 
@@ -199,11 +199,18 @@ their body; the rest are named through relocations of confirmed callers.
 Functions without a name (`fn_<addr>`) are mostly Duke's own code, and
 some SDK functions that occur more than once and can't be told apart.
 
-Two of the generated names are wrong. Libgcc's `__deregister_frame_info`
-is a 13-byte `call; return` wrapper, and it matches Duke's
-`wifi_status_timer_cb` (`0x40220884`) by coincidence. Its callee,
-`wifi_status_update`, was then named `__deregister_frame_info_bases`
-through the call. `symbols.txt` overrides both. Some of lwIP's raw API
+Four of the generated names are wrong. They all come from small library
+functions with the same shape as functions in the image:
+
+* Libgcc's `__deregister_frame_info` is a 13-byte `call; return` wrapper.
+  It matches Duke's `wifi_status_timer_cb` (`0x40220884`) by coincidence.
+  Its callee, `wifi_status_update`, was then named
+  `__deregister_frame_info_bases` through the call.
+* Newlib's `tdestroy` ("if the pointer isn't NULL, call `trecurse`")
+  matches lwIP httpd's `http_err` (`0x40239ff0`), which calls
+  `http_state_free`. So `http_state_free` was named `trecurse`.
+
+`symbols.txt` overrides all four. Some of lwIP's raw API
 setters are too small for the 12-byte minimum, `tcp_arg` and `tcp_recv`
 for example. They are named by hand from their `tcp_pcb` field offsets
 (see "ESP request handlers").
@@ -579,8 +586,10 @@ in `config.txt` stays cut until it is entered again.
 
 ### ESP web interface
 
-The web server is lwIP's contrib `httpd`, version 1.3.1, which identifies
-itself as `Server: lwIP/1.3.1`. Its pages come from the built-in file
+The web server is lwIP 1.4's contrib `httpd`. It identifies itself as
+`Server: lwIP/1.3.1`, because lwIP 1.4's `httpd_structs.h` still has that
+string. Its POST interface (`httpd_post_begin` and the other `httpd_post_*`
+callbacks) only exists from 1.4 on. Its pages come from the built-in file
 system in `www/`. `httpd_init` calls two set-up functions:
 
 * `ssi_init` registers `ssi_handler` for 23 tags (`ssi_tags`).
@@ -634,9 +643,72 @@ compares.
 `<!--#m4-->` and `name="m4"`. Four spaces before `/>` keep the file's
 length, so no other file in the web file system moves.
 
-The uploads (`uploadrom.shtml`, `uploadctr.shtml`, and the file upload in
-`files.shtml`) are POST requests to `roms.shtml`. They go through lwIP's
-POST callbacks, not through `http_cgi`.
+The uploads are POST requests and don't go through `http_cgi` (see "ESP
+uploads").
+
+### ESP uploads
+
+lwIP's `http_recv` hands a POST to three callbacks that Duke wrote:
+
+1. `httpd_post_begin` (`0x4023bd38`)
+   * The response page is the POST's URI, or `index.shtml` if the URI is
+     longer than 127 characters.
+   * A URI that starts with `/roms.shtml` starts **ROM mode**, with slot 15
+     as the default. Every other URI is a **file upload**.
+   * It reads `Content-Length` itself and subtracts the closing boundary
+     (`boundary=` length + 8).
+   * It stops the software watchdog for the upload.
+2. `httpd_post_receive_data` (`0x4023bdfc`) runs once per received
+   `pbuf`.
+   * In the part headers, it reads `slotname` (32 characters) and
+     `slotnum`.
+   * It reads `filename="…"` and turns it into `/<name>` (at most 63
+     characters).
+   * Once the part's data starts, it opens the target through the STM32
+     and writes everything that follows with `stm_file_write`.
+3. `httpd_post_finished` (`0x4023c130`)
+   * It closes the file. After a ROM upload, it also writes the slot's
+     33-byte entry in `/m4/romconfig.bin` (offset 32 + slot × 33): status
+     2 and the slot name.
+   * The STM32's `roms_update` takes status 2 as "flash this ROM" and then
+     sets it to 1.
+   * `http_close_conn` also calls it when a connection drops in the middle
+     of an upload, so a partial file is closed.
+
+These are the targets `httpd_post_receive_data` opens:
+
+| upload | from | target |
+|---|---|---|
+| file | `files.shtml` (JavaScript `FormData` field `file`, name = current folder + file name; `POST /`) or `upload.html` | `/<filename>`, created or overwritten (`FA_CREATE_ALWAYS \| FA_WRITE`) |
+| ROM | `uploadrom.shtml` → `roms.shtml`, slot 0–31 | `/m4/romslots.bin` at slot × 16 KB, if the data is at most 0x4080 bytes (16 KB plus a 128-byte header) |
+| cartridge | `uploadctr.shtml` → `roms.shtml`, slot 48 | `/CARTIMG.BIN`, created or overwritten |
+
+Some details of the ROM upload:
+
+* **Header removal:** in ROM mode, the first 128 bytes are dropped when
+  they are a valid AMSDOS header. The test is that the 16-bit sum of
+  bytes 0–65 equals bytes 67–68. AMSDOS sums bytes 0–66, but byte 66 is
+  the top byte of the file length, which is 0 for anything under 64 KB.
+* **Out-of-range slots:** slot numbers above 31, other than 48, become 30.
+* **Oversized ROMs:** a ROM upload larger than 0x4080 bytes doesn't go into
+  a slot. It is saved as `/<filename>` in the root of the SD card, but
+  `httpd_post_finished` still marks the slot as status 2 with the new name.
+
+**Removing a ROM** is not a POST. The page links to
+`roms.shtml?rmsl=N`, and `fs_open` notices the parameter. It writes
+status 3 ("remove") and an empty name into slot N's `romconfig.bin` entry,
+then serves `roms.shtml`.
+
+**Files behind the web server.** `fs_open`, `fs_read`, `fs_close` and
+`fs_bytes_left` are Duke's, and keep 10 open files at `0x3fff0838`:
+
+* **SD card files:** paths starting with `/sd` are read from the SD card
+  through the STM32 (`stm_file_open`/`size`/`seek`/`read`/`close`). For
+  example, the file list loads `/sd/m4/dir.txt`. `%20`, `%26`, `%2B` and
+  `%2D` in those paths are decoded, and the data pointer `0xdeadbeef`
+  marks such a file.
+* **Built-in files:** all other paths come from the built-in web file
+  system (magic `DUKE`).
 
 ### Firmware RTC
 

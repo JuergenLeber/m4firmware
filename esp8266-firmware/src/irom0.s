@@ -36872,9 +36872,9 @@ loc_40239f20:
 	.byte 0x00
 
 	.align 4
-	.global trecurse
-	.type trecurse, @function
-trecurse:
+	.global http_state_free
+	.type http_state_free, @function
+http_state_free:
 	addi a1, a1, -16                        # 40239f30
 	s32i a12, a1, 8                         # 40239f33
 	s32i a0, a1, 12                         # 40239f36
@@ -36882,7 +36882,7 @@ trecurse:
 	beqz.n a2, loc_40239f60                 # 40239f3c
 	l32i.n a2, a2, 0                        # 40239f3e
 	beqz a2, loc_40239f4a                   # 40239f40
-	call0 fn_4023c4a8                       # 40239f43
+	call0 fs_close                          # 40239f43
 	movi.n a2, 0                            # 40239f46
 	s32i.n a2, a12, 0                       # 40239f48
 	.global loc_40239f4a
@@ -36912,12 +36912,12 @@ dat_40239f6c:
 	.align 4
 	.global dat_40239f70
 dat_40239f70:
-	.word fn_4023aac4                       # 40239f70
+	.word http_poll                         # 40239f70
 
 	.align 4
-	.global fn_40239f74
-	.type fn_40239f74, @function
-fn_40239f74:
+	.global http_close_conn
+	.type http_close_conn, @function
+http_close_conn:
 	addi a1, a1, -16                        # 40239f74
 	s32i.n a12, a1, 8                       # 40239f77
 	mov.n a12, a2                           # 40239f79
@@ -36938,7 +36938,7 @@ loc_40239f95:
 	s8i a2, a3, 0                           # 40239f9a
 	movi a4, 127                            # 40239f9d
 	mov.n a2, a13                           # 40239fa0
-	call0 fn_4023c130                       # 40239fa2
+	call0 httpd_post_finished               # 40239fa2
 	.global loc_40239fa5
 loc_40239fa5:
 	movi.n a3, 0                            # 40239fa5
@@ -36958,7 +36958,7 @@ loc_40239fa5:
 	mov.n a2, a12                           # 40239fc5
 	call0 tcp_sent                          # 40239fc7
 	mov.n a2, a13                           # 40239fca
-	call0 trecurse                          # 40239fcc
+	call0 http_state_free                   # 40239fcc
 	mov.n a2, a12                           # 40239fcf
 	call0 tcp_close                         # 40239fd1
 	extui a2, a2, 0, 8                      # 40239fd4
@@ -36977,13 +36977,13 @@ loc_40239fe4:
 	.byte 0x00
 
 	.align 4
-	.global tdestroy
-	.type tdestroy, @function
-tdestroy:
+	.global http_err
+	.type http_err, @function
+http_err:
 	addi a1, a1, -16                        # 40239ff0
 	s32i.n a0, a1, 12                       # 40239ff3
 	beqz.n a2, loc_40239ffa                 # 40239ff5
-	call0 trecurse                          # 40239ff7
+	call0 http_state_free                   # 40239ff7
 	.global loc_40239ffa
 loc_40239ffa:
 	l32i.n a0, a1, 12                       # 40239ffa
@@ -36993,20 +36993,20 @@ loc_40239ffa:
 	.align 4
 	.global dat_4023a004
 dat_4023a004:
-	.word fn_4023ab28                       # 4023a004
+	.word http_recv                         # 4023a004
 	.align 4
 	.global dat_4023a008
 dat_4023a008:
-	.word tdestroy                          # 4023a008
+	.word http_err                          # 4023a008
 	.align 4
 	.global dat_4023a00c
 dat_4023a00c:
-	.word fn_4023aaa4                       # 4023a00c
+	.word http_sent                         # 4023a00c
 
 	.align 4
-	.global fn_4023a010
-	.type fn_4023a010, @function
-fn_4023a010:
+	.global http_accept
+	.type http_accept, @function
+http_accept:
 	addi a1, a1, -16                        # 4023a010
 	s32i.n a12, a1, 8                       # 4023a013
 	mov.n a12, a3                           # 4023a015
@@ -37076,15 +37076,15 @@ fn_4023a08c:
 	l32r a2, dat_4023a080                   # 4023a094
 	s32i.n a0, a1, 12                       # 4023a097
 	s32i.n a2, a12, 0                       # 4023a099
-	call0 fn_4023c1d4                       # 4023a09b
+	call0 fs_open                           # 4023a09b
 	bnez.n a2, loc_4023a0b6                 # 4023a09e
 	l32r a2, dat_4023a084                   # 4023a0a0
 	s32i.n a2, a12, 0                       # 4023a0a3
-	call0 fn_4023c1d4                       # 4023a0a5
+	call0 fs_open                           # 4023a0a5
 	bnez.n a2, loc_4023a0b6                 # 4023a0a8
 	l32r a2, dat_4023a088                   # 4023a0aa
 	s32i.n a2, a12, 0                       # 4023a0ad
-	call0 fn_4023c1d4                       # 4023a0af
+	call0 fs_open                           # 4023a0af
 	bnez.n a2, loc_4023a0b6                 # 4023a0b2
 	s32i.n a2, a12, 0                       # 4023a0b4
 	.global loc_4023a0b6
@@ -37172,9 +37172,9 @@ dat_4023a108:
 	.word 0x4000e1e0                       # 4023a108
 
 	.align 4
-	.global fn_4023a10c
-	.type fn_4023a10c, @function
-fn_4023a10c:
+	.global http_find_file
+	.type http_find_file, @function
+http_find_file:
 	addi a1, a1, -64                        # 4023a10c
 	s32i.n a14, a1, 48                      # 4023a10f
 	mov.n a14, a2                           # 4023a111
@@ -37199,7 +37199,7 @@ loc_4023a134:
 	l32i a4, a13, 0                         # 4023a13a
 	or a2, a4, a4                           # 4023a13d
 	s32i a4, a1, 20                         # 4023a140
-	call0 fn_4023c1d4                       # 4023a143
+	call0 fs_open                           # 4023a143
 	l32i.n a4, a1, 20                       # 4023a146
 	mov.n a12, a2                           # 4023a148
 	s32i.n a4, a1, 0                        # 4023a14a
@@ -37362,7 +37362,7 @@ loc_4023a26a:
 	.global loc_4023a27c
 loc_4023a27c:
 	l32i.n a2, a1, 0                        # 4023a27c
-	call0 fn_4023c1d4                       # 4023a27e
+	call0 fs_open                           # 4023a27e
 	mov.n a12, a2                           # 4023a281
 	bnez.n a2, loc_4023a28e                 # 4023a283
 	mov.n a2, a1                            # 4023a285
@@ -37586,9 +37586,9 @@ loc_4023a414:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_4023a428
-	.type fn_4023a428, @function
-fn_4023a428:
+	.global http_handle_post_finished
+	.type http_handle_post_finished, @function
+http_handle_post_finished:
 	addi a1, a1, -16                        # 4023a428
 	s32i a12, a1, 8                         # 4023a42b
 	l32r a12, dat_40239f6c                  # 4023a42e
@@ -37600,11 +37600,11 @@ fn_4023a428:
 	mov.n a3, a12                           # 4023a43e
 	mov.n a2, a13                           # 4023a440
 	movi a4, 127                            # 4023a442
-	call0 fn_4023c130                       # 4023a445
+	call0 httpd_post_finished               # 4023a445
 	mov.n a3, a12                           # 4023a448
 	mov.n a2, a13                           # 4023a44a
 	movi.n a4, 0                            # 4023a44c
-	call0 fn_4023a10c                       # 4023a44e
+	call0 http_find_file                    # 4023a44e
 	l32i.n a0, a1, 12                       # 4023a451
 	extui a2, a2, 0, 8                      # 4023a453
 	l32i.n a12, a1, 8                       # 4023a456
@@ -37614,9 +37614,9 @@ fn_4023a428:
 	.byte 0x00
 
 	.align 4
-	.global fn_4023a460
-	.type fn_4023a460, @function
-fn_4023a460:
+	.global http_post_rxpbuf
+	.type http_post_rxpbuf, @function
+http_post_rxpbuf:
 	addi a1, a1, -16                        # 4023a460
 	s32i.n a12, a1, 8                       # 4023a463
 	l16ui a4, a3, 8                         # 4023a465
@@ -37634,7 +37634,7 @@ loc_4023a478:
 loc_4023a47b:
 	s32i a2, a12, 0x18c                     # 4023a47b
 	or a2, a12, a12                         # 4023a47e
-	call0 fn_4023bdfc                       # 4023a481
+	call0 httpd_post_receive_data           # 4023a481
 	extui a2, a2, 0, 8                      # 4023a484
 	bnez a2, loc_4023a490                   # 4023a487
 	l32i a3, a12, 0x18c                     # 4023a48a
@@ -37645,7 +37645,7 @@ loc_4023a490:
 	movi.n a2, 0                            # 4023a493
 	bne a3, a2, loc_4023a4a0                # 4023a495
 	mov.n a2, a12                           # 4023a498
-	call0 fn_4023a428                       # 4023a49a
+	call0 http_handle_post_finished         # 4023a49a
 	extui a2, a2, 0, 8                      # 4023a49d
 	.global loc_4023a4a0
 loc_4023a4a0:
@@ -37807,13 +37807,13 @@ loc_4023a5aa:
 loc_4023a5b4:
 	mov.n a3, a15                           # 4023a5b4
 	or a2, a12, a12                         # 4023a5b6
-	call0 fn_40239f74                       # 4023a5b9
+	call0 http_close_conn                   # 4023a5b9
 	movi.n a14, 0                           # 4023a5bc
 	j loc_4023aa8c                          # 4023a5be
 	.global loc_4023a5c1
 loc_4023a5c1:
 	s32i a5, a1, 32                         # 4023a5c1
-	call0 fn_4023c58c                       # 4023a5c4
+	call0 fs_bytes_left                     # 4023a5c4
 	l32i a5, a1, 32                         # 4023a5c7
 	blti a2, 1, loc_4023a5b4                # 4023a5ca
 	l32i a2, a15, 12                        # 4023a5cd
@@ -37860,12 +37860,12 @@ loc_4023a618:
 	l32i a2, a15, 0                         # 4023a61b
 	or a4, a14, a14                         # 4023a61e
 	s32i.n a5, a1, 32                       # 4023a621
-	call0 fn_4023c4f0                       # 4023a623
+	call0 fs_read                           # 4023a623
 	l32i.n a5, a1, 32                       # 4023a626
 	bgez a2, loc_4023a63a                   # 4023a628
 	mov.n a3, a15                           # 4023a62b
 	mov.n a2, a12                           # 4023a62d
-	call0 fn_40239f74                       # 4023a62f
+	call0 http_close_conn                   # 4023a62f
 	movi.n a14, 1                           # 4023a632
 	j loc_4023aa8c                          # 4023a634
 	.byte 0x00, 0x00, 0x00
@@ -38421,7 +38421,7 @@ loc_4023aa78:
 	mov.n a14, a13                          # 4023aa7a
 	bnez a2, loc_4023aa8c                   # 4023aa7c
 	l32i.n a2, a15, 0                       # 4023aa7f
-	call0 fn_4023c58c                       # 4023aa81
+	call0 fs_bytes_left                     # 4023aa81
 	bgei a2, 1, loc_4023aa8c                # 4023aa84
 	j loc_4023a5b4                          # 4023aa87
 	.global loc_4023aa8a
@@ -38440,9 +38440,9 @@ loc_4023aa8c:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_4023aaa4
-	.type fn_4023aaa4, @function
-fn_4023aaa4:
+	.global http_sent
+	.type http_sent, @function
+http_sent:
 	addi a1, a1, -16                        # 4023aaa4
 	s32i.n a0, a1, 12                       # 4023aaa7
 	mov.n a4, a3                            # 4023aaa9
@@ -38461,9 +38461,9 @@ loc_4023aab9:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_4023aac4
-	.type fn_4023aac4, @function
-fn_4023aac4:
+	.global http_poll
+	.type http_poll, @function
+http_poll:
 	addi a1, a1, -16                        # 4023aac4
 	s32i.n a12, a1, 8                       # 4023aac7
 	s32i.n a0, a1, 12                       # 4023aac9
@@ -38482,7 +38482,7 @@ loc_4023aad4:
 loc_4023aae2:
 	mov.n a3, a2                            # 4023aae2
 	mov.n a2, a12                           # 4023aae4
-	call0 fn_40239f74                       # 4023aae6
+	call0 http_close_conn                   # 4023aae6
 	j loc_4023ab02                          # 4023aae9
 	.byte 0x00
 	.global loc_4023aaed
@@ -38529,9 +38529,9 @@ dat_4023ab24:
 	.word dat_3ffe8ea9                      # 4023ab24
 
 	.align 4
-	.global fn_4023ab28
-	.type fn_4023ab28, @function
-fn_4023ab28:
+	.global http_recv
+	.type http_recv, @function
+http_recv:
 	addi a1, a1, -96                        # 4023ab28
 	slli a5, a5, 24                         # 4023ab2b
 	s32i a12, a1, 88                        # 4023ab2e
@@ -38566,7 +38566,7 @@ loc_4023ab5f:
 loc_4023ab6d:
 	l32i.n a2, a1, 48                       # 4023ab6d
 	mov.n a3, a12                           # 4023ab6f
-	call0 fn_40239f74                       # 4023ab71
+	call0 http_close_conn                   # 4023ab71
 	j loc_4023ae81                          # 4023ab74
 	.byte 0x00
 	.global loc_4023ab78
@@ -38591,7 +38591,7 @@ loc_4023ab93:
 	s8i a2, a12, 24                         # 4023ab9a
 	mov.n a3, a13                           # 4023ab9d
 	mov.n a2, a12                           # 4023ab9f
-	call0 fn_4023a460                       # 4023aba1
+	call0 http_post_rxpbuf                  # 4023aba1
 	.global loc_4023aba4
 loc_4023aba4:
 	l32i a2, a12, 0x18c                     # 4023aba4
@@ -38788,7 +38788,7 @@ loc_4023ad29:
 	mov.n a2, a12                           # 4023ad3c
 	s32i.n a8, a1, 60                       # 4023ad3e
 	s32i.n a9, a1, 56                       # 4023ad40
-	call0 fn_4023bd38                       # 4023ad42
+	call0 httpd_post_begin                  # 4023ad42
 	extui a2, a2, 0, 8                      # 4023ad45
 	l32i.n a8, a1, 60                       # 4023ad48
 	l32i.n a9, a1, 56                       # 4023ad4a
@@ -38854,14 +38854,14 @@ loc_4023adac:
 loc_4023adc6:
 	mov.n a3, a14                           # 4023adc6
 	mov.n a2, a12                           # 4023adc8
-	call0 fn_4023a460                       # 4023adca
+	call0 http_post_rxpbuf                  # 4023adca
 	j loc_4023addc                          # 4023adcd
 	.global loc_4023add0
 loc_4023add0:
 	l32r a3, dat_40239f6c                   # 4023add0
 	movi a4, 0                              # 4023add3
 	or a2, a12, a12                         # 4023add6
-	call0 fn_4023a10c                       # 4023add9
+	call0 http_find_file                    # 4023add9
 	.global loc_4023addc
 loc_4023addc:
 	extui a14, a2, 0, 8                     # 4023addc
@@ -38882,7 +38882,7 @@ loc_4023addc:
 loc_4023ae01:
 	l32i.n a3, a1, 36                       # 4023ae01
 	mov.n a2, a12                           # 4023ae03
-	call0 fn_4023a10c                       # 4023ae05
+	call0 http_find_file                    # 4023ae05
 	extui a14, a2, 0, 8                     # 4023ae08
 	j loc_4023ae2d                          # 4023ae0b
 	.global loc_4023ae0e
@@ -38994,7 +38994,7 @@ loc_4023aed1:
 	l32i a2, a12, 0x190                     # 4023aed6
 	bnez.n a2, loc_4023aee8                 # 4023aed9
 	mov.n a2, a12                           # 4023aedb
-	call0 fn_4023a428                       # 4023aedd
+	call0 http_handle_post_finished         # 4023aedd
 	l32i a2, a12, 0x194                     # 4023aee0
 	mov.n a3, a12                           # 4023aee3
 	call0 http_send_data                    # 4023aee5
@@ -39028,7 +39028,7 @@ dat_4023af04:
 	.align 4
 	.global dat_4023af08
 dat_4023af08:
-	.word fn_4023a010                       # 4023af08
+	.word http_accept                       # 4023af08
 	.align 4
 	.global dat_4023af0c
 dat_4023af0c:
@@ -40522,9 +40522,9 @@ cgi_init:
 	.byte 0x00
 
 	.align 4
-	.global fn_4023ba1c
-	.type fn_4023ba1c, @function
-fn_4023ba1c:
+	.global http_header_int
+	.type http_header_int, @function
+http_header_int:
 	addi a1, a1, -64                        # 4023ba1c
 	s32i.n a12, a1, 56                      # 4023ba1f
 	s32i.n a13, a1, 52                      # 4023ba21
@@ -40618,9 +40618,9 @@ dat_4023bac0:
 	.word 0x01000009                       # 4023bac0
 
 	.align 4
-	.global fn_4023bac4
-	.type fn_4023bac4, @function
-fn_4023bac4:
+	.global multipart_field_int
+	.type multipart_field_int, @function
+multipart_field_int:
 	addi a1, a1, -64                        # 4023bac4
 	s32i.n a12, a1, 56                      # 4023bac7
 	s32i.n a13, a1, 52                      # 4023bac9
@@ -40737,9 +40737,9 @@ dat_4023bb94:
 	.word dat_3ffe8d3a                      # 4023bb94
 
 	.align 4
-	.global fn_4023bb98
-	.type fn_4023bb98, @function
-fn_4023bb98:
+	.global multipart_field_str
+	.type multipart_field_str, @function
+multipart_field_str:
 	addi a1, a1, -64                        # 4023bb98
 	s32i.n a12, a1, 56                      # 4023bb9b
 	s32i.n a13, a1, 52                      # 4023bb9d
@@ -40868,9 +40868,9 @@ dat_4023bc7c:
 	.word dat_3ffe8d3c                      # 4023bc7c
 
 	.align 4
-	.global fn_4023bc80
-	.type fn_4023bc80, @function
-fn_4023bc80:
+	.global http_header_param_len
+	.type http_header_param_len, @function
+http_header_param_len:
 	addi a1, a1, -48                        # 4023bc80
 	s32i.n a12, a1, 40                      # 4023bc83
 	s32i.n a13, a1, 36                      # 4023bc85
@@ -40984,9 +40984,9 @@ dat_4023bd34:
 	.word dat_3ffe9365                      # 4023bd34
 
 	.align 4
-	.global fn_4023bd38
-	.type fn_4023bd38, @function
-fn_4023bd38:
+	.global httpd_post_begin
+	.type httpd_post_begin, @function
+httpd_post_begin:
 	addi a1, a1, -32                        # 4023bd38
 	s32i a15, a1, 12                        # 4023bd3b
 	or a15, a3, a3                          # 4023bd3e
@@ -41038,13 +41038,13 @@ loc_4023bda5:
 	l32r a2, dat_4023bd2c                   # 4023bda5
 	mov.n a4, a14                           # 4023bda8
 	or a3, a13, a13                         # 4023bdaa
-	call0 fn_4023ba1c                       # 4023bdad
+	call0 http_header_int                   # 4023bdad
 	l32r a12, dat_4023bd30                  # 4023bdb0
 	mov.n a3, a13                           # 4023bdb3
 	s32i.n a2, a12, 0                       # 4023bdb5
 	l32r a2, dat_4023bd34                   # 4023bdb7
 	or a4, a14, a14                         # 4023bdba
-	call0 fn_4023bc80                       # 4023bdbd
+	call0 http_header_param_len             # 4023bdbd
 	l32i.n a3, a12, 0                       # 4023bdc0
 	addi.n a2, a2, 8                        # 4023bdc2
 	l32i.n a0, a1, 28                       # 4023bdc4
@@ -41092,9 +41092,9 @@ dat_4023bdf8:
 	.word dat_3ffe9399                      # 4023bdf8
 
 	.align 4
-	.global fn_4023bdfc
-	.type fn_4023bdfc, @function
-fn_4023bdfc:
+	.global httpd_post_receive_data
+	.type httpd_post_receive_data, @function
+httpd_post_receive_data:
 	movi a9, 192                            # 4023bdfc
 	sub a1, a1, a9                          # 4023bdff
 	s32i a12, a1, 184                       # 4023be02
@@ -41141,12 +41141,12 @@ loc_4023be59:
 	or a5, a14, a14                         # 4023be65
 	movi a4, 32                             # 4023be68
 	s32i a8, a1, 148                        # 4023be6b
-	call0 fn_4023bb98                       # 4023be6e
+	call0 multipart_field_str               # 4023be6e
 	memw                                    # 4023be71
 	l32i a4, a1, 136                        # 4023be74
 	l32r a2, dat_4023bde4                   # 4023be77
 	or a3, a14, a14                         # 4023be7a
-	call0 fn_4023bac4                       # 4023be7d
+	call0 multipart_field_int               # 4023be7d
 	l32i a8, a1, 148                        # 4023be80
 	addi a3, a2, -48                        # 4023be83
 	movi.n a4, 0                            # 4023be86
@@ -41454,9 +41454,9 @@ dat_4023c12c:
 	.word 0x3fff07ec                       # 4023c12c
 
 	.align 4
-	.global fn_4023c130
-	.type fn_4023c130, @function
-fn_4023c130:
+	.global httpd_post_finished
+	.type httpd_post_finished, @function
+httpd_post_finished:
 	addi a1, a1, -16                        # 4023c130
 	s32i.n a0, a1, 12                       # 4023c133
 	s32i.n a13, a1, 4                       # 4023c135
@@ -41552,9 +41552,9 @@ dat_4023c1d0:
 	.word 0xdeadbeef                       # 4023c1d0
 
 	.align 4
-	.global fn_4023c1d4
-	.type fn_4023c1d4, @function
-fn_4023c1d4:
+	.global fs_open
+	.type fs_open, @function
+fs_open:
 	movi a9, 0x170                          # 4023c1d4
 	l32r a3, dat_4023c1a8                   # 4023c1d7
 	sub a1, a1, a9                          # 4023c1da
@@ -41612,7 +41612,7 @@ loc_4023c238:
 	l32i a4, a1, 0x138                      # 4023c252
 	l32r a2, dat_4023c1b0                   # 4023c255
 	mov.n a3, a13                           # 4023c258
-	call0 fn_4023ba1c                       # 4023c25a
+	call0 http_header_int                   # 4023c25a
 	mov.n a14, a2                           # 4023c25d
 	bgez a2, loc_4023c269                   # 4023c25f
 	.global loc_4023c262
@@ -41883,9 +41883,9 @@ loc_4023c48c:
 	.byte 0x00, 0x00, 0x00
 
 	.align 4
-	.global fn_4023c4a8
-	.type fn_4023c4a8, @function
-fn_4023c4a8:
+	.global fs_close
+	.type fs_close, @function
+fs_close:
 	addi a1, a1, -16                        # 4023c4a8
 	s32i a12, a1, 8                         # 4023c4ab
 	l32r a3, dat_4023c1d0                   # 4023c4ae
@@ -41926,9 +41926,9 @@ loc_4023c4e5:
 	.byte 0x00, 0x00
 
 	.align 4
-	.global fn_4023c4f0
-	.type fn_4023c4f0, @function
-fn_4023c4f0:
+	.global fs_read
+	.type fs_read, @function
+fs_read:
 	addi a1, a1, -48                        # 4023c4f0
 	s32i.n a12, a1, 40                      # 4023c4f3
 	s32i.n a14, a1, 32                      # 4023c4f5
@@ -42011,9 +42011,9 @@ loc_4023c57c:
 	.byte 0x00
 
 	.align 4
-	.global fn_4023c58c
-	.type fn_4023c58c, @function
-fn_4023c58c:
+	.global fs_bytes_left
+	.type fs_bytes_left, @function
+fs_bytes_left:
 	l32i.n a3, a2, 12                       # 4023c58c
 	l32i.n a2, a2, 16                       # 4023c58e
 	sub a2, a3, a2                          # 4023c590
