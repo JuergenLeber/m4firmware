@@ -33798,7 +33798,7 @@ fn_402208a4:
 	memw                                    # 402208eb
 	l32i.n a14, a13, 0                      # 402208ee
 	bnez.n a14, loc_40220901                # 402208f0
-	call0 fn_4022118c                       # 402208f2
+	call0 stm_cpc_nmi                       # 402208f2
 	movi.n a2, 1                            # 402208f5
 	memw                                    # 402208f7
 	s32i.n a14, a12, 0                      # 402208fa
@@ -34328,9 +34328,9 @@ dat_40220cbc:
 	.ascii "REVE"
 
 	.align 4
-	.global fn_40220cc0
-	.type fn_40220cc0, @function
-fn_40220cc0:
+	.global stm_send_version
+	.type stm_send_version, @function
+stm_send_version:
 	l32r a4, dat_40220cb8                   # 40220cc0
 	addi a1, a1, -16                        # 40220cc3
 	s32i.n a0, a1, 12                       # 40220cc6
@@ -34384,9 +34384,9 @@ dat_40220d20:
 	.word fn_401072cc                       # 40220d20
 
 	.align 4
-	.global fn_40220d24
-	.type fn_40220d24, @function
-fn_40220d24:
+	.global stm_send_config
+	.type stm_send_config, @function
+stm_send_config:
 	l32r a4, dat_40220b5c                   # 40220d24
 	l32r a2, dat_40220d1c                   # 40220d27
 	addi a1, a1, -16                        # 40220d2a
@@ -34410,9 +34410,9 @@ dat_40220d48:
 	.word 0x4000bf4c                       # 40220d48
 
 	.align 4
-	.global fn_40220d4c
-	.type fn_40220d4c, @function
-fn_40220d4c:
+	.global stm_file_open
+	.type stm_file_open, @function
+stm_file_open:
 	movi a9, 0x150                          # 40220d4c
 	sub a1, a1, a9                          # 40220d4f
 	s32i a12, a1, 0x148                     # 40220d52
@@ -34482,9 +34482,9 @@ dat_40220dd8:
 	.ascii "DAER"
 
 	.align 4
-	.global fn_40220ddc
-	.type fn_40220ddc, @function
-fn_40220ddc:
+	.global stm_file_read
+	.type stm_file_read, @function
+stm_file_read:
 	addi a1, a1, -32                        # 40220ddc
 	extui a2, a2, 0, 8                      # 40220ddf
 	memw                                    # 40220de2
@@ -34513,9 +34513,9 @@ dat_40220e18:
 	.ascii "KEES"
 
 	.align 4
-	.global fn_40220e1c
-	.type fn_40220e1c, @function
-fn_40220e1c:
+	.global stm_file_seek
+	.type stm_file_seek, @function
+stm_file_seek:
 	addi a1, a1, -32                        # 40220e1c
 	extui a2, a2, 0, 8                      # 40220e1f
 	memw                                    # 40220e22
@@ -34554,12 +34554,12 @@ dat_40220e70:
 	.align 4
 	.global dat_40220e74
 dat_40220e74:
-	.word fn_401075e4                       # 40220e74
+	.word stm_send_sum                      # 40220e74
 
 	.align 4
-	.global fn_40220e78
-	.type fn_40220e78, @function
-fn_40220e78:
+	.global stm_file_write
+	.type stm_file_write, @function
+stm_file_write:
 	addi a1, a1, -48                        # 40220e78
 	s32i.n a14, a1, 32                      # 40220e7b
 	mov.n a14, a3                           # 40220e7d
@@ -34643,9 +34643,9 @@ dat_40220f28:
 	.ascii "ESLC"
 
 	.align 4
-	.global fn_40220f2c
-	.type fn_40220f2c, @function
-fn_40220f2c:
+	.global stm_file_close
+	.type stm_file_close, @function
+stm_file_close:
 	addi a1, a1, -32                        # 40220f2c
 	extui a2, a2, 0, 8                      # 40220f2f
 	memw                                    # 40220f32
@@ -34678,9 +34678,9 @@ dat_40220f68:
 	.ascii "EZIS"
 
 	.align 4
-	.global fn_40220f6c
-	.type fn_40220f6c, @function
-fn_40220f6c:
+	.global stm_file_size
+	.type stm_file_size, @function
+stm_file_size:
 	addi a1, a1, -32                        # 40220f6c
 	extui a2, a2, 0, 8                      # 40220f6f
 	memw                                    # 40220f72
@@ -34724,9 +34724,9 @@ dat_40220fc4:
 	.ascii "TADH"
 
 	.align 4
-	.global fn_40220fc8
-	.type fn_40220fc8, @function
-fn_40220fc8:
+	.global stm_http_data
+	.type stm_http_data, @function
+stm_http_data:
 	addi a1, a1, -32                        # 40220fc8
 	s32i.n a14, a1, 16                      # 40220fcb
 	mov.n a14, a2                           # 40220fcd
@@ -34814,9 +34814,9 @@ dat_40221080:
 	.ascii "LCTH"
 
 	.align 4
-	.global fn_40221084
-	.type fn_40221084, @function
-fn_40221084:
+	.global stm_http_close
+	.type stm_http_close, @function
+stm_http_close:
 	addi a1, a1, -32                        # 40221084
 	extui a2, a2, 0, 8                      # 40221087
 	memw                                    # 4022108a
@@ -34839,9 +34839,9 @@ dat_402210ac:
 	.ascii "MORC"
 
 	.align 4
-	.global fn_402210b0
-	.type fn_402210b0, @function
-fn_402210b0:
+	.global stm_rom_name
+	.type stm_rom_name, @function
+stm_rom_name:
 	addi a1, a1, -32                        # 402210b0
 	extui a2, a2, 0, 8                      # 402210b3
 	memw                                    # 402210b6
@@ -34862,9 +34862,9 @@ dat_402210d4:
 	.ascii "MORG"
 
 	.align 4
-	.global fn_402210d8
-	.type fn_402210d8, @function
-fn_402210d8:
+	.global stm_rom_config_get
+	.type stm_rom_config_get, @function
+stm_rom_config_get:
 	mov.n a5, a2                            # 402210d8
 	mov.n a4, a2                            # 402210da
 	l32r a2, dat_402210d4                   # 402210dc
@@ -34884,9 +34884,9 @@ dat_402210f8:
 	.ascii "MORS"
 
 	.align 4
-	.global fn_402210fc
-	.type fn_402210fc, @function
-fn_402210fc:
+	.global stm_rom_config_set
+	.type stm_rom_config_set, @function
+stm_rom_config_set:
 	mov.n a5, a2                            # 402210fc
 	mov.n a4, a2                            # 402210fe
 	l32r a2, dat_402210f8                   # 40221100
@@ -34906,9 +34906,9 @@ dat_4022111c:
 	.ascii "SERM"
 
 	.align 4
-	.global fn_40221120
-	.type fn_40221120, @function
-fn_40221120:
+	.global stm_m4_reset
+	.type stm_m4_reset, @function
+stm_m4_reset:
 	movi.n a5, 0                            # 40221120
 	l32r a2, dat_4022111c                   # 40221122
 	addi a1, a1, -16                        # 40221125
@@ -34928,9 +34928,9 @@ dat_40221140:
 	.ascii "SERC"
 
 	.align 4
-	.global fn_40221144
-	.type fn_40221144, @function
-fn_40221144:
+	.global stm_cpc_reset
+	.type stm_cpc_reset, @function
+stm_cpc_reset:
 	movi.n a5, 0                            # 40221144
 	l32r a2, dat_40221140                   # 40221146
 	addi a1, a1, -16                        # 40221149
@@ -34950,9 +34950,9 @@ dat_40221164:
 	.ascii "TLHC"
 
 	.align 4
-	.global fn_40221168
-	.type fn_40221168, @function
-fn_40221168:
+	.global stm_cpc_halt
+	.type stm_cpc_halt, @function
+stm_cpc_halt:
 	movi.n a5, 0                            # 40221168
 	l32r a2, dat_40221164                   # 4022116a
 	addi a1, a1, -16                        # 4022116d
@@ -34972,9 +34972,9 @@ dat_40221188:
 	.ascii "IMNC"
 
 	.align 4
-	.global fn_4022118c
-	.type fn_4022118c, @function
-fn_4022118c:
+	.global stm_cpc_nmi
+	.type stm_cpc_nmi, @function
+stm_cpc_nmi:
 	movi.n a5, 0                            # 4022118c
 	l32r a2, dat_40221188                   # 4022118e
 	addi a1, a1, -16                        # 40221191
@@ -34994,9 +34994,9 @@ dat_402211ac:
 	.ascii "RTCC"
 
 	.align 4
-	.global fn_402211b0
-	.type fn_402211b0, @function
-fn_402211b0:
+	.global stm_cpc_cartridge
+	.type stm_cpc_cartridge, @function
+stm_cpc_cartridge:
 	movi.n a5, 0                            # 402211b0
 	l32r a2, dat_402211ac                   # 402211b2
 	addi a1, a1, -16                        # 402211b5
@@ -35102,9 +35102,9 @@ dat_40221270:
 	.ascii "RIDC"
 
 	.align 4
-	.global fn_40221274
-	.type fn_40221274, @function
-fn_40221274:
+	.global stm_dir_list
+	.type stm_dir_list, @function
+stm_dir_list:
 	movi a9, 0x150                          # 40221274
 	sub a1, a1, a9                          # 40221277
 	mov.n a3, a2                            # 4022127a
@@ -35145,9 +35145,9 @@ dat_402212cc:
 	.ascii "NURR"
 
 	.align 4
-	.global fn_402212d0
-	.type fn_402212d0, @function
-fn_402212d0:
+	.global stm_run
+	.type stm_run, @function
+stm_run:
 	movi a9, 0x150                          # 402212d0
 	sub a1, a1, a9                          # 402212d3
 	mov.n a3, a2                            # 402212d6
@@ -35172,9 +35172,9 @@ dat_40221300:
 	.ascii "AREC"
 
 	.align 4
-	.global fn_40221304
-	.type fn_40221304, @function
-fn_40221304:
+	.global stm_file_erase
+	.type stm_file_erase, @function
+stm_file_erase:
 	movi a9, 0x150                          # 40221304
 	sub a1, a1, a9                          # 40221307
 	mov.n a3, a2                            # 4022130a
@@ -35199,9 +35199,9 @@ dat_40221334:
 	.ascii "DKMC"
 
 	.align 4
-	.global fn_40221338
-	.type fn_40221338, @function
-fn_40221338:
+	.global stm_mkdir
+	.type stm_mkdir, @function
+stm_mkdir:
 	movi a9, 0x150                          # 40221338
 	sub a1, a1, a9                          # 4022133b
 	mov.n a3, a2                            # 4022133e
@@ -35226,9 +35226,9 @@ dat_40221368:
 	.ascii "DGHC"
 
 	.align 4
-	.global fn_4022136c
-	.type fn_4022136c, @function
-fn_4022136c:
+	.global stm_chdir
+	.type stm_chdir, @function
+stm_chdir:
 	movi a9, 0x150                          # 4022136c
 	sub a1, a1, a9                          # 4022136f
 	mov.n a3, a2                            # 40221372
@@ -36008,7 +36008,7 @@ fn_4023989c:
 	addi a1, a1, -16                        # 402398a5
 	or a2, a3, a2                           # 402398a8
 	s32i.n a0, a1, 12                       # 402398ab
-	call0 fn_40220f2c                       # 402398ad
+	call0 stm_file_close                    # 402398ad
 	l32i.n a0, a1, 12                       # 402398b0
 	addi a1, a1, 16                         # 402398b2
 	ret.n                                   # 402398b5
@@ -36338,7 +36338,7 @@ loc_40239af4:
 	beqz.n a2, loc_40239b12                 # 40239b07
 	movi a3, 251                            # 40239b09
 	beq a2, a3, loc_40239b12                # 40239b0c
-	call0 fn_40220f2c                       # 40239b0f
+	call0 stm_file_close                    # 40239b0f
 	.global loc_40239b12
 loc_40239b12:
 	l32i.n a0, a1, 28                       # 40239b12
@@ -36449,14 +36449,14 @@ fn_40239b84:
 	l32i.n a2, a14, 0                       # 40239bc7
 	bnez.n a2, loc_40239bd5                 # 40239bc9
 	l32i a2, a12, 0x108                     # 40239bcb
-	call0 fn_40220f2c                       # 40239bce
+	call0 stm_file_close                    # 40239bce
 	j loc_40239bde                          # 40239bd1
 	.byte 0x00
 	.global loc_40239bd5
 loc_40239bd5:
 	memw                                    # 40239bd5
 	l32i a2, a14, 0                         # 40239bd8
-	call0 fn_40221084                       # 40239bdb
+	call0 stm_http_close                    # 40239bdb
 	.global loc_40239bde
 loc_40239bde:
 	l32r a2, dat_40239b78                   # 40239bde
@@ -36566,7 +36566,7 @@ loc_40239cc1:
 	.global loc_40239cc6
 loc_40239cc6:
 	s32i a5, a1, 0x108                      # 40239cc6
-	call0 fn_40220d4c                       # 40239cc9
+	call0 stm_file_open                     # 40239cc9
 	s32i a2, a12, 0x108                     # 40239ccc
 	l32i a2, a12, 0x108                     # 40239ccf
 	l32i a5, a1, 0x108                      # 40239cd2
@@ -36577,7 +36577,7 @@ loc_40239cdb:
 	l16ui a4, a13, 10                       # 40239cdb
 	add.n a3, a5, a14                       # 40239cde
 	sub a4, a4, a14                         # 40239ce0
-	call0 fn_40220e78                       # 40239ce3
+	call0 stm_file_write                    # 40239ce3
 	j loc_40239d6d                          # 40239ce6
 	.byte 0x00, 0x00, 0x00
 	.global loc_40239cec
@@ -36632,7 +36632,7 @@ loc_40239d50:
 	or a3, a6, a6                           # 40239d50
 	add a2, a5, a14                         # 40239d53
 	s32i a6, a1, 0x104                      # 40239d56
-	call0 fn_40220fc8                       # 40239d59
+	call0 stm_http_data                     # 40239d59
 	memw                                    # 40239d5c
 	l32i a2, a12, 0                         # 40239d5f
 	l32i a6, a1, 0x104                      # 40239d62
@@ -36664,7 +36664,7 @@ loc_40239d7d:
 	.global loc_40239da0
 loc_40239da0:
 	l32i.n a3, a14, 4                       # 40239da0
-	call0 fn_40220e78                       # 40239da2
+	call0 stm_file_write                    # 40239da2
 	j loc_40239e38                          # 40239da5
 	.global loc_40239da8
 loc_40239da8:
@@ -36722,7 +36722,7 @@ loc_40239e16:
 	or a3, a4, a4                           # 40239e19
 	add a2, a5, a2                          # 40239e1c
 	s32i a4, a1, 0x104                      # 40239e1f
-	call0 fn_40220fc8                       # 40239e22
+	call0 stm_http_data                     # 40239e22
 	l32r a6, dat_40239b78                   # 40239e25
 	l32i a4, a1, 0x104                      # 40239e28
 	memw                                    # 40239e2b
@@ -39329,7 +39329,7 @@ loc_4023b14b:
 	l32r a14, dat_4023afd8                  # 4023b14b
 	or a3, a13, a13                         # 4023b14e
 	l32i a2, a14, 0                         # 4023b151
-	call0 fn_402210b0                       # 4023b154
+	call0 stm_rom_name                      # 4023b154
 	addi a12, a2, -1                        # 4023b157
 	l32i.n a2, a14, 0                       # 4023b15a
 	movi.n a3, 31                           # 4023b15c
@@ -39382,13 +39382,13 @@ loc_4023b1ae:
 	or a2, a13, a13                         # 4023b1b4
 	call0 ets_sprintf                       # 4023b1b7
 	or a12, a2, a2                          # 4023b1ba
-	call0 fn_40221120                       # 4023b1bd
+	call0 stm_m4_reset                      # 4023b1bd
 	j loc_4023b219                          # 4023b1c0
 	.global loc_4023b1c3
 loc_4023b1c3:
 	l32r a12, dat_4023afe8                  # 4023b1c3
 	mov.n a2, a12                           # 4023b1c6
-	call0 fn_402210d8                       # 4023b1c8
+	call0 stm_rom_config_get                # 4023b1c8
 	l32i.n a2, a12, 0                       # 4023b1cb
 	j loc_4023b1eb                          # 4023b1cd
 	.global loc_4023b1d0
@@ -39784,7 +39784,7 @@ fn_4023b3ec:
 	l32r a3, dat_40220b5c                   # 4023b424
 	memw                                    # 4023b427
 	s32i a2, a3, 136                        # 4023b42a
-	call0 fn_40220d24                       # 4023b42d
+	call0 stm_send_config                   # 4023b42d
 	.global loc_4023b430
 loc_4023b430:
 	l32r a3, dat_4023b384                   # 4023b430
@@ -39806,7 +39806,7 @@ loc_4023b451:
 	mov.n a3, a14                           # 4023b454
 	l32r a0, dat_4023b3e8                   # 4023b456
 	callx0 a0                               # 4023b459
-	call0 fn_40220d24                       # 4023b45c
+	call0 stm_send_config                   # 4023b45c
 	.global loc_4023b45f
 loc_4023b45f:
 	l32r a3, dat_4023b388                   # 4023b45f
@@ -39904,7 +39904,7 @@ loc_4023b51d:
 	or a3, a14, a14                         # 4023b520
 	l32r a0, dat_4023b3e8                   # 4023b523
 	callx0 a0                               # 4023b526
-	call0 fn_40220d24                       # 4023b529
+	call0 stm_send_config                   # 4023b529
 	.global loc_4023b52c
 loc_4023b52c:
 	l32r a3, dat_4023b394                   # 4023b52c
@@ -39979,7 +39979,7 @@ loc_4023b52c:
 	s32i a14, a12, 132                      # 4023b5e3
 	.global loc_4023b5e6
 loc_4023b5e6:
-	call0 fn_40220d24                       # 4023b5e6
+	call0 stm_send_config                   # 4023b5e6
 	l32r a12, dat_4023b368                  # 4023b5e9
 	j loc_4023b97c                          # 4023b5ec
 	.byte 0x00, 0x00
@@ -40041,7 +40041,7 @@ loc_4023b671:
 	l32r a0, dat_4023b3e4                   # 4023b676
 	callx0 a0                               # 4023b679
 	bnez.n a2, loc_4023b685                 # 4023b67c
-	call0 fn_40221120                       # 4023b67e
+	call0 stm_m4_reset                      # 4023b67e
 	j loc_4023b6a9                          # 4023b681
 	.byte 0x00
 	.global loc_4023b685
@@ -40051,7 +40051,7 @@ loc_4023b685:
 	l32r a0, dat_4023b3e4                   # 4023b68a
 	callx0 a0                               # 4023b68d
 	bnez.n a2, loc_4023b699                 # 4023b690
-	call0 fn_40221120                       # 4023b692
+	call0 stm_m4_reset                      # 4023b692
 	j loc_4023b828                          # 4023b695
 	.byte 0x00
 	.global loc_4023b699
@@ -40063,7 +40063,7 @@ loc_4023b699:
 	bnez.n a2, loc_4023b6b1                 # 4023b6a4
 	.global loc_4023b6a6
 loc_4023b6a6:
-	call0 fn_40221144                       # 4023b6a6
+	call0 stm_cpc_reset                     # 4023b6a6
 	.global loc_4023b6a9
 loc_4023b6a9:
 	l32r a12, dat_4023b36c                  # 4023b6a9
@@ -40076,7 +40076,7 @@ loc_4023b6b1:
 	l32r a0, dat_4023b3e4                   # 4023b6b6
 	callx0 a0                               # 4023b6b9
 	bnez.n a2, loc_4023b6c5                 # 4023b6bc
-	call0 fn_40221168                       # 4023b6be
+	call0 stm_cpc_halt                      # 4023b6be
 	j loc_4023b6a9                          # 4023b6c1
 	.byte 0x00
 	.global loc_4023b6c5
@@ -40086,7 +40086,7 @@ loc_4023b6c5:
 	l32r a0, dat_4023b3e4                   # 4023b6ca
 	callx0 a0                               # 4023b6cd
 	bnez.n a2, loc_4023b6db                 # 4023b6d0
-	call0 fn_4022118c                       # 4023b6d2
+	call0 stm_cpc_nmi                       # 4023b6d2
 	j loc_4023b6a9                          # 4023b6d5
 	.byte 0x00, 0x00, 0x00
 	.global loc_4023b6db
@@ -40096,7 +40096,7 @@ loc_4023b6db:
 	l32r a0, dat_4023b3e4                   # 4023b6e0
 	callx0 a0                               # 4023b6e3
 	bnez.n a2, loc_4023b6f1                 # 4023b6e6
-	call0 fn_402211b0                       # 4023b6e8
+	call0 stm_cpc_cartridge                 # 4023b6e8
 	j loc_4023b6a9                          # 4023b6eb
 	.byte 0x00, 0x00, 0x00
 	.global loc_4023b6f1
@@ -40107,7 +40107,7 @@ loc_4023b6f1:
 	callx0 a0                               # 4023b6f9
 	bnez a2, loc_4023b70d                   # 4023b6fc
 	l32i.n a2, a13, 0                       # 4023b6ff
-	call0 fn_402212d0                       # 4023b701
+	call0 stm_run                           # 4023b701
 	beqz a2, loc_4023b6a6                   # 4023b704
 	j loc_4023b6a9                          # 4023b707
 	.byte 0x00, 0x00, 0x00
@@ -40119,10 +40119,10 @@ loc_4023b70d:
 	callx0 a0                               # 4023b715
 	bnez a2, loc_4023b72d                   # 4023b718
 	l32i.n a2, a13, 0                       # 4023b71b
-	call0 fn_402212d0                       # 4023b71d
+	call0 stm_run                           # 4023b71d
 	l32r a12, dat_4023b374                  # 4023b720
 	bnez a2, loc_4023b97c                   # 4023b723
-	call0 fn_40221144                       # 4023b726
+	call0 stm_cpc_reset                     # 4023b726
 	j loc_4023b97c                          # 4023b729
 	.byte 0x00
 	.global loc_4023b72d
@@ -40134,7 +40134,7 @@ loc_4023b72d:
 	bnez a2, loc_4023b76d                   # 4023b739
 	l32i.n a12, a13, 0                      # 4023b73c
 	mov.n a2, a12                           # 4023b73e
-	call0 fn_40221304                       # 4023b740
+	call0 stm_file_erase                    # 4023b740
 	mov.n a3, a12                           # 4023b743
 	mov.n a2, a1                            # 4023b745
 	call0 fn_402211d0                       # 4023b747
@@ -40168,7 +40168,7 @@ loc_4023b76d:
 	bnez a2, loc_4023b7b5                   # 4023b779
 	l32i.n a12, a13, 0                      # 4023b77c
 	mov.n a2, a12                           # 4023b77e
-	call0 fn_40221338                       # 4023b780
+	call0 stm_mkdir                         # 4023b780
 	mov.n a3, a12                           # 4023b783
 	mov.n a2, a1                            # 4023b785
 	call0 fn_402211d0                       # 4023b787
@@ -40252,7 +40252,7 @@ loc_4023b801:
 	s32i.n a3, a2, 16                       # 4023b823
 	.global loc_4023b825
 loc_4023b825:
-	call0 fn_402210fc                       # 4023b825
+	call0 stm_rom_config_set                # 4023b825
 	.global loc_4023b828
 loc_4023b828:
 	l32r a12, dat_4023b370                  # 4023b828
@@ -40268,7 +40268,7 @@ loc_4023b831:
 	l32i.n a2, a13, 0                       # 4023b83f
 	.global loc_4023b841
 loc_4023b841:
-	call0 fn_40221274                       # 4023b841
+	call0 stm_dir_list                      # 4023b841
 	j loc_4023b85c                          # 4023b844
 	.byte 0x00, 0x00
 	.global loc_4023b849
@@ -40279,7 +40279,7 @@ loc_4023b849:
 	callx0 a0                               # 4023b851
 	bnez a2, loc_4023b865                   # 4023b854
 	l32i.n a2, a13, 0                       # 4023b857
-	call0 fn_4022136c                       # 4023b859
+	call0 stm_chdir                         # 4023b859
 	.global loc_4023b85c
 loc_4023b85c:
 	l32r a12, dat_4023b378                  # 4023b85c
@@ -40293,7 +40293,7 @@ loc_4023b865:
 	callx0 a0                               # 4023b86d
 	bnez a2, loc_4023b979                   # 4023b870
 	l32i.n a2, a13, 0                       # 4023b873
-	call0 fn_4022136c                       # 4023b875
+	call0 stm_chdir                         # 4023b875
 	j loc_4023b6a9                          # 4023b878
 	.byte 0x00
 	.global loc_4023b87c
@@ -40412,7 +40412,7 @@ loc_4023b95d:
 	s32i.n a4, a2, 20                       # 4023b965
 	.global loc_4023b967
 loc_4023b967:
-	call0 fn_402210fc                       # 4023b967
+	call0 stm_rom_config_set                # 4023b967
 	j loc_4023b97c                          # 4023b96a
 	.byte 0x00, 0x00, 0x00
 	.global loc_4023b970
@@ -41274,12 +41274,12 @@ loc_4023bf3d:
 	beq a3, a2, loc_4023bfc6                # 4023bfa8
 	l32r a2, dat_4023bdf0                   # 4023bfab
 	movi.n a3, 3                            # 4023bfae
-	call0 fn_40220d4c                       # 4023bfb0
+	call0 stm_file_open                     # 4023bfb0
 	l32r a3, dat_4023bdf4                   # 4023bfb3
 	s32i.n a2, a3, 0                        # 4023bfb6
 	l32i.n a3, a15, 4                       # 4023bfb8
 	slli a3, a3, 14                         # 4023bfba
-	call0 fn_40220e1c                       # 4023bfbd
+	call0 stm_file_seek                     # 4023bfbd
 	j loc_4023c012                          # 4023bfc0
 	.byte 0x00, 0x00, 0x00
 	.global loc_4023bfc6
@@ -41289,7 +41289,7 @@ loc_4023bfc6:
 	bne a3, a2, loc_4023bfe2                # 4023bfcc
 	l32r a2, dat_4023bdf8                   # 4023bfcf
 	movi a3, 10                             # 4023bfd2
-	call0 fn_40220d4c                       # 4023bfd5
+	call0 stm_file_open                     # 4023bfd5
 	l32r a4, dat_4023bdf4                   # 4023bfd8
 	s32i.n a2, a4, 0                        # 4023bfdb
 	j loc_4023c012                          # 4023bfdd
@@ -41298,7 +41298,7 @@ loc_4023bfc6:
 loc_4023bfe2:
 	movi a3, 10                             # 4023bfe2
 	or a2, a1, a1                           # 4023bfe5
-	call0 fn_40220d4c                       # 4023bfe8
+	call0 stm_file_open                     # 4023bfe8
 	l32r a3, dat_4023bdf4                   # 4023bfeb
 	s32i a2, a3, 0                          # 4023bfee
 	j loc_4023c012                          # 4023bff1
@@ -41412,7 +41412,7 @@ loc_4023c0cd:
 	or a3, a14, a14                         # 4023c0d9
 	.global loc_4023c0dc
 loc_4023c0dc:
-	call0 fn_40220e78                       # 4023c0dc
+	call0 stm_file_write                    # 4023c0dc
 	memw                                    # 4023c0df
 	l32i a3, a1, 136                        # 4023c0e2
 	memw                                    # 4023c0e5
@@ -41466,7 +41466,7 @@ fn_4023c130:
 	call0 pp_soft_wdt_feed                  # 4023c13d
 	l32r a2, dat_4023bdf4                   # 4023c140
 	l32i.n a2, a2, 0                        # 4023c143
-	call0 fn_40220f2c                       # 4023c145
+	call0 stm_file_close                    # 4023c145
 	l32r a14, dat_4023bd28                  # 4023c148
 	l32i.n a2, a14, 0                       # 4023c14b
 	bnei a2, 1, loc_4023c189                # 4023c14d
@@ -41475,7 +41475,7 @@ fn_4023c130:
 	beq a3, a2, loc_4023c189                # 4023c154
 	l32r a2, dat_4023c128                   # 4023c157
 	movi.n a3, 2                            # 4023c15a
-	call0 fn_40220d4c                       # 4023c15c
+	call0 stm_file_open                     # 4023c15c
 	mov.n a12, a2                           # 4023c15f
 	blti a2, 1, loc_4023c189                # 4023c161
 	movi.n a2, 2                            # 4023c164
@@ -41485,13 +41485,13 @@ fn_4023c130:
 	add.n a3, a3, a2                        # 4023c16f
 	addi a3, a3, 32                         # 4023c171
 	or a2, a12, a12                         # 4023c174
-	call0 fn_40220e1c                       # 4023c177
+	call0 stm_file_seek                     # 4023c177
 	l32r a3, dat_4023c12c                   # 4023c17a
 	movi.n a4, 33                           # 4023c17d
 	mov.n a2, a12                           # 4023c17f
-	call0 fn_40220e78                       # 4023c181
+	call0 stm_file_write                    # 4023c181
 	mov.n a2, a12                           # 4023c184
-	call0 fn_40220f2c                       # 4023c186
+	call0 stm_file_close                    # 4023c186
 	.global loc_4023c189
 loc_4023c189:
 	l32r a3, dat_4023bd24                   # 4023c189
@@ -41624,7 +41624,7 @@ loc_4023c262:
 loc_4023c269:
 	l32r a2, dat_4023c1b4                   # 4023c269
 	movi.n a3, 2                            # 4023c26c
-	call0 fn_40220d4c                       # 4023c26e
+	call0 stm_file_open                     # 4023c26e
 	mov.n a13, a2                           # 4023c271
 	blti a2, 1, loc_4023c262                # 4023c273
 	l32r a2, dat_4023bd28                   # 4023c276
@@ -41639,13 +41639,13 @@ loc_4023c269:
 	add.n a3, a3, a14                       # 4023c290
 	addi a3, a3, 32                         # 4023c292
 	mov.n a2, a13                           # 4023c295
-	call0 fn_40220e1c                       # 4023c297
+	call0 stm_file_seek                     # 4023c297
 	l32r a3, dat_4023c12c                   # 4023c29a
 	movi.n a4, 33                           # 4023c29d
 	mov.n a2, a13                           # 4023c29f
-	call0 fn_40220e78                       # 4023c2a1
+	call0 stm_file_write                    # 4023c2a1
 	mov.n a2, a13                           # 4023c2a4
-	call0 fn_40220f2c                       # 4023c2a6
+	call0 stm_file_close                    # 4023c2a6
 	j loc_4023c3cc                          # 4023c2a9
 	.global loc_4023c2ac
 loc_4023c2ac:
@@ -41835,7 +41835,7 @@ loc_4023c41a:
 loc_4023c43e:
 	movi a3, 1                              # 4023c43e
 	or a2, a1, a1                           # 4023c441
-	call0 fn_40220d4c                       # 4023c444
+	call0 stm_file_open                     # 4023c444
 	l32i a4, a1, 0x148                      # 4023c447
 	add.n a12, a15, a4                      # 4023c44a
 	s32i.n a2, a12, 0                       # 4023c44c
@@ -41844,7 +41844,7 @@ loc_4023c43e:
 	movi.n a13, 0                           # 4023c454
 	s32i.n a3, a12, 4                       # 4023c456
 	s32i.n a13, a12, 8                      # 4023c458
-	call0 fn_40220f6c                       # 4023c45a
+	call0 stm_file_size                     # 4023c45a
 	s32i.n a2, a12, 12                      # 4023c45d
 	s32i.n a13, a12, 16                     # 4023c45f
 	s8i a13, a12, 24                        # 4023c461
@@ -41894,7 +41894,7 @@ fn_4023c4a8:
 	s32i.n a0, a1, 12                       # 4023c4b7
 	bne a2, a3, loc_4023c4c5                # 4023c4b9
 	l32i.n a2, a12, 0                       # 4023c4bc
-	call0 fn_40220f2c                       # 4023c4be
+	call0 stm_file_close                    # 4023c4be
 	j loc_4023c4c8                          # 4023c4c1
 	.byte 0x00
 	.global loc_4023c4c5
@@ -41951,7 +41951,7 @@ loc_4023c512:
 	bne a2, a4, loc_4023c564                # 4023c518
 	l32i a2, a13, 0                         # 4023c51b
 	movi a15, 0                             # 4023c51e
-	call0 fn_40220e1c                       # 4023c521
+	call0 stm_file_seek                     # 4023c521
 	j loc_4023c55d                          # 4023c524
 	.global loc_4023c527
 loc_4023c527:
@@ -41967,7 +41967,7 @@ loc_4023c536:
 	l32i a2, a13, 0                         # 4023c539
 	add a3, a15, a3                         # 4023c53c
 	s32i.n a6, a1, 0                        # 4023c53f
-	call0 fn_40220e1c                       # 4023c541
+	call0 stm_file_seek                     # 4023c541
 	l32i.n a6, a1, 0                        # 4023c544
 	.global loc_4023c546
 loc_4023c546:
@@ -41975,7 +41975,7 @@ loc_4023c546:
 	or a4, a6, a6                           # 4023c549
 	or a3, a14, a14                         # 4023c54c
 	s32i.n a6, a1, 0                        # 4023c54f
-	call0 fn_40220ddc                       # 4023c551
+	call0 stm_file_read                     # 4023c551
 	l32i.n a6, a1, 0                        # 4023c554
 	bltz a2, loc_4023c536                   # 4023c556
 	add.n a15, a15, a6                      # 4023c559
@@ -42270,16 +42270,16 @@ dat_4023c7c8:
 	.align 4
 	.global dat_4023c7cc
 dat_4023c7cc:
-	.word fn_4023c9b8                       # 4023c7cc
+	.word sock_recv_cb                      # 4023c7cc
 	.align 4
 	.global dat_4023c7d0
 dat_4023c7d0:
 	.word fn_4023c93c                       # 4023c7d0
 
 	.align 4
-	.global fn_4023c7d4
-	.type fn_4023c7d4, @function
-fn_4023c7d4:
+	.global sock_accept_cb
+	.type sock_accept_cb, @function
+sock_accept_cb:
 	addi a1, a1, -32                        # 4023c7d4
 	s32i.n a12, a1, 24                      # 4023c7d7
 	s32i.n a14, a1, 16                      # 4023c7d9
@@ -42496,9 +42496,9 @@ dat_4023c9b4:
 	.word 0x0003a980                       # 4023c9b4
 
 	.align 4
-	.global fn_4023c9b8
-	.type fn_4023c9b8, @function
-fn_4023c9b8:
+	.global sock_recv_cb
+	.type sock_recv_cb, @function
+sock_recv_cb:
 	addi a1, a1, -80                        # 4023c9b8
 	s32i a12, a1, 72                        # 4023c9bb
 	s32i a13, a1, 68                        # 4023c9be
@@ -43003,7 +43003,7 @@ loc_4023cddb:
 	.align 4
 	.global dat_4023ce04
 dat_4023ce04:
-	.word fn_4023c7d4                       # 4023ce04
+	.word sock_accept_cb                    # 4023ce04
 	.align 4
 	.global dat_4023ce08
 dat_4023ce08:

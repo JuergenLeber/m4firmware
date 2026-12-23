@@ -193,6 +193,48 @@
 0x0800fe9c  dsk_extract          # |DSKX: copies every file of a DSK image to a folder, " - OK" / " - FAIL"
 0x08011764  cpc_reset            # PB8/PB9 low as outputs, delay_ticks(100) = 1 s
 
+# ESP messages (see README "Firmware ESP messages"). The ESP raises EXTI4
+# (PD4) after it has clocked a frame <0x55> <tag> <len> <data...> into the
+# SPI DMA buffer (0x20001124: +0 rx frame, +4 tx frame, +8 transfer state).
+# EXTI4_IRQHandler binary-searches the 32-bit tag and re-arms the DMA with
+# the handler's reply <0x00> <0x55> <tag> <u16 len> <data...>; unknown tags
+# and bad checksums get the tag FF FF FF FF. Tags are multi-character
+# constants: 'OPEN' reads "NEPO" in the image. Names guessed from use.
+0x0800d52c  esp_msg_unknown      # reply tag FFFFFFFF
+0x0800d552  esp_msg_reply        # sets the DMA length to the reply's + 0x214 and clears EXTI_PR
+0x0800d646  esp_msg_answer       # CSOK NCON NCLS NSND BIND LIST ACCP HOIP RSSI NETS GETN: copy into the waiting esp_net_* buffer, set the flag at 0x2000c960
+0x0800d72c  esp_msg_rearm        # PD4 high: only re-arm the DMA
+0x0800d808  esp_msg_time         # 'TIME': rtc_set_datetime (README "Firmware RTC")
+0x0800d856  esp_msg_cres         # 'CRES': CPC reset from the web interface
+0x0800d8a2  esp_msg_cera         # 'CERA': f_unlink
+0x0800d8c4  esp_msg_ever         # 'EVER': stores the ESP version word at 0x2000e8a0 (shown by C_VERSION)
+0x0800d8e4  esp_msg_cmkd         # 'CMKD': f_mkdir
+0x0800d906  esp_msg_htcl         # 'HTCL': HTTP transfer finished, wakes esp_http_get
+0x08008b14  m4_fs_reset          # path "/" and the ten 0x22d-byte file slots at 0x2000739c cleared
+0x0800bc78  esp_msg_savc         # 'SAVC': 196-byte network config from the web page -> config_save
+0x0800bcc0  esp_msg_open         # 'OPEN': web file transfer, one FIL at 0x2000d2cc
+0x0800bddc  esp_msg_read         # 'READ'
+0x0800be44  esp_msg_seek         # 'SEEK'
+0x0800be98  dir_format_entry     # "name,1,<n>K/M/G" lines of /m4/dir.txt
+0x0800bfb4  esp_msg_cdir         # 'CDIR': writes the folder listing to /m4/dir.txt for the web page
+0x0800c1c0  esp_msg_hdat         # 'HDAT' (type, data, checksum): HTTP data into the file or the 16 KB C_HTTPGETMEM buffer at 0x20008960
+0x0800c2d0  esp_msg_ndat         # 'NDAT' (socket, data, checksum): received socket data into the M4 ROM's socket buffer
+0x0800c414  esp_msg_npek         # 'NPEK' (socket): replies the free space (0x1000 - used) of its receive buffer
+0x0800c510  esp_msg_wrte         # 'WRTE' (data, checksum)
+0x0800c5cc  esp_msg_clse         # 'CLSE': f_close, sets the reply flag
+0x0800c65c  esp_msg_size         # 'SIZE': f_size of the open file
+0x0800c6d8  esp_msg_crom         # 'CROM' (slot): name of a ROM slot from /m4/romslots.bin
+0x0800c7c8  esp_msg_srom         # 'SROM': writes /m4/romconfig.bin and romslots.bin from the web page
+0x0800c914  esp_msg_rrun         # 'RRUN' (path): remote run; chdir to its folder, eject disks, filename to the M4 ROM's run slot
+0x0800caa8  esp_msg_chgd         # 'CHGD' (path): eject disks, m4_chdir
+0x0800cb18  esp_msg_grom         # 'GROM': the romconfig.bin fields
+0x0800cbe0  esp_msg_mres         # 'MRES': acknowledge, wait for the DMA, NVIC system reset of the M4
+0x0800cca0  esp_msg_chlt         # 'CHLT': toggles CPC halt (0x10 at 0x10000400)
+0x0800ccf8  esp_msg_cnmi         # 'CNMI': nmi_trigger plus reply
+0x0800cf24  esp_msg_cctr         # 'CCTR': maps the cartridge in flash 0x08040000 as ROMs, cpc_reset
+0x0800d438  esp_msg_scks         # 'SCKS' (socket, state, ...): updates the M4 ROM's sockinfo (Z80 0xFF06)
+0x0800fe80  drive_eject          # (drive 0..3): clears the drive's mounted flag; 0xff if none
+
 # RTC (see README "Firmware RTC"): Duke's code on the LL RTC driver, set up
 # like ST's StdPeriph example RTC/RTC_LSI (LSI clock, frequency measured with
 # TIM5 CH4 input capture). Names guessed unless marked. RAM: 0x2001966c

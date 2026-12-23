@@ -230,7 +230,7 @@ dat_40106f34:
 	.align 4
 	.global dat_40106f38
 dat_40106f38:
-	.word fn_40220cc0                       # 40106f38
+	.word stm_send_version                  # 40106f38
 	.align 4
 	.global dat_40106f3c
 dat_40106f3c:
@@ -1040,9 +1040,9 @@ dat_401075e0:
 	.word 0x000927bf                       # 401075e0
 
 	.align 4
-	.global fn_401075e4
-	.type fn_401075e4, @function
-fn_401075e4:
+	.global stm_send_sum
+	.type stm_send_sum, @function
+stm_send_sum:
 	addi a1, a1, -96                        # 401075e4
 	s32i a13, a1, 84                        # 401075e7
 	s32i a14, a1, 80                        # 401075ea

@@ -402,6 +402,54 @@ that is one second.
 The helper names are guessed from what the code does and which command
 uses it; the source is lost.
 
+### Firmware ESP messages
+
+The ESP also sends messages to the STM32 on its own. They come from its
+web interface, from lwIP socket callbacks, and in answer to `esp_send`.
+
+**How a message arrives.**
+
+1. The ESP clocks a frame `0x55 <tag> <len> <data…>` into the SPI DMA
+   buffer and raises PD4.
+2. `EXTI4_IRQHandler` (`0x0800d4d0`) binary-searches the 32-bit tag over
+   39 values and calls the handler.
+3. The handler builds the reply `0x00 0x55 <tag> <u16 len> <data…>`.
+   `esp_msg_reply` then re-arms the DMA with it and clears `EXTI_PR`.
+
+Unknown tags, and payloads whose 16-bit byte sum doesn't match, get the
+reply tag `FF FF FF FF`. The sum is checked for `HDAT`, `NDAT`, `NPEK` and
+`WRTE`, which the ESP sends with `stm_send_sum`.
+
+Most of the compared tags are not in the literal pool. GCC derived them
+arithmetically from the previous one. They were recovered by walking the
+compare tree and tracking `r2`.
+
+The STM32 handlers are named `esp_msg_<tag>`. The ESP sender of each tag
+is the function right after the literal pool holding it, and the
+`stm_*` names in `esp8266-firmware/symbols.txt` are those senders.
+
+**Answers to `esp_send` requests.** Eleven tags are replies to the
+STM32's own requests: `CSOK NCON NCLS NSND BIND LIST ACCP HOIP RSSI NETS
+GETN`. They all go to `esp_msg_answer`, which copies the payload into the
+buffer of the waiting `esp_net_*` call and sets its flag. `HTCL` also
+wakes a waiter: it ends an `esp_http_get`.
+
+**Messages the ESP starts on its own.**
+
+| group | tags | what the STM32 does |
+|---|---|---|
+| web file transfer | `OPEN READ WRTE SEEK SIZE CLSE` | works one FatFs `FIL` at `0x2000d2cc` |
+| web file manager | `CDIR CHGD CMKD CERA` | lists the folder into `/m4/dir.txt`; ejects the disks and changes directory; `f_mkdir`; `f_unlink` |
+| web ROM manager | `GROM CROM SROM` | reads the ROM config; reads a slot's name from `/m4/romslots.bin`; rewrites `romconfig.bin` and `romslots.bin` |
+| web control | `mres cres chlt cnmi cctr run` → `MRES CRES CHLT CNMI CCTR RRUN` | resets the M4 (NVIC); resets the CPC; toggles CPC halt; NMI; boots the cartridge in flash; runs a file |
+| config | `SAVC` | stores the 196-byte network config and writes `/m4/config.txt` |
+| status | `EVER TIME` | stores the version word that `C_VERSION` prints; sets the RTC (see "Firmware RTC") |
+| HTTP | `HDAT` | writes the chunk to a file or to the 16 KB `C_HTTPGETMEM` buffer |
+| sockets | `SCKS NDAT NPEK` | updates the M4 ROM's sockinfo at Z80 `0xFF06`; appends to a socket's 4 KB receive buffer; replies the free space in that buffer |
+
+The socket messages come from the ESP's lwIP callbacks, `sock_accept_cb`
+and `sock_recv_cb`.
+
 ### Firmware RTC
 
 `get_fattime` (`0x080084e4`) gets the date and time from Duke's RTC code

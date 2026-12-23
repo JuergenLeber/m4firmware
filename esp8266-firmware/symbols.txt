@@ -9,3 +9,32 @@
 0x40107524  stm_send                             # (tag, len, data): sends the 4-byte tag, 16-bit length, then the bytes
 0x40220cfc  stm_send_time                        # stm_send("TIME", 36, its own stack): see README, the time arrives by accident
 0x4023d07c  ntp_recv_cb                          # espconn recv callback of the 48-byte NTP request: gmtime(transmit time - 2208988800), os_printf, stm_send_time
+
+# Messages to the STM32 (see README "Firmware ESP messages"); names guessed.
+# Each sender sits right after the literal pool that holds its tag.
+0x401075e4  stm_send_sum                         # (tag, len, data, ...): stm_send plus a 16-bit byte sum, checked by the STM32 (HDAT NDAT NPEK WRTE)
+0x40220cc0  stm_send_version                     # 'EVER' 08 00 02 00 (v2.0.8)
+0x40220d24  stm_send_config                      # 'SAVC': the 196-byte network config, through fn_401072cc
+0x40220d4c  stm_file_open                        # 'OPEN': web file transfer
+0x40220ddc  stm_file_read                        # 'READ'
+0x40220e1c  stm_file_seek                        # 'SEEK'
+0x40220e78  stm_file_write                       # 'WRTE'
+0x40220f2c  stm_file_close                       # 'CLSE'
+0x40220f6c  stm_file_size                        # 'SIZE'
+0x40220fc8  stm_http_data                        # 'HDAT': a chunk of an HTTP download (C_HTTPGET, C_HTTPGETMEM, C_UPGRADE)
+0x40221084  stm_http_close                       # 'HTCL': the download is complete
+0x402210b0  stm_rom_name                         # 'CROM' (slot)
+0x402210d8  stm_rom_config_get                   # 'GROM'
+0x402210fc  stm_rom_config_set                   # 'SROM'
+0x40221120  stm_m4_reset                         # 'MRES' (web command "mres")
+0x40221144  stm_cpc_reset                        # 'CRES' (web command "cres")
+0x40221168  stm_cpc_halt                         # 'CHLT' (web command "chlt")
+0x4022118c  stm_cpc_nmi                          # 'CNMI' (web command "cnmi")
+0x402211b0  stm_cpc_cartridge                    # 'CCTR' (web command "cctr")
+0x40221274  stm_dir_list                         # 'CDIR': the STM32 writes /m4/dir.txt
+0x402212d0  stm_run                              # 'RRUN' (web command "run")
+0x40221304  stm_file_erase                       # 'CERA'
+0x40221338  stm_mkdir                            # 'CMKD'
+0x4022136c  stm_chdir                            # 'CHGD'
+0x4023c7d4  sock_accept_cb                       # lwIP accept callback set by the ACCP request: 'SCKS' socket state to the STM32
+0x4023c9b8  sock_recv_cb                         # lwIP recv callback: 'NDAT' data and 'NPEK' free-space queries, tcp_recved

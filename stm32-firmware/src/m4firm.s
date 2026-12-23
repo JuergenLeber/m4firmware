@@ -1078,9 +1078,9 @@ dat_08008a70:
 	.word 0x2000739c                         @ 08008b10
 
 	.thumb_func
-	.global sub_08008b14
-	.type sub_08008b14, %function
-sub_08008b14:
+	.global m4_fs_reset
+	.type m4_fs_reset, %function
+m4_fs_reset:
 	push {r3, r4, r5, lr}                   @ 08008b14
 	ldr r5, dat_08008b4c                    @ 08008b16
 	ldr r4, dat_08008b50                    @ 08008b18
@@ -5707,7 +5707,7 @@ loc_0800b5d6:
 	strb.w r3, [lr, #0x1c]                  @ 0800b606
 	b loc_0800a09a                          @ 0800b60a
 loc_0800b60e:
-	bl sub_0800fe80                         @ 0800b60e
+	bl drive_eject                          @ 0800b60e
 	strb r0, [r5, #3]                       @ 0800b612
 	b loc_08009db2                          @ 0800b614
 loc_0800b618:
@@ -6387,9 +6387,9 @@ dat_0800bc74:
 	.word 0x2000d2cc                         @ 0800bc74
 
 	.thumb_func
-	.global sub_0800bc78
-	.type sub_0800bc78, %function
-sub_0800bc78:
+	.global esp_msg_savc
+	.type esp_msg_savc, %function
+esp_msg_savc:
 	push {r4, lr}                           @ 0800bc78
 	ldr r4, dat_0800bcb8                    @ 0800bc7a
 	ldr r0, dat_0800bcbc                    @ 0800bc7c
@@ -6428,9 +6428,9 @@ dat_0800bcbc:
 	.word 0x20016f4c                         @ 0800bcbc
 
 	.thumb_func
-	.global sub_0800bcc0
-	.type sub_0800bcc0, %function
-sub_0800bcc0:
+	.global esp_msg_open
+	.type esp_msg_open, %function
+esp_msg_open:
 	push.w {r4, r5, r6, r7, r8, lr}         @ 0800bcc0
 	ldr r4, dat_0800bd98                    @ 0800bcc4
 	ldr r7, dat_0800bd9c                    @ 0800bcc6
@@ -6575,9 +6575,9 @@ dat_0800bdd8:
 	.word 0x20001124                         @ 0800bdd8
 
 	.thumb_func
-	.global sub_0800bddc
-	.type sub_0800bddc, %function
-sub_0800bddc:
+	.global esp_msg_read
+	.type esp_msg_read, %function
+esp_msg_read:
 	push {r4, r5, lr}                       @ 0800bddc
 	ldr r4, dat_0800be3c                    @ 0800bdde
 	ldr r0, dat_0800be40                    @ 0800bde0
@@ -6628,9 +6628,9 @@ dat_0800be40:
 	.word 0x2000d2cd                         @ 0800be40
 
 	.thumb_func
-	.global sub_0800be44
-	.type sub_0800be44, %function
-sub_0800be44:
+	.global esp_msg_seek
+	.type esp_msg_seek, %function
+esp_msg_seek:
 	push {r4, r5, lr}                       @ 0800be44
 	ldr r4, dat_0800be90                    @ 0800be46
 	ldr r1, dat_0800be94                    @ 0800be48
@@ -6673,9 +6673,9 @@ dat_0800be94:
 	.word 0x2000d2cd                         @ 0800be94
 
 	.thumb_func
-	.global sub_0800be98
-	.type sub_0800be98, %function
-sub_0800be98:
+	.global dir_format_entry
+	.type dir_format_entry, %function
+dir_format_entry:
 	push {r4, r5, r6, lr}                   @ 0800be98
 	mov r4, r0                              @ 0800be9a
 	sub sp, #0x128                          @ 0800be9c
@@ -6819,9 +6819,9 @@ dat_0800bfb0:
 	.word dat_0801ed74                       @ 0800bfb0
 
 	.thumb_func
-	.global sub_0800bfb4
-	.type sub_0800bfb4, %function
-sub_0800bfb4:
+	.global esp_msg_cdir
+	.type esp_msg_cdir, %function
+esp_msg_cdir:
 	push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}@ 0800bfb4
 	ldr r5, dat_0800c1a0                    @ 0800bfb8
 	ldr r1, dat_0800c1a4                    @ 0800bfba
@@ -6943,7 +6943,7 @@ loc_0800c0c0:
 	adds r1, #6                             @ 0800c0c6
 	mov r2, r7                              @ 0800c0c8
 	mov r0, r6                              @ 0800c0ca
-	bl sub_0800be98                         @ 0800c0cc
+	bl dir_format_entry                     @ 0800c0cc
 	cmp r0, #0                              @ 0800c0d0
 	bne loc_0800c098                        @ 0800c0d2
 	mov r0, sb                              @ 0800c0d4
@@ -7052,9 +7052,9 @@ dat_0800c1bc:
 	.word dat_0801ed9c                       @ 0800c1bc
 
 	.thumb_func
-	.global sub_0800c1c0
-	.type sub_0800c1c0, %function
-sub_0800c1c0:
+	.global esp_msg_hdat
+	.type esp_msg_hdat, %function
+esp_msg_hdat:
 	push.w {r4, r5, r6, r7, r8, lr}         @ 0800c1c0
 	ldr r4, dat_0800c2b4                    @ 0800c1c4
 	ldr r2, dat_0800c2b8                    @ 0800c1c6
@@ -7183,9 +7183,9 @@ dat_0800c2cc:
 	.word 0x2000e8a4                         @ 0800c2cc
 
 	.thumb_func
-	.global sub_0800c2d0
-	.type sub_0800c2d0, %function
-sub_0800c2d0:
+	.global esp_msg_ndat
+	.type esp_msg_ndat, %function
+esp_msg_ndat:
 	push.w {r4, r5, r6, r7, r8, lr}         @ 0800c2d0
 	ldr r4, dat_0800c3fc                    @ 0800c2d4
 	ldr r1, dat_0800c400                    @ 0800c2d6
@@ -7328,9 +7328,9 @@ dat_0800c410:
 	.word 0x20008960                         @ 0800c410
 
 	.thumb_func
-	.global sub_0800c414
-	.type sub_0800c414, %function
-sub_0800c414:
+	.global esp_msg_npek
+	.type esp_msg_npek, %function
+esp_msg_npek:
 	push {r4}                               @ 0800c414
 	ldr r2, dat_0800c4cc                    @ 0800c416
 	movs r3, #0                             @ 0800c418
@@ -7460,9 +7460,9 @@ dat_0800c50c:
 	.word 0x20001124                         @ 0800c50c
 
 	.thumb_func
-	.global sub_0800c510
-	.type sub_0800c510, %function
-sub_0800c510:
+	.global esp_msg_wrte
+	.type esp_msg_wrte, %function
+esp_msg_wrte:
 	push {r4, lr}                           @ 0800c510
 	ldr r4, dat_0800c5bc                    @ 0800c512
 	ldr r0, dat_0800c5c0                    @ 0800c514
@@ -7555,9 +7555,9 @@ dat_0800c5c8:
 	.word 0x2000d2cd                         @ 0800c5c8
 
 	.thumb_func
-	.global sub_0800c5cc
-	.type sub_0800c5cc, %function
-sub_0800c5cc:
+	.global esp_msg_clse
+	.type esp_msg_clse, %function
+esp_msg_clse:
 	push.w {r4, r5, r6, r7, r8, lr}         @ 0800c5cc
 	ldr r4, dat_0800c650                    @ 0800c5d0
 	ldr r7, dat_0800c654                    @ 0800c5d2
@@ -7626,9 +7626,9 @@ dat_0800c658:
 	.word 0x2000d2cc                         @ 0800c658
 
 	.thumb_func
-	.global sub_0800c65c
-	.type sub_0800c65c, %function
-sub_0800c65c:
+	.global esp_msg_size
+	.type esp_msg_size, %function
+esp_msg_size:
 	push {r4, r5, lr}                       @ 0800c65c
 	ldr r3, dat_0800c6d0                    @ 0800c65e
 	ldr r2, [r3]                            @ 0800c660
@@ -7692,9 +7692,9 @@ dat_0800c6d4:
 	.word 0x2000d2cc                         @ 0800c6d4
 
 	.thumb_func
-	.global sub_0800c6d8
-	.type sub_0800c6d8, %function
-sub_0800c6d8:
+	.global esp_msg_crom
+	.type esp_msg_crom, %function
+esp_msg_crom:
 	push {r4, r5, r6, r7, lr}               @ 0800c6d8
 	ldr r4, dat_0800c7b8                    @ 0800c6da
 	ldr r3, [r4]                            @ 0800c6dc
@@ -7810,9 +7810,9 @@ dat_0800c7c4:
 	.word 0x20017430                         @ 0800c7c4
 
 	.thumb_func
-	.global sub_0800c7c8
-	.type sub_0800c7c8, %function
-sub_0800c7c8:
+	.global esp_msg_srom
+	.type esp_msg_srom, %function
+esp_msg_srom:
 	push.w {r4, r5, r6, r7, r8, sb, lr}     @ 0800c7c8
 	ldr r6, dat_0800c8fc                    @ 0800c7cc
 	ldr r5, dat_0800c900                    @ 0800c7ce
@@ -7972,9 +7972,9 @@ dat_0800c910:
 	.word 0x20017010                         @ 0800c910
 
 	.thumb_func
-	.global sub_0800c914
-	.type sub_0800c914, %function
-sub_0800c914:
+	.global esp_msg_rrun
+	.type esp_msg_rrun, %function
+esp_msg_rrun:
 	push.w {r4, r5, r6, r7, r8, sb, sl, lr} @ 0800c914
 	ldr r7, dat_0800ca1c                    @ 0800c918
 	ldr r8, dat_0800ca2c                    @ 0800c91a
@@ -7988,7 +7988,7 @@ sub_0800c914:
 	movs r2, #1                             @ 0800c934
 	bic r5, r3, #1                          @ 0800c936
 	bl f_mount                              @ 0800c93a
-	bl sub_08008b14                         @ 0800c93e
+	bl m4_fs_reset                          @ 0800c93e
 	ldr.w sl, [r8]                          @ 0800c942
 	add.w r0, sl, #6                        @ 0800c946
 	bl strlen                               @ 0800c94a
@@ -8011,11 +8011,11 @@ loc_0800c964:
 	add sl, r4                              @ 0800c96c
 	movs r0, #0                             @ 0800c96e
 	strb.w r0, [sl, #6]                     @ 0800c970
-	bl sub_0800fe80                         @ 0800c974
+	bl drive_eject                          @ 0800c974
 	movs r0, #1                             @ 0800c978
-	bl sub_0800fe80                         @ 0800c97a
+	bl drive_eject                          @ 0800c97a
 	movs r0, #2                             @ 0800c97e
-	bl sub_0800fe80                         @ 0800c980
+	bl drive_eject                          @ 0800c980
 	ldrh.w r0, [r6, #0xf0a]                 @ 0800c984
 	sub.w r0, r0, #0xc000                   @ 0800c988
 	sub.w r2, sb, r4                        @ 0800c98c
@@ -8159,9 +8159,9 @@ dat_0800caa4:
 	.word 0x20001124                         @ 0800caa4
 
 	.thumb_func
-	.global sub_0800caa8
-	.type sub_0800caa8, %function
-sub_0800caa8:
+	.global esp_msg_chgd
+	.type esp_msg_chgd, %function
+esp_msg_chgd:
 	push {r4, r5, r6, lr}                   @ 0800caa8
 	ldr r5, dat_0800cb10                    @ 0800caaa
 	ldr r3, [r5, #8]                        @ 0800caac
@@ -8202,11 +8202,11 @@ loc_0800cab0:
 	pop {r4, r5, r6, pc}                    @ 0800caf2
 loc_0800caf4:
 	movs r0, #0                             @ 0800caf4
-	bl sub_0800fe80                         @ 0800caf6
+	bl drive_eject                          @ 0800caf6
 	movs r0, #1                             @ 0800cafa
-	bl sub_0800fe80                         @ 0800cafc
+	bl drive_eject                          @ 0800cafc
 	movs r0, #2                             @ 0800cb00
-	bl sub_0800fe80                         @ 0800cb02
+	bl drive_eject                          @ 0800cb02
 	add.w r0, r5, #0x20c                    @ 0800cb06
 	bl f_close                              @ 0800cb0a
 	b loc_0800cab0                          @ 0800cb0e
@@ -8219,9 +8219,9 @@ dat_0800cb14:
 	.word 0x20001124                         @ 0800cb14
 
 	.thumb_func
-	.global sub_0800cb18
-	.type sub_0800cb18, %function
-sub_0800cb18:
+	.global esp_msg_grom
+	.type esp_msg_grom, %function
+esp_msg_grom:
 	ldr r3, dat_0800cbd8                    @ 0800cb18
 	ldr r2, [r3, #4]                        @ 0800cb1a
 	mov.w ip, #0                            @ 0800cb1c
@@ -8311,9 +8311,9 @@ dat_0800cbdc:
 	.word 0x20017430                         @ 0800cbdc
 
 	.thumb_func
-	.global sub_0800cbe0
-	.type sub_0800cbe0, %function
-sub_0800cbe0:
+	.global esp_msg_mres
+	.type esp_msg_mres, %function
+esp_msg_mres:
 	push {r4, lr}                           @ 0800cbe0
 	ldr r4, dat_0800cc50                    @ 0800cbe2
 	ldr r2, [r4, #4]                        @ 0800cbe4
@@ -8410,9 +8410,9 @@ dat_0800cc9c:
 	.word 0x20001124                         @ 0800cc9c
 
 	.thumb_func
-	.global sub_0800cca0
-	.type sub_0800cca0, %function
-sub_0800cca0:
+	.global esp_msg_chlt
+	.type esp_msg_chlt, %function
+esp_msg_chlt:
 	ldr r0, dat_0800ccf0                    @ 0800cca0
 	ldr r3, dat_0800ccf4                    @ 0800cca2
 	ldr.w r2, [r0, #0x954]                  @ 0800cca4
@@ -8456,9 +8456,9 @@ dat_0800ccf4:
 	.word 0x20001124                         @ 0800ccf4
 
 	.thumb_func
-	.global sub_0800ccf8
-	.type sub_0800ccf8, %function
-sub_0800ccf8:
+	.global esp_msg_cnmi
+	.type esp_msg_cnmi, %function
+esp_msg_cnmi:
 	ldr r3, dat_0800cdf8                    @ 0800ccf8
 	ldr r1, [r3, #4]                        @ 0800ccfa
 	movs r2, #0                             @ 0800ccfc
@@ -8674,9 +8674,9 @@ dat_0800cf20:
 	.word 0x2000c960                         @ 0800cf20
 
 	.thumb_func
-	.global sub_0800cf24
-	.type sub_0800cf24, %function
-sub_0800cf24:
+	.global esp_msg_cctr
+	.type esp_msg_cctr, %function
+esp_msg_cctr:
 	push {r3, r4, r5, lr}                   @ 0800cf24
 	ldr r5, dat_0800cfa0                    @ 0800cf26
 	ldr r3, [r5]                            @ 0800cf28
@@ -9341,9 +9341,9 @@ dat_0800d434:
 	.word 0x2000c960                         @ 0800d434
 
 	.thumb_func
-	.global sub_0800d438
-	.type sub_0800d438, %function
-sub_0800d438:
+	.global esp_msg_scks
+	.type esp_msg_scks, %function
+esp_msg_scks:
 	push {r4, r5}                           @ 0800d438
 	ldr r2, dat_0800d4c4                    @ 0800d43a
 	ldr r3, dat_0800d4c8                    @ 0800d43c
@@ -9428,7 +9428,7 @@ EXTI4_IRQHandler:
 	push {r4, r5, r6, lr}                   @ 0800d4d2
 	ldr r4, [r3, #0x10]                     @ 0800d4d4
 	ands r4, r4, #0x10                      @ 0800d4d6
-	bne loc_0800d72c                        @ 0800d4da
+	bne esp_msg_rearm                       @ 0800d4da
 	ldr r5, dat_0800d7c8                    @ 0800d4de
 	ldr r2, dat_0800d7cc                    @ 0800d4e0
 	ldr r1, [r5]                            @ 0800d4e2
@@ -9437,17 +9437,17 @@ EXTI4_IRQHandler:
 	str.w r6, [r3, #0x1fc]                  @ 0800d4ea
 	ldr r3, [r1]                            @ 0800d4ee
 	cmp r3, r2                              @ 0800d4f0
-	beq loc_0800d906                        @ 0800d4f2
+	beq esp_msg_htcl                        @ 0800d4f2
 	bhi loc_0800d56c                        @ 0800d4f6
 	add.w r2, r2, #-0x6000000               @ 0800d4f8
 	add.w r2, r2, #0xf90000                 @ 0800d4fc
 	add.w r2, r2, #0x7f8                    @ 0800d500
 	cmp r3, r2                              @ 0800d504
-	beq loc_0800d8e4                        @ 0800d506
+	beq esp_msg_cmkd                        @ 0800d506
 	bls loc_0800d5a4                        @ 0800d50a
 	ldr r2, dat_0800d7d0                    @ 0800d50c
 	cmp r3, r2                              @ 0800d50e
-	beq loc_0800d8c4                        @ 0800d510
+	beq esp_msg_ever                        @ 0800d510
 	bls loc_0800d6cc                        @ 0800d514
 	ldr r2, dat_0800d7d4                    @ 0800d518
 	cmp r3, r2                              @ 0800d51a
@@ -9455,8 +9455,8 @@ EXTI4_IRQHandler:
 	bls loc_0800d746                        @ 0800d520
 	ldr r2, dat_0800d7d8                    @ 0800d524
 	cmp r3, r2                              @ 0800d526
-	beq loc_0800d646                        @ 0800d528
-loc_0800d52c:
+	beq esp_msg_answer                      @ 0800d528
+esp_msg_unknown:
 	ldr r3, [r5, #4]                        @ 0800d52c
 	movs r1, #0                             @ 0800d52e
 	strb r1, [r3]                           @ 0800d530
@@ -9475,7 +9475,7 @@ loc_0800d52c:
 	strb r2, [r3, #5]                       @ 0800d54c
 	strb r1, [r3, #6]                       @ 0800d54e
 	strb r1, [r3, #7]                       @ 0800d550
-loc_0800d552:
+esp_msg_reply:
 	ldr r3, [r5, #8]                        @ 0800d552
 	movs r2, #0                             @ 0800d554
 	mov.w r1, #0x20000000                   @ 0800d556
@@ -9498,21 +9498,21 @@ loc_0800d56c:
 	bls loc_0800d76e                        @ 0800d57e
 	ldr r2, dat_0800d7e8                    @ 0800d582
 	cmp r3, r2                              @ 0800d584
-	beq loc_0800d808                        @ 0800d586
+	beq esp_msg_time                        @ 0800d586
 	add.w r2, r2, #0x3080000                @ 0800d58a
 	add.w r2, r2, #0x10600                  @ 0800d58e
 	add.w r2, r2, #0x100                    @ 0800d592
 	cmp r3, r2                              @ 0800d596
-	bne loc_0800d52c                        @ 0800d598
-	bl sub_0800c510                         @ 0800d59a
+	bne esp_msg_unknown                     @ 0800d598
+	bl esp_msg_wrte                         @ 0800d59a
 	add.w r6, r0, #0x214                    @ 0800d59e
-	b loc_0800d552                          @ 0800d5a2
+	b esp_msg_reply                         @ 0800d5a2
 loc_0800d5a4:
 	sub.w r2, r2, #0x7f800                  @ 0800d5a4
 	mvn ip, #0x102                          @ 0800d5a8
 	add r2, ip                              @ 0800d5ac
 	cmp r3, r2                              @ 0800d5ae
-	beq loc_0800d8a2                        @ 0800d5b0
+	beq esp_msg_cera                        @ 0800d5b0
 	bls loc_0800d6a8                        @ 0800d5b4
 	ldr r2, dat_0800d7ec                    @ 0800d5b6
 	cmp r3, r2                              @ 0800d5b8
@@ -9521,11 +9521,11 @@ loc_0800d5a4:
 	addw r2, r2, #0x6f1                     @ 0800d5c2
 	cmp r3, r2                              @ 0800d5c6
 	bne loc_0800d790                        @ 0800d5c8
-	bl sub_0800c5cc                         @ 0800d5cc
+	bl esp_msg_clse                         @ 0800d5cc
 	ldr r3, dat_0800d7f0                    @ 0800d5d0
 	str.w r6, [r3, #0x960]                  @ 0800d5d2
 	add.w r6, r0, #0x214                    @ 0800d5d6
-	b loc_0800d552                          @ 0800d5da
+	b esp_msg_reply                         @ 0800d5da
 loc_0800d5dc:
 	add.w r2, r2, #-0x4000000               @ 0800d5dc
 	add.w r2, r2, #0xee000                  @ 0800d5e0
@@ -9539,15 +9539,15 @@ loc_0800d5dc:
 	add.w r2, r2, #0xfd00                   @ 0800d5f8
 	adds r2, #0xfb                          @ 0800d5fc
 	cmp r3, r2                              @ 0800d5fe
-	beq loc_0800d646                        @ 0800d600
+	beq esp_msg_answer                      @ 0800d600
 	sub.w r2, r2, #0xe1000                  @ 0800d602
 	mvn r1, #0x204                          @ 0800d606
 	add r2, r1                              @ 0800d60a
 	cmp r3, r2                              @ 0800d60c
-	bne loc_0800d52c                        @ 0800d60e
-	bl sub_0800bddc                         @ 0800d610
+	bne esp_msg_unknown                     @ 0800d60e
+	bl esp_msg_read                         @ 0800d610
 	add.w r6, r0, #0x214                    @ 0800d614
-	b loc_0800d552                          @ 0800d618
+	b esp_msg_reply                         @ 0800d618
 loc_0800d61a:
 	sub.w r2, r2, #0x10c0000                @ 0800d61a
 	subw r2, r2, #0x3fa                     @ 0800d61e
@@ -9558,15 +9558,15 @@ loc_0800d61a:
 	cmp r3, r2                              @ 0800d62c
 	bne loc_0800d63c                        @ 0800d62e
 	ldrb r0, [r1, #6]                       @ 0800d630
-	bl sub_0800c414                         @ 0800d632
+	bl esp_msg_npek                         @ 0800d632
 	add.w r6, r0, #0x214                    @ 0800d636
-	b loc_0800d552                          @ 0800d63a
+	b esp_msg_reply                         @ 0800d63a
 loc_0800d63c:
 	add.w r2, r2, #0x30800                  @ 0800d63c
 	adds r2, #0xf9                          @ 0800d640
 	cmp r3, r2                              @ 0800d642
 	bne loc_0800d674                        @ 0800d644
-loc_0800d646:
+esp_msg_answer:
 	ldr r4, dat_0800d7f0                    @ 0800d646
 	ldr.w r3, [r4, #0x964]                  @ 0800d648
 	cmp r3, #0                              @ 0800d64c
@@ -9576,36 +9576,36 @@ loc_0800d652:
 	str.w r3, [r4, #0x960]                  @ 0800d654
 	movs r0, #0                             @ 0800d658
 	mov.w r6, #0x214                        @ 0800d65a
-	b loc_0800d552                          @ 0800d65e
+	b esp_msg_reply                         @ 0800d65e
 loc_0800d660:
 	sub.w r2, r2, #0xf500                   @ 0800d660
 	subs r2, #1                             @ 0800d664
 	cmp r3, r2                              @ 0800d666
-	beq loc_0800d646                        @ 0800d668
+	beq esp_msg_answer                      @ 0800d668
 	bls loc_0800d684                        @ 0800d66a
 	ldr r2, dat_0800d7fc                    @ 0800d66c
 	cmp r3, r2                              @ 0800d66e
-	beq loc_0800d646                        @ 0800d670
-	b loc_0800d52c                          @ 0800d672
+	beq esp_msg_answer                      @ 0800d670
+	b esp_msg_unknown                       @ 0800d672
 loc_0800d674:
 	sub.w r2, r2, #0xdf000                  @ 0800d674
 	mvn r0, #0x9f0                          @ 0800d678
 	add r2, r0                              @ 0800d67c
 	cmp r3, r2                              @ 0800d67e
-	beq loc_0800d646                        @ 0800d680
-	b loc_0800d52c                          @ 0800d682
+	beq esp_msg_answer                      @ 0800d680
+	b esp_msg_unknown                       @ 0800d682
 loc_0800d684:
 	add.w r2, r2, #-0x2000000               @ 0800d684
 	add.w r2, r2, #0x60000                  @ 0800d688
 	addw r2, r2, #0x701                     @ 0800d68c
 	cmp r3, r2                              @ 0800d690
-	beq loc_0800d646                        @ 0800d692
+	beq esp_msg_answer                      @ 0800d692
 	add.w r2, r2, #0x1080000                @ 0800d694
 	add.w r2, r2, #0xf100                   @ 0800d698
 	adds r2, #0xff                          @ 0800d69c
 	cmp r3, r2                              @ 0800d69e
-	bne loc_0800d52c                        @ 0800d6a0
-	bl sub_0800cbe0                         @ 0800d6a4
+	bne esp_msg_unknown                     @ 0800d6a0
+	bl esp_msg_mres                         @ 0800d6a4
 loc_0800d6a8:
 	sub.w r2, r2, #0x1fc00                  @ 0800d6a8
 	mvn r6, #0x1ee                          @ 0800d6ac
@@ -9615,49 +9615,49 @@ loc_0800d6a8:
 	bls loc_0800d710                        @ 0800d6b8
 	ldr r2, dat_0800d800                    @ 0800d6ba
 	cmp r3, r2                              @ 0800d6bc
-	bne loc_0800d52c                        @ 0800d6be
-	bl sub_0800bfb4                         @ 0800d6c2
+	bne esp_msg_unknown                     @ 0800d6be
+	bl esp_msg_cdir                         @ 0800d6c2
 	add.w r6, r0, #0x214                    @ 0800d6c6
-	b loc_0800d552                          @ 0800d6ca
+	b esp_msg_reply                         @ 0800d6ca
 loc_0800d6cc:
 	add.w r2, r2, #-0x3000000               @ 0800d6cc
 	add.w r2, r2, #0xfc0000                 @ 0800d6d0
 	adds r2, #1                             @ 0800d6d4
 	cmp r3, r2                              @ 0800d6d6
-	beq loc_0800d856                        @ 0800d6d8
+	beq esp_msg_cres                        @ 0800d6d8
 	bls loc_0800d6fa                        @ 0800d6dc
 	ldr r2, dat_0800d804                    @ 0800d6de
 	cmp r3, r2                              @ 0800d6e0
 	bne loc_0800d6ee                        @ 0800d6e2
-	bl sub_0800c6d8                         @ 0800d6e4
+	bl esp_msg_crom                         @ 0800d6e4
 	add.w r6, r0, #0x214                    @ 0800d6e8
-	b loc_0800d552                          @ 0800d6ec
+	b esp_msg_reply                         @ 0800d6ec
 loc_0800d6ee:
 	add.w r2, r2, #0xff00                   @ 0800d6ee
 	adds r2, #0xfe                          @ 0800d6f2
 	cmp r3, r2                              @ 0800d6f4
-	beq loc_0800d646                        @ 0800d6f6
-	b loc_0800d52c                          @ 0800d6f8
+	beq esp_msg_answer                      @ 0800d6f6
+	b esp_msg_unknown                       @ 0800d6f8
 loc_0800d6fa:
 	sub.w r2, r2, #0x3f800                  @ 0800d6fa
 	subs r2, #0xa                           @ 0800d6fe
 	cmp r3, r2                              @ 0800d700
-	bne loc_0800d52c                        @ 0800d702
-	bl sub_0800ccf8                         @ 0800d706
+	bne esp_msg_unknown                     @ 0800d702
+	bl esp_msg_cnmi                         @ 0800d706
 	add.w r6, r0, #0x214                    @ 0800d70a
-	b loc_0800d552                          @ 0800d70e
+	b esp_msg_reply                         @ 0800d70e
 loc_0800d710:
 	add.w r2, r2, #-0x2000000               @ 0800d710
 	sub.w r2, r2, #0x1100                   @ 0800d714
 	subs r2, #2                             @ 0800d718
 	cmp r3, r2                              @ 0800d71a
-	beq loc_0800d646                        @ 0800d71c
+	beq esp_msg_answer                      @ 0800d71c
 	add.w r2, r2, #0x1060000                @ 0800d71e
 	addw r2, r2, #0xaf4                     @ 0800d722
 	cmp r3, r2                              @ 0800d726
-	beq loc_0800d646                        @ 0800d728
-	b loc_0800d52c                          @ 0800d72a
-loc_0800d72c:
+	beq esp_msg_answer                      @ 0800d728
+	b esp_msg_unknown                       @ 0800d72a
+esp_msg_rearm:
 	ldr r3, dat_0800d7c8                    @ 0800d72c
 	mov.w r1, #0x20000000                   @ 0800d72e
 	ldr r2, [r3, #8]                        @ 0800d732
@@ -9674,14 +9674,14 @@ loc_0800d746:
 	add.w r2, r2, #0x11200                  @ 0800d74a
 	adds r2, #0xfa                          @ 0800d74e
 	cmp r3, r2                              @ 0800d750
-	beq loc_0800d646                        @ 0800d752
+	beq esp_msg_answer                      @ 0800d752
 	add.w r2, r2, #0xcf000                  @ 0800d756
 	addw r2, r2, #0xaff                     @ 0800d75a
 	cmp r3, r2                              @ 0800d75e
-	bne loc_0800d52c                        @ 0800d760
-	bl sub_0800cb18                         @ 0800d764
+	bne esp_msg_unknown                     @ 0800d760
+	bl esp_msg_grom                         @ 0800d764
 	add.w r6, r0, #0x214                    @ 0800d768
-	b loc_0800d552                          @ 0800d76c
+	b esp_msg_reply                         @ 0800d76c
 loc_0800d76e:
 	sub.w r2, r2, #0xd0000                  @ 0800d76e
 	subw r2, r2, #0xa02                     @ 0800d772
@@ -9691,26 +9691,26 @@ loc_0800d76e:
 	addw r2, r2, #0x4fa                     @ 0800d77e
 	cmp r3, r2                              @ 0800d782
 	bne loc_0800d7aa                        @ 0800d784
-	bl sub_0800c65c                         @ 0800d786
+	bl esp_msg_size                         @ 0800d786
 	add.w r6, r0, #0x214                    @ 0800d78a
-	b loc_0800d552                          @ 0800d78e
+	b esp_msg_reply                         @ 0800d78e
 loc_0800d790:
 	sub.w r2, r2, #0x40800                  @ 0800d790
 	mvn r4, #0x400                          @ 0800d794
 	add r2, r4                              @ 0800d798
 	cmp r3, r2                              @ 0800d79a
-	bne loc_0800d52c                        @ 0800d79c
-	bl sub_0800caa8                         @ 0800d7a0
+	bne esp_msg_unknown                     @ 0800d79c
+	bl esp_msg_chgd                         @ 0800d7a0
 	add.w r6, r0, #0x214                    @ 0800d7a4
-	b loc_0800d552                          @ 0800d7a8
+	b esp_msg_reply                         @ 0800d7a8
 loc_0800d7aa:
 	sub.w r2, r2, #0x60800                  @ 0800d7aa
 	subw r2, r2, #0x6f2                     @ 0800d7ae
 	cmp r3, r2                              @ 0800d7b2
-	bne loc_0800d52c                        @ 0800d7b4
-	bl sub_0800d438                         @ 0800d7b8
+	bne esp_msg_unknown                     @ 0800d7b4
+	bl esp_msg_scks                         @ 0800d7b8
 	add.w r6, r0, #0x214                    @ 0800d7bc
-	b loc_0800d552                          @ 0800d7c0
+	b esp_msg_reply                         @ 0800d7c0
 	.balign 4
 	.global dat_0800d7c4
 dat_0800d7c4:
@@ -9763,39 +9763,39 @@ dat_0800d800:
 	.global dat_0800d804
 dat_0800d804:
 	.ascii "MORC"
-loc_0800d808:
+esp_msg_time:
 	adds r0, r1, #6                         @ 0800d808
 	bl rtc_set_datetime                     @ 0800d80a
 	mov.w r6, #0x214                        @ 0800d80e
 	mov r0, r4                              @ 0800d812
-	b loc_0800d552                          @ 0800d814
+	b esp_msg_reply                         @ 0800d814
 loc_0800d816:
-	bl sub_0800c914                         @ 0800d816
+	bl esp_msg_rrun                         @ 0800d816
 	add.w r6, r0, #0x214                    @ 0800d81a
-	b loc_0800d552                          @ 0800d81e
+	b esp_msg_reply                         @ 0800d81e
 loc_0800d820:
-	bl sub_0800cf24                         @ 0800d820
+	bl esp_msg_cctr                         @ 0800d820
 	add.w r6, r0, #0x214                    @ 0800d824
-	b loc_0800d552                          @ 0800d828
+	b esp_msg_reply                         @ 0800d828
 loc_0800d82a:
 	ldrb r0, [r1, #6]                       @ 0800d82a
-	bl sub_0800c1c0                         @ 0800d82c
+	bl esp_msg_hdat                         @ 0800d82c
 	add.w r6, r0, #0x214                    @ 0800d830
-	b loc_0800d552                          @ 0800d834
+	b esp_msg_reply                         @ 0800d834
 loc_0800d836:
 	ldrb r0, [r1, #6]                       @ 0800d836
-	bl sub_0800c2d0                         @ 0800d838
+	bl esp_msg_ndat                         @ 0800d838
 	add.w r6, r0, #0x214                    @ 0800d83c
-	b loc_0800d552                          @ 0800d840
+	b esp_msg_reply                         @ 0800d840
 loc_0800d842:
-	bl sub_0800cca0                         @ 0800d842
+	bl esp_msg_chlt                         @ 0800d842
 	add.w r6, r0, #0x214                    @ 0800d846
-	b loc_0800d552                          @ 0800d84a
+	b esp_msg_reply                         @ 0800d84a
 loc_0800d84c:
-	bl sub_0800be44                         @ 0800d84c
+	bl esp_msg_seek                         @ 0800d84c
 	add.w r6, r0, #0x214                    @ 0800d850
-	b loc_0800d552                          @ 0800d854
-loc_0800d856:
+	b esp_msg_reply                         @ 0800d854
+esp_msg_cres:
 	mov.w r3, #0x10000000                   @ 0800d856
 	str.w r6, [r3, #0x410]                  @ 0800d85a
 	bl cpc_reset                            @ 0800d85e
@@ -9820,16 +9820,16 @@ loc_0800d87c:
 	mov.w r6, #0x21c                        @ 0800d884
 	strb r4, [r3, #6]                       @ 0800d888
 	strb r4, [r3, #7]                       @ 0800d88a
-	b loc_0800d552                          @ 0800d88c
+	b esp_msg_reply                         @ 0800d88c
 loc_0800d88e:
-	bl sub_0800bcc0                         @ 0800d88e
+	bl esp_msg_open                         @ 0800d88e
 	add.w r6, r0, #0x214                    @ 0800d892
-	b loc_0800d552                          @ 0800d896
+	b esp_msg_reply                         @ 0800d896
 loc_0800d898:
-	bl sub_0800c7c8                         @ 0800d898
+	bl esp_msg_srom                         @ 0800d898
 	add.w r6, r0, #0x214                    @ 0800d89c
-	b loc_0800d552                          @ 0800d8a0
-loc_0800d8a2:
+	b esp_msg_reply                         @ 0800d8a0
+esp_msg_cera:
 	adds r0, r1, #6                         @ 0800d8a2
 	bl f_unlink                             @ 0800d8a4
 	ldr r3, [r5, #4]                        @ 0800d8a8
@@ -9846,7 +9846,7 @@ loc_0800d8a2:
 	ldr r3, [r5, #4]                        @ 0800d8be
 	movs r1, #0x45                          @ 0800d8c0
 	b loc_0800d87c                          @ 0800d8c2
-loc_0800d8c4:
+esp_msg_ever:
 	ldr r3, dat_0800d948                    @ 0800d8c4
 	ldr.w r2, [r1, #6]                      @ 0800d8c6
 	str r2, [r3]                            @ 0800d8ca
@@ -9854,12 +9854,12 @@ loc_0800d8c4:
 	mov r0, r4                              @ 0800d8ce
 	str.w r6, [r3, #0x960]                  @ 0800d8d0
 	mov.w r6, #0x214                        @ 0800d8d4
-	b loc_0800d552                          @ 0800d8d8
+	b esp_msg_reply                         @ 0800d8d8
 loc_0800d8da:
-	bl sub_0800bc78                         @ 0800d8da
+	bl esp_msg_savc                         @ 0800d8da
 	add.w r6, r0, #0x214                    @ 0800d8de
-	b loc_0800d552                          @ 0800d8e2
-loc_0800d8e4:
+	b esp_msg_reply                         @ 0800d8e2
+esp_msg_cmkd:
 	adds r0, r1, #6                         @ 0800d8e4
 	bl f_mkdir                              @ 0800d8e6
 	ldr r3, [r5, #4]                        @ 0800d8ea
@@ -9876,7 +9876,7 @@ loc_0800d8e4:
 	ldr r3, [r5, #4]                        @ 0800d900
 	movs r1, #0x4d                          @ 0800d902
 	b loc_0800d87c                          @ 0800d904
-loc_0800d906:
+esp_msg_htcl:
 	ldr r3, [r5, #4]                        @ 0800d906
 	strb r4, [r3]                           @ 0800d908
 	ldr r3, [r5, #4]                        @ 0800d90a
@@ -9899,7 +9899,7 @@ loc_0800d906:
 	strb r4, [r3, #7]                       @ 0800d92c
 	str.w r6, [r2, #0x960]                  @ 0800d92e
 	mov.w r6, #0x21c                        @ 0800d932
-	b loc_0800d552                          @ 0800d936
+	b esp_msg_reply                         @ 0800d936
 loc_0800d938:
 	ldrh r2, [r1, #4]                       @ 0800d938
 	ldr.w r0, [r4, #0x964]                  @ 0800d93a
@@ -14146,9 +14146,9 @@ dat_0800fe7c:
 	.word 0x2000e8ac                         @ 0800fe7c
 
 	.thumb_func
-	.global sub_0800fe80
-	.type sub_0800fe80, %function
-sub_0800fe80:
+	.global drive_eject
+	.type drive_eject, %function
+drive_eject:
 	ldr r3, dat_0800fe98                    @ 0800fe80
 	and r0, r0, #3                          @ 0800fe82
 	add r3, r0                              @ 0800fe86
@@ -34637,7 +34637,7 @@ loc_0801bdea:
 	bl LL_GPIO_Init                         @ 0801be30
 	mov.w r3, #0x80000                      @ 0801be34
 	str r3, [r6, #0x18]                     @ 0801be38
-	bl sub_08008b14                         @ 0801be3a
+	bl m4_fs_reset                          @ 0801be3a
 	bl roms_update                          @ 0801be3e
 	ldr r0, dat_0801bfa8                    @ 0801be42
 	bl cpr_flash                            @ 0801be44
