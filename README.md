@@ -218,6 +218,7 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix(esp): …summer time…` | `src/irom0.s`, `src/patches.s` | `tm_eu_dst` switches at 01:00 UTC in every time zone (see "ESP web interface", time) | 2 instructions at `0x4023d32b` and `0x4023d360`, 28 bytes appended to irom0, the M4 header size and CRC |
 | `fix(esp): …reply timeout…` | `src/irom0.s`, `src/patches.s` | `stm_send_sum_patched`: 2 s time-based reply timeout instead of 600,000 polls, debug output on resends and slow replies (see "ESP uploads") | the literal at `0x40220e74`, 1040 bytes appended to irom0, the M4 header size and CRC |
 | `fix: …reply before writing…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/patches.s` | the STM32 replies to `WRTE` before it calls `f_write` and answers 0x01 while it writes; before each frame the ESP waits until that ends (see "ESP uploads"). **Update both firmwares together** | STM32: the `bl esp_msg_wrte` at `0x0800d59a` (now `b.w esp_msg_wrte_early`), 176 bytes appended, the header; ESP: the literal at `0x40220e74`, 272 more bytes in `stm_send_sum_patched`, the header |
+| `fix(stm32): …bus request…` | `stm32-firmware/src/m4firm.s` | `bus_read_end`: when the ESP asks, /BUSRQ goes low during the memory read, not after it, so the Z80 doesn't run one unserved machine cycle (see "Firmware bus loop") | 14 bytes at `0x0800e9da` (`b.w bus_read_end`, 5 `nop`), a label at `0x0800e6fe`, 40 bytes appended, the header |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
 
@@ -476,6 +477,33 @@ The sequence is the same both times:
    call `m4_command`.
 5. `cpsid i`, release PE0–PE15, PB0–PB2 and PC0 to inputs, then /BUSRQ
    high.
+
+**When the ESP asks, the request came one machine cycle late.** The loop
+checks PA4 after each memory read, once /RD has gone high, and then pulls
+/BUSRQ low and spins until /BUSAK goes low (`0x0800e708`). The Z80 samples
+/BUSRQ at the rising edge of the last T state of a machine cycle. In an M1
+cycle that's T4, after /RD has gone high, so the request is in time. In
+any other memory read, /RD only goes high at the falling edge of T3, after
+the sample. Then the Z80 runs one more machine cycle while the loop spins
+and serves nothing:
+
+* a read from a ROM the M4 serves gets the CPC's own ROM or the RAM
+  underneath (no ROMDIS, no data);
+* an I/O write to the ROM select or Gate Array isn't recorded, so the
+  loop's idea of which ROM is mapped goes wrong afterwards.
+
+Either way the Z80 can execute or copy garbage. This only happens on
+holds the ESP starts, never on commands: `OUT &FC00` pulls /BUSRQ low
+during the I/O cycle itself (`0x0800e872`). It is most likely when the M4
+serves the code the Z80 is running, for example a lower ROM from
+`romconfig.bin`.
+
+**Fixed** in `stm32-firmware/src/m4firm.s` (see "Hand patches"): the end
+of the read path (`0x0800e9da`) jumps to `bus_read_end` (appended). It
+checks PA4 while the M4 still drives the data, before T3, and pulls
+/BUSRQ low then. After /RD goes high it releases the data bus and starts
+the hold only if /BUSRQ is low (GPIOB ODR bit 15). A PA4 that rises after
+that check is picked up during the next read, instead of late.
 
 So ESP interrupts only run while the Z80 is off the bus, and they never
 delay a bus cycle. The Z80 runs no refresh cycles while it is off the bus.

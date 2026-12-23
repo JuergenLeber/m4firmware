@@ -11545,6 +11545,7 @@ loc_0800e6f4:
 	ldrh.w r1, [lr, #0x10]                  @ 0800e6f4
 	ands r1, r1, #0x10                      @ 0800e6f8
 	beq loc_0800e7b0                        @ 0800e6fc
+loc_0800e6fe:                               @ label added for bus_read_end
 	str.w fp, [r0, #0x18]                   @ 0800e6fe
 	mov.w r3, #-1                           @ 0800e702
 	nop                                     @ 0800e706
@@ -11799,11 +11800,12 @@ loc_0800e9bc:
 	ldrbpl r3, [r2, r6]                     @ 0800e9d4
 	strbpl.w r3, [r0, #0x815]               @ 0800e9d6
 loc_0800e9da:
-	ldrh r2, [r0, #0x10]                    @ 0800e9da
-	ands r2, r2, #2                         @ 0800e9dc
-	beq loc_0800e9da                        @ 0800e9e0
-	str.w r7, [r0, #0x800]                  @ 0800e9e2
-	b loc_0800e6f4                          @ 0800e9e6
+	b.w bus_read_end                        @ 0800e9da  @ fix: was the /RD wait and b loc_0800e6f4, see the end of this file
+	nop.n                                   @ 0800e9de
+	nop.n                                   @ 0800e9e0
+	nop.n                                   @ 0800e9e2
+	nop.n                                   @ 0800e9e4
+	nop.n                                   @ 0800e9e6
 	.balign 4
 	.global dat_0800e9e8
 dat_0800e9e8:
@@ -42803,3 +42805,33 @@ esp_msg_wrte_early:
 	str.w r0, [r6, #0x1fc]                  @ done: not busy
 	pop {r4, r5, r6, pc}
 	.ltorg
+
+	@ Hand patch (README "Firmware bus loop"): ask for the bus during the
+	@ read, not after it. The Z80 samples /BUSRQ at the rising edge of the
+	@ last T state of a machine cycle. For a memory read (not M1) /RD only
+	@ goes high at the falling edge of T3, after that sample. The original
+	@ checked PA4 (ESP CS) only after /RD went high, so the Z80 ran one more
+	@ machine cycle while the loop spun in the /BUSAK wait at 0x0800e708,
+	@ serving nothing: a read from a ROM the M4 serves got the CPC's own
+	@ ROM or RAM instead, and an I/O write to the ROM select or Gate Array
+	@ went unseen. Now /BUSRQ goes low while the M4 still drives the data,
+	@ and the hold only starts if it did; a PA4 that rises later is picked
+	@ up during the next read. Registers as in cpc_bus_loop: r0 = GPIOB,
+	@ lr = GPIOA, fp = 0x80000007 (PB0-2 preset high, PB15 = /BUSRQ low),
+	@ r7 = GPIOD MODER with the data bus as inputs.
+	.balign 2
+	.global bus_read_end
+	.thumb_func
+bus_read_end:
+	ldrh.w r2, [lr, #0x10]                  @ GPIOA IDR
+	tst.w r2, #0x10                         @ PA4: the ESP wants the STM32
+	it ne
+	strne.w fp, [r0, #0x18]                 @ /BUSRQ low before T3 ends
+1:	ldrh r2, [r0, #0x10]                    @ wait for /RD high
+	ands r2, r2, #2
+	beq 1b
+	str.w r7, [r0, #0x800]                  @ release D0-D7 (and ROMDIS)
+	ldr r2, [r0, #0x14]                     @ GPIOB ODR
+	tst.w r2, #0x8000
+	bne.w loc_0800e7b0                      @ /BUSRQ high: back to wfe
+	b.w loc_0800e6fe                        @ /BUSRQ low: hold the CPC
