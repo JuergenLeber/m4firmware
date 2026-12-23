@@ -9,7 +9,7 @@
 
 	.global g_pfnVectors
 g_pfnVectors:
-	.word 0x20020000                         @ 08008200
+	.word 0x2001fc00                         @ 08008200  @ fix: was 0x20020000, the top 1 KB holds the bus loop (bus_loop_start)
 	.word Reset_Handler                      @ 08008204
 	.word NMI_Handler                        @ 08008208
 	.word HardFault_Handler                  @ 0800820c
@@ -41129,8 +41129,7 @@ sub_0801f2e8:
 	movs r0, #0                             @ 0801f2ea
 	lsls r7, r7, #3                         @ 0801f2ec
 	movs r0, r0                             @ 0801f2ee
-	b loc_0801f01e                          @ 0801f2f0
-	.byte 0x00, 0x08
+	.word bus_loop_start                    @ 0801f2f0  @ fix: .data 0x2000111c, was cpc_bus_loop (0x0800e695), see the end of this file
 	.word 0x2000eae0                         @ 0801f2f4
 	.word 0x2000ca70                         @ 0801f2f8
 	.word 0x20000214                         @ 0801f2fc
@@ -42835,3 +42834,361 @@ bus_read_end:
 	tst.w r2, #0x8000
 	bne.w loc_0800e7b0                      @ /BUSRQ high: back to wfe
 	b.w loc_0800e6fe                        @ /BUSRQ low: hold the CPC
+
+
+	@ Hand patch (README "Firmware bus loop"): run the bus loop from RAM.
+	@ From flash it goes through the ART instruction cache. After a hold,
+	@ the ESP message handler, FatFs and the SD driver have pushed it out,
+	@ so the first ROM reads after the hold run with flash wait states and
+	@ the M4's data may come too late for the CPC's Z80 (SGS Z80s in the
+	@ 6128s fail, the 464 doesn't). Duke already runs the SPI1 handler from
+	@ RAM. busloop_image is cpc_bus_loop and bus_read_end with renamed
+	@ labels; everything in it is PC-relative, and it reaches the rest of
+	@ the firmware only through absolute literals (cpc_bus_loop_ctr,
+	@ m4_command). bus_loop_start copies it to BUSLOOP_RAM, the top 1 KB of
+	@ SRAM, which the lowered initial stack pointer (g_pfnVectors[0], was
+	@ 0x20020000) leaves free; the heap stops at the stack pointer. The
+	@ start-up code reaches it through the pointer at 0x2000111c, whose
+	@ .data value (flash 0x0801f2f0) was cpc_bus_loop.
+	.set BUSLOOP_RAM, 0x2001fc00
+	.set BUSLOOP_MAX, 0x400
+	.balign 4
+	.global busloop_image
+busloop_image:
+
+cpc_bus_loop_r:
+	push.w {r4, r5, r6, r7, r8, sb, sl, fp, ip, lr}
+	cpsid i
+loc_0800e69a_r:
+	mov.w r0, #0x400
+	movt r0, #0x4002
+	mov.w r6, #0
+	mov.w r7, #0
+	movw r7, #0x460
+	movw r8, #0x441
+	movt r8, #0x5555
+	mov.w sb, #0x10000000
+	str.w r6, [sb, #0x410]
+	ldr sl, dat_0800e9e8_r
+	mov.w lr, #0
+	movt lr, #0x4002
+	ldr.w r5, [sb, #0x408]
+	mov.w r4, #0x10000
+	mov.w ip, #0
+	mov.w r1, #3
+	strh.w r1, [r0, #0x818]
+	mov.w fp, #7
+	movt fp, #0x8000
+	ldr r2, [r0]
+	mvn r1, #0xf0000
+	and.w r2, r2, r1
+	str r2, [r0]
+	nop
+loc_0800e6f4_r:
+	ldrh.w r1, [lr, #0x10]
+	ands r1, r1, #0x10
+	beq loc_0800e7b0_r
+loc_0800e6fe_r:	@ label added for bus_read_end
+	str.w fp, [r0, #0x18]
+	mov.w r3, #-1
+	nop
+loc_0800e708_r:
+	ldrh.w r1, [lr, #0x10]
+	ands r1, r1, #4
+	bne loc_0800e708_r
+	mov.w r2, #0x55555555
+	ldr r1, [r0]
+	orr r1, r1, #0x15
+	str r1, [r0]
+	ldr.w r1, [r0, #0x400]
+	orr r1, r1, #1
+	str.w r1, [r0, #0x400]
+	mov.w r1, #1
+	strh.w r1, [r0, #0x418]
+	str.w r2, [r0, #0xc00]
+	strh.w r3, [r0, #0xc14]
+	cpsie i
+loc_0800e73c_r:
+	wfi
+	ldr.w r3, [sb, #0x400]
+	ldrh.w r1, [lr, #0x10]
+	orr.w r1, r1, r3
+	ands r1, r1, #0x10
+	bne loc_0800e73c_r
+	ldr.w r3, [sb, #0x414]
+	cmp r3, #1
+	bne loc_0800e75c_r
+	ldr r3, dat_0800e9ec_r
+	bx r3
+loc_0800e75c_r:
+	cmp r3, #2
+	bne loc_0800e774_r
+	mov.w r3, #0
+	str.w r3, [sb, #0x414]
+	mov.w ip, #0x4000
+	ldr.w r5, [sb, #0x408]
+	orr r8, r8, #4
+loc_0800e774_r:
+	cpsid i
+	mov.w r2, #0
+	str.w r2, [r0, #0xc00]
+	ldr r1, [r0]
+	bic r1, r1, #0x15
+	str r1, [r0]
+	ldr.w r1, [r0, #0x400]
+	bic r1, r1, #1
+	str.w r1, [r0, #0x400]
+	mov.w r1, #0x8000
+	ldr.w r3, [sb, #0x410]
+	strh r1, [r0, #0x18]
+	cmp r3, #1
+	beq loc_0800e69a_r
+	nop
+loc_0800e7a4_r:
+	ldrh.w r2, [lr, #0x10]
+	ands r2, r2, #4
+	beq loc_0800e7a4_r
+	nop
+loc_0800e7b0_r:
+	wfe
+	ldrh r2, [r0, #0x10]
+	ldrh.w r1, [r0, #0xc10]
+	ands r3, r2, #7
+	cmp r3, #5
+	beq loc_0800e9bc_r
+	cmp r3, #2
+	beq loc_0800e7d6_r
+	ands r1, r2, #0x200	@ @ fix: was #0x300 (BRST and /RESET both low)
+	bne loc_0800e7b0_r
+loc_0800e7cc_r:
+	ldrh r2, [r0, #0x10]
+	ands r1, r2, #0x200	@ @ fix: was #0x300, wait for /RESET high
+	beq loc_0800e7cc_r
+	b loc_0800e69a_r
+loc_0800e7d6_r:
+	ldrb.w r3, [r0, #0x811]
+	lsrs r2, r1, #0xe
+	bhs loc_0800e800_r
+	ldr.w r6, [sb, r3, lsl #2]
+	ldr.w r2, [sb, #0x524]
+	str.w r3, [sb, #0x500]
+	mov.w r4, #0x10000
+	ands r2, r2, #8
+	bne loc_0800e7b0_r
+	cmp r6, #0
+	it ne
+	movne.w r4, #0xc000
+	b loc_0800e7b0_r
+	.byte 0x00, 0xbf
+loc_0800e800_r:
+	cmp r2, #1
+	bne loc_0800e860_r
+	ands r2, r3, #0xc0
+	it eq
+	streq.w r3, [sb, #0x504]
+	cmp r2, #0x40
+	ittt eq
+	ldreq.w r1, [sb, #0x504]
+	addeq.w r1, r1, #0x600
+	strbeq.w r3, [r1, sb]
+	cmp r2, #0xc0
+	it eq
+	streq.w r3, [sb, #0x50c]
+	ands r2, r3, #0xe0
+	cmp r2, #0x80
+	bne loc_0800e7b0_r
+	str.w r3, [sb, #0x524]
+	tst.w r3, #8
+	ite eq
+	moveq.w r4, #0xc000
+	movne.w r4, #0x10000
+	cmp r6, #0
+	it eq
+	moveq.w r4, #0x10000
+	mov.w ip, #0x4000
+	tst.w r3, #4
+	ite eq
+	ldreq.w r5, [sb, #0x408]
+	movne r5, #0
+	cbnz r5, loc_0800e85e_r
+	mov.w ip, #0
+loc_0800e85e_r:
+	b loc_0800e7b0_r
+loc_0800e860_r:
+	cmp.w r1, #0xfe00
+	it eq
+	strbeq r3, [sl], #1
+	beq loc_0800e7b0_r
+	cmp.w r1, #0xfc00
+	bne loc_0800e938_r
+	str.w fp, [r0, #0x18]
+	mov.w r3, #-1
+	bfc sl, #0, #0xb
+	nop
+loc_0800e880_r:
+	ldrh.w r2, [lr, #0x10]
+	ands r2, r2, #4
+	bne loc_0800e880_r
+	mov.w r2, #0x55555555
+	ldr r1, [r0]
+	orr r1, r1, #0x15
+	str r1, [r0]
+	ldr.w r1, [r0, #0x400]
+	orr r1, r1, #1
+	str.w r1, [r0, #0x400]
+	mov.w r1, #1
+	strh.w r1, [r0, #0x418]
+	str.w r2, [r0, #0xc00]
+	strh.w r3, [r0, #0xc14]
+	ldrb.w r2, [sl, #1]
+	cmp r2, #0x2e
+	bne loc_0800e8c8_r
+	ldrb.w r2, [sl, #2]
+	cmp r2, #0x43
+	bne loc_0800e8c8_r
+	ldr r3, dat_0800e9ec_r
+	bx r3
+	.byte 0x00, 0xbf
+loc_0800e8c8_r:
+	push.w {r0, r1, r2, r3, r4, r5, r6, r7, r8, sb, sl, fp, ip, lr}
+	mov r0, sl
+	ldr r3, dat_0800e9f0_r
+	cpsie i
+	blx r3
+	cpsid i
+	pop.w {r0, r1, r2, r3, r4, r5, r6, r7, r8, sb, sl, fp, ip, lr}
+	ldrb.w r2, [sl, #2]
+	cmp r2, #0x43
+	bne loc_0800e900_r
+	ldrb.w r2, [sl, #1]
+	cmp r2, #0x1a
+	bne loc_0800e8f0_r
+	bic r8, r8, #4
+	b loc_0800e900_r
+loc_0800e8f0_r:
+	cmp r2, #0x1d
+	bne loc_0800e900_r
+	mov.w ip, #0x4000
+	ldr.w r5, [sb, #0x408]
+	orr r8, r8, #4
+loc_0800e900_r:
+	mov.w r2, #0
+	str.w r2, [r0, #0xc00]
+	ldr r1, [r0]
+	bic r1, r1, #0x15
+	str r1, [r0]
+	ldr.w r1, [r0, #0x400]
+	bic r1, r1, #1
+	str.w r1, [r0, #0x400]
+	mov.w r1, #0x8000
+	ldr.w r3, [sb, #0x410]
+	strh r1, [r0, #0x18]
+	cmp r3, #1
+	beq loc_0800e69a_r
+loc_0800e92c_r:
+	ldrh.w r2, [lr, #0x10]
+	ands r2, r2, #4
+	beq loc_0800e92c_r
+	b loc_0800e7b0_r
+loc_0800e938_r:
+	ands r2, r1, #0x4300
+	it eq
+	streq.w r3, [sb, #0x508]
+	cmp.w r2, #0x100
+	ittt eq
+	ldreq.w r2, [sb, #0x508]
+	addeq.w r2, r2, #0x700
+	strbeq.w r3, [r2, sb]
+	ands r2, r1, #0xb00
+	it eq
+	streq.w r3, [sb, #0x510]
+	cmp.w r2, #0x100
+	it eq
+	streq.w r3, [sb, #0x514]
+	cmp.w r2, #0x200
+	bne loc_0800e998_r
+	str.w r3, [sb, #0x518]
+	ands r3, r3, #0xc0
+	cmp r3, #0x80
+	itttt eq
+	ldreq.w r2, [sb, #0x520]
+	ldreq.w r1, [sb, #0x510]
+	addeq.w r2, r2, #0x800
+	strbeq.w r1, [r2, sb]
+	cmp r3, #0xc0
+	itt eq
+	ldreq.w r2, [sb, #0x510]
+	streq.w r2, [sb, #0x520]
+	b loc_0800e7b0_r
+loc_0800e998_r:
+	cmp.w r2, #0x300
+	bne loc_0800e7b0_r
+	mov.w r2, #0
+	tst.w r3, #0x80
+	itttt ne
+	strne.w r3, [sb, #0x51c]
+	strne.w r2, [sb, #0x510]
+	strne.w r2, [sb, #0x514]
+	strne.w r2, [sb, #0x518]
+	b loc_0800e7b0_r
+loc_0800e9bc_r:
+	subs.w r2, r1, ip
+	ittt mi
+	strmi.w r8, [r0, #0x800]
+	ldrbmi r3, [r1, r5]
+	strbmi.w r3, [r0, #0x815]
+	subs r2, r1, r4
+	ittt pl
+	strpl.w r8, [r0, #0x800]
+	ldrbpl r3, [r2, r6]
+	strbpl.w r3, [r0, #0x815]
+loc_0800e9da_r:
+	b.w bus_read_end_r	@ @ fix: was the /RD wait and b loc_0800e6f4, see the end of this file
+	nop.n
+	nop.n
+	nop.n
+	nop.n
+	nop.n
+	.balign 4
+dat_0800e9e8_r:
+	.word 0x20002000
+dat_0800e9ec_r:
+	.word cpc_bus_loop_ctr
+dat_0800e9f0_r:
+	.word m4_command
+
+
+bus_read_end_r:
+	ldrh.w r2, [lr, #0x10]	@ GPIOA IDR
+	tst.w r2, #0x10	@ PA4: the ESP wants the STM32
+	it ne
+	strne.w fp, [r0, #0x18]	@ /BUSRQ low before T3 ends
+1:	ldrh r2, [r0, #0x10]	@ wait for /RD high
+	ands r2, r2, #2
+	beq 1b
+	str.w r7, [r0, #0x800]	@ release D0-D7 (and ROMDIS)
+	ldr r2, [r0, #0x14]	@ GPIOB ODR
+	tst.w r2, #0x8000
+	bne.w loc_0800e7b0_r	@ /BUSRQ high: back to wfe
+	b.w loc_0800e6fe_r	@ /BUSRQ low: hold the CPC
+
+	.balign 4
+	.global busloop_image_end
+busloop_image_end:
+
+	.balign 2
+	.global bus_loop_start
+	.thumb_func
+bus_loop_start:
+	ldr r0, =busloop_image
+	ldr r1, =busloop_image_end
+	ldr r2, =BUSLOOP_RAM
+1:	ldr r3, [r0], #4
+	str r3, [r2], #4
+	cmp r0, r1
+	blo 1b
+	dsb sy
+	isb sy
+	ldr r3, =BUSLOOP_RAM + 1                @ cpc_bus_loop_r, Thumb
+	bx r3                                   @ lr: back to the start-up code
+	.ltorg
