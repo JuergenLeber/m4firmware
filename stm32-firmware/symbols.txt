@@ -23,3 +23,56 @@
 # register allocation.
 0x08011d84  disk_read
 0x08011de4  disk_ioctl
+
+# SD card driver: the same Tilen Majerle fatfs_sd_sdio.c as in the bootloader
+# (ST's stm324x9i_eval_sdio_sd.c + FIXED variants + FatFs glue), ported by
+# Duke from StdPeriph to the Cube LL API (LL SDMMC SDIO_SendCommand/
+# SDIO_ConfigData/SDIO_ReadFIFO, LL_GPIO, LL_DMA; CLKEN/DMAEN via bit-band).
+# disk_read/disk_write call the FIXED variants, as in Majerle's revisions of
+# Feb-Mar 2015. Matched against the named bootloader driver (similarity in
+# brackets) and by SD command numbers / DMA direction. See README.
+0x0801591c  IsCardProgramming          # (0.98) called by SD_Erase
+0x08015a90  CmdResp1Error              # (1.00)
+0x08015b84  FindSCR                    # CMD16, CMD55, ACMD51 + FIFO read; called by SDEnWideBus, SD_HighSpeed
+0x08015cbc  SDEnWideBus                # (0.98)
+0x08015d98  SD_SendStatus_part         # (0.95) CMD13 body
+0x08015de8  TM_FATFS_SD_SDIO_disk_ioctl # (1.00)
+0x08015e24  SD_PowerON                 # (0.70) first call in SD_Init
+0x08016068  SD_PowerOFF                # SDIO_PowerState_OFF
+0x08016078  SD_InitializeCards         # (0.65; 0.80 vs Majerle's source) second call in SD_Init
+0x0801622c  SD_GetCardInfo             # (0.94)
+0x080164c8  SD_EnableWideBusOperation  # (0.71)
+0x08016544  SD_SelectDeselect          # (0.94)
+0x08016578  SD_Init                    # PowerON, InitializeCards, SDIO_Init, GetCardInfo, SelectDeselect, EnableWideBus
+0x08016638  SD_Detect                  # (0.91)
+0x08016688  TM_FATFS_SD_SDIO_disk_status # (1.00)
+0x080166a0  SD_GetState                # (1.00)
+0x080166cc  SD_GetStatus               # (1.00)
+0x080166e4  SD_GetTransferState        # (1.00)
+0x080166f8  SD_StopTransfer            # (0.94)
+0x0801672c  SD_WaitReadOperation       # (1.00)
+0x080167d4  SD_WaitWriteOperation      # (1.00)
+0x08016890  SD_Erase                   # (0.88)
+0x080169d0  SD_SendStatus              # (1.00) NULL check, then SD_SendStatus_part
+0x080169dc  SD_SendSDStatus            # (0.61) CMD55 + ACMD13; called by SD_GetCardStatus
+0x08016b40  SD_GetCardStatus           # (0.72 vs Majerle's source; not linked in the bootloader)
+0x08016be0  SD_ProcessIRQSrc           # SDIO_IRQHandler jumps into it
+0x08016c9c  SD_ProcessDMAIRQ           # DMA2_Stream3_IRQHandler is an inlined copy
+0x08016cbc  convert_from_bytes_to_power_of_two # (1.00)
+0x08016cd4  SD_HighSpeed               # memset, FindSCR, CMD6
+0x08016e38  SD_LowLevel_DeInit         # Duke's: SDIO power off, pins back via LL_GPIO_Init
+0x08016eb8  SD_DeInit                  # b SD_LowLevel_DeInit
+0x08016ebc  SD_LowLevel_Init           # Duke's: LL_GPIO_Init, SDIO alternate function 12
+0x0801703c  TM_FATFS_SD_SDIO_disk_initialize # (0.91)
+0x080170f0  SD_LowLevel_DMA_TxConfig   # LL_DMA_Init, direction memory -> peripheral (0x40)
+0x0801718c  SD_WriteBlock              # Tx DMA, CMD16, CMD24
+0x08017264  SD_WriteMultiBlocks        # Tx DMA first, then CMD16/55/ACMD23/CMD25
+0x080173a4  SD_WriteMultiBlocksFIXED   # commands first, DMA last; called by disk_write
+0x080174f0  TM_FATFS_SD_SDIO_disk_write # (0.97)
+0x08017570  SD_LowLevel_DMA_RxConfig   # LL_DMA_Init, direction peripheral -> memory
+0x08017610  SD_ReadBlock               # Rx DMA, CMD16, CMD17
+0x080176e4  SD_ReadMultiBlocksFIXED    # CMD16, CMD18, DMA last; called by disk_read
+0x080177e8  TM_FATFS_SD_SDIO_disk_read # (0.93) STA_NOINIT check + body; also called directly at 0x0800a830
+# LL SDMMC function too small for the matcher (source order: between
+# SDIO_GetCommandResponse and SDIO_ConfigData)
+0x0801aa0c  SDIO_GetResponse

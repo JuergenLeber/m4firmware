@@ -4296,13 +4296,13 @@ loc_0800a7bc:
 	it ge                                   @ 0800a7da
 	movge r2, #4                            @ 0800a7dc
 	add.w r0, r7, #8                        @ 0800a7de
-	bl sub_080174f0                         @ 0800a7e2
+	bl TM_FATFS_SD_SDIO_disk_write          @ 0800a7e2
 	strb r0, [r5, #3]                       @ 0800a7e6
 	ldrb r3, [r5, #3]                       @ 0800a7e8
 	cmp r3, #0                              @ 0800a7ea
 	beq loc_0800a4da                        @ 0800a7ec
 loc_0800a7f0:
-	bl sub_08016638                         @ 0800a7f0
+	bl SD_Detect                            @ 0800a7f0
 	cmp r0, #1                              @ 0800a7f4
 	beq loc_0800a4da                        @ 0800a7f6
 loc_0800a7fa:
@@ -4315,7 +4315,7 @@ loc_0800a800:
 	str r2, [r3, #0x18]                     @ 0800a804
 	ldrb r3, [r0, #7]                       @ 0800a806
 	uxtb r4, r3                             @ 0800a808
-	bl sub_08016638                         @ 0800a80a
+	bl SD_Detect                            @ 0800a80a
 	cmp r0, #1                              @ 0800a80e
 	bne loc_0800a7fa                        @ 0800a810
 	ldrb r0, [r7, #3]                       @ 0800a812
@@ -4331,7 +4331,7 @@ loc_0800a800:
 	it ge                                   @ 0800a82a
 	movge r2, #4                            @ 0800a82c
 	adds r0, r5, #4                         @ 0800a82e
-	bl sub_080177e8                         @ 0800a830
+	bl TM_FATFS_SD_SDIO_disk_read           @ 0800a830
 	strb r0, [r5, #3]                       @ 0800a834
 	ldrb r3, [r5, #3]                       @ 0800a836
 	cmp r3, #0                              @ 0800a838
@@ -25721,9 +25721,9 @@ dat_08015918:
 	.word dat_0801e81c                       @ 08015918
 
 	.thumb_func
-	.global sub_0801591c
-	.type sub_0801591c, %function
-sub_0801591c:
+	.global IsCardProgramming
+	.type IsCardProgramming, %function
+IsCardProgramming:
 	push {r4, r5, r6, r7, lr}               @ 0801591c
 	ldr r2, dat_08015a80                    @ 0801591e
 	ldr r3, dat_08015a84                    @ 08015920
@@ -25795,7 +25795,7 @@ loc_080159a0:
 	str r3, [r6, #0x38]                     @ 080159a4
 	mov r1, r4                              @ 080159a6
 	mov r0, r6                              @ 080159a8
-	bl sub_0801aa0c                         @ 080159aa
+	bl SDIO_GetResponse                     @ 080159aa
 	str r0, [sp]                            @ 080159ae
 	ldr r3, [sp]                            @ 080159b0
 	ldr r0, dat_08015a8c                    @ 080159b2
@@ -25931,9 +25931,9 @@ dat_08015a8c:
 	.word 0xfdffe008                         @ 08015a8c
 
 	.thumb_func
-	.global sub_08015a90
-	.type sub_08015a90, %function
-sub_08015a90:
+	.global CmdResp1Error
+	.type CmdResp1Error, %function
+CmdResp1Error:
 	ldr r3, dat_08015b7c                    @ 08015a90
 loc_08015a92:
 	ldr r1, [r3, #0x34]                     @ 08015a92
@@ -25969,7 +25969,7 @@ loc_08015aca:
 	str r3, [r6, #0x38]                     @ 08015ace
 	mov r1, r4                              @ 08015ad0
 	mov r0, r6                              @ 08015ad2
-	bl sub_0801aa0c                         @ 08015ad4
+	bl SDIO_GetResponse                     @ 08015ad4
 	ldr r3, dat_08015b80                    @ 08015ad8
 	ands r3, r0                             @ 08015ada
 	cbz r3, loc_08015aea                    @ 08015adc
@@ -26077,9 +26077,9 @@ dat_08015b80:
 	.word 0xfdffe008                         @ 08015b80
 
 	.thumb_func
-	.global sub_08015b84
-	.type sub_08015b84, %function
-sub_08015b84:
+	.global FindSCR
+	.type FindSCR, %function
+FindSCR:
 	push.w {r4, r5, r6, r7, r8, sb, lr}     @ 08015b84
 	ldr r4, dat_08015cac                    @ 08015b88
 	sub sp, #0xc                            @ 08015b8a
@@ -26100,7 +26100,7 @@ sub_08015b84:
 	str r7, [r4, #0x10]                     @ 08015bb2
 	bl SDIO_SendCommand                     @ 08015bb4
 	mov r0, r5                              @ 08015bb8
-	bl sub_08015a90                         @ 08015bba
+	bl CmdResp1Error                        @ 08015bba
 	mov r3, r0                              @ 08015bbe
 	cbz r0, loc_08015bc8                    @ 08015bc0
 loc_08015bc2:
@@ -26119,7 +26119,7 @@ loc_08015bc8:
 	str r7, [r4, #0x10]                     @ 08015bde
 	bl SDIO_SendCommand                     @ 08015be0
 	mov r0, r5                              @ 08015be4
-	bl sub_08015a90                         @ 08015be6
+	bl CmdResp1Error                        @ 08015be6
 	mov r5, r0                              @ 08015bea
 	cmp r0, #0                              @ 08015bec
 	bne loc_08015bc2                        @ 08015bee
@@ -26146,7 +26146,7 @@ loc_08015bc8:
 	str.w sb, [r4, #4]                      @ 08015c22
 	bl SDIO_SendCommand                     @ 08015c26
 	mov r0, sb                              @ 08015c2a
-	bl sub_08015a90                         @ 08015c2c
+	bl CmdResp1Error                        @ 08015c2c
 	cmp r0, #0                              @ 08015c30
 	bne loc_08015bc2                        @ 08015c32
 	mov r5, sp                              @ 08015c34
@@ -26223,9 +26223,9 @@ dat_08015cb8:
 	.word 0x20019708                         @ 08015cb8
 
 	.thumb_func
-	.global sub_08015cbc
-	.type sub_08015cbc, %function
-sub_08015cbc:
+	.global SDEnWideBus
+	.type SDEnWideBus, %function
+SDEnWideBus:
 	push {r4, r5, r6, r7, lr}               @ 08015cbc
 	movs r3, #0                             @ 08015cbe
 	sub sp, #0xc                            @ 08015cc0
@@ -26234,7 +26234,7 @@ sub_08015cbc:
 	ldr r0, dat_08015d8c                    @ 08015cc6
 	str r3, [sp]                            @ 08015cc8
 	str r3, [sp, #4]                        @ 08015cca
-	bl sub_0801aa0c                         @ 08015ccc
+	bl SDIO_GetResponse                     @ 08015ccc
 	lsls r0, r0, #6                         @ 08015cd0
 	bpl loc_08015cda                        @ 08015cd2
 	movs r0, #0xe                           @ 08015cd4
@@ -26243,7 +26243,7 @@ loc_08015cd6:
 	pop {r4, r5, r6, r7, pc}                @ 08015cd8
 loc_08015cda:
 	mov r0, sp                              @ 08015cda
-	bl sub_08015b84                         @ 08015cdc
+	bl FindSCR                              @ 08015cdc
 	mov r3, r0                              @ 08015ce0
 	cbnz r0, loc_08015cf2                   @ 08015ce2
 	cmp r4, #1                              @ 08015ce4
@@ -26274,7 +26274,7 @@ loc_08015cf6:
 	str r6, [r4, #0x10]                     @ 08015d14
 	bl SDIO_SendCommand                     @ 08015d16
 	mov r0, r5                              @ 08015d1a
-	bl sub_08015a90                         @ 08015d1c
+	bl CmdResp1Error                        @ 08015d1c
 	mov r3, r0                              @ 08015d20
 	cmp r0, #0                              @ 08015d22
 	bne loc_08015cf2                        @ 08015d24
@@ -26288,7 +26288,7 @@ loc_08015cf6:
 	stm.w r4, {r2, r5}                      @ 08015d34
 	bl SDIO_SendCommand                     @ 08015d38
 	mov r0, r5                              @ 08015d3c
-	bl sub_08015a90                         @ 08015d3e
+	bl CmdResp1Error                        @ 08015d3e
 	b loc_08015cd6                          @ 08015d42
 loc_08015d44:
 	ldr r2, dat_08015d90                    @ 08015d44
@@ -26305,7 +26305,7 @@ loc_08015d44:
 	str r6, [r4, #0x10]                     @ 08015d5e
 	bl SDIO_SendCommand                     @ 08015d60
 	mov r0, r5                              @ 08015d64
-	bl sub_08015a90                         @ 08015d66
+	bl CmdResp1Error                        @ 08015d66
 	mov r3, r0                              @ 08015d6a
 	cmp r0, #0                              @ 08015d6c
 	bne loc_08015cf2                        @ 08015d6e
@@ -26319,7 +26319,7 @@ loc_08015d44:
 	str r5, [r4, #4]                        @ 08015d7e
 	bl SDIO_SendCommand                     @ 08015d80
 	mov r0, r5                              @ 08015d84
-	bl sub_08015a90                         @ 08015d86
+	bl CmdResp1Error                        @ 08015d86
 	b loc_08015cd6                          @ 08015d8a
 	.balign 4
 	.global dat_08015d8c
@@ -26333,9 +26333,9 @@ dat_08015d94:
 	.word 0x20019680                         @ 08015d94
 
 	.thumb_func
-	.global sub_08015d98
-	.type sub_08015d98, %function
-sub_08015d98:
+	.global SD_SendStatus_part
+	.type SD_SendStatus_part, %function
+SD_SendStatus_part:
 	ldr r2, dat_08015ddc                    @ 08015d98
 	push {r3, r4, r5, r6, r7, lr}           @ 08015d9a
 	ldr r2, [r2]                            @ 08015d9c
@@ -26355,12 +26355,12 @@ sub_08015d98:
 	str r5, [r3, #0x10]                     @ 08015dbe
 	bl SDIO_SendCommand                     @ 08015dc0
 	mov r0, r4                              @ 08015dc4
-	bl sub_08015a90                         @ 08015dc6
+	bl CmdResp1Error                        @ 08015dc6
 	mov r4, r0                              @ 08015dca
 	cbnz r0, loc_08015dd8                   @ 08015dcc
 	mov r1, r0                              @ 08015dce
 	ldr r0, dat_08015de4                    @ 08015dd0
-	bl sub_0801aa0c                         @ 08015dd2
+	bl SDIO_GetResponse                     @ 08015dd2
 	str r0, [r7]                            @ 08015dd6
 loc_08015dd8:
 	mov r0, r4                              @ 08015dd8
@@ -26377,9 +26377,9 @@ dat_08015de4:
 	.word 0x40012c00                         @ 08015de4
 
 	.thumb_func
-	.global sub_08015de8
-	.type sub_08015de8, %function
-sub_08015de8:
+	.global TM_FATFS_SD_SDIO_disk_ioctl
+	.type TM_FATFS_SD_SDIO_disk_ioctl, %function
+TM_FATFS_SD_SDIO_disk_ioctl:
 	cmp r0, #2                              @ 08015de8
 	beq loc_08015df8                        @ 08015dea
 	cmp r0, #3                              @ 08015dec
@@ -26420,9 +26420,9 @@ dat_08015e20:
 	.word 0x2000e9b4                         @ 08015e20
 
 	.thumb_func
-	.global sub_08015e24
-	.type sub_08015e24, %function
-sub_08015e24:
+	.global SD_PowerON
+	.type SD_PowerON, %function
+SD_PowerON:
 	ldr r3, dat_08016054                    @ 08015e24
 	push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}@ 08015e26
 	movs r2, #0x76                          @ 08015e2a
@@ -26538,7 +26538,7 @@ loc_08015f16:
 	str r6, [r5, #8]                        @ 08015f2c
 	bl SDIO_SendCommand                     @ 08015f2e
 	mov r0, r4                              @ 08015f32
-	bl sub_08015a90                         @ 08015f34
+	bl CmdResp1Error                        @ 08015f34
 	strb.w r0, [sp, #0x1f]                  @ 08015f38
 	ldrb.w r3, [sp, #0x1f]                  @ 08015f3c
 	and r7, r3, #0xff                       @ 08015f40
@@ -26560,7 +26560,7 @@ loc_08015f4e:
 	str.w fp, [r5, #0x10]                   @ 08015f6e
 	bl SDIO_SendCommand                     @ 08015f72
 	mov r0, sl                              @ 08015f76
-	bl sub_08015a90                         @ 08015f78
+	bl CmdResp1Error                        @ 08015f78
 	strb.w r0, [sp, #0x1f]                  @ 08015f7c
 	ldrb.w r3, [sp, #0x1f]                  @ 08015f80
 	and sl, r3, #0xff                       @ 08015f84
@@ -26593,7 +26593,7 @@ loc_08015fc6:
 	cmp r3, #0                              @ 08015fd2
 	bne loc_08015ea2                        @ 08015fd4
 	ldr r0, dat_08016058                    @ 08015fd8
-	bl sub_0801aa0c                         @ 08015fda
+	bl SDIO_GetResponse                     @ 08015fda
 	cmp r0, #0                              @ 08015fde
 	add.w r7, r7, #1                        @ 08015fe0
 	movw r3, #0xffff                        @ 08015fe4
@@ -26634,7 +26634,7 @@ loc_08016016:
 	str r6, [r5, #4]                        @ 0801602c
 	bl SDIO_SendCommand                     @ 0801602e
 	mov r0, r6                              @ 08016032
-	bl sub_08015a90                         @ 08016034
+	bl CmdResp1Error                        @ 08016034
 	str r4, [sp, #0x14]                     @ 08016038
 	strb.w r0, [sp, #0x1f]                  @ 0801603a
 	b loc_08015f16                          @ 0801603e
@@ -26665,9 +26665,9 @@ dat_08016064:
 	.word 0x2000e9b4                         @ 08016064
 
 	.thumb_func
-	.global sub_08016068
-	.type sub_08016068, %function
-sub_08016068:
+	.global SD_PowerOFF
+	.type SD_PowerOFF, %function
+SD_PowerOFF:
 	push {r3, lr}                           @ 08016068
 	ldr r0, dat_08016074                    @ 0801606a
 	bl SDIO_PowerState_OFF                  @ 0801606c
@@ -26679,9 +26679,9 @@ dat_08016074:
 	.word 0x40012c00                         @ 08016074
 
 	.thumb_func
-	.global sub_08016078
-	.type sub_08016078, %function
-sub_08016078:
+	.global SD_InitializeCards
+	.type SD_InitializeCards, %function
+SD_InitializeCards:
 	push {r3, r4, r5, r6, r7, lr}           @ 08016078
 	ldr r4, dat_0801621c                    @ 0801607a
 	mov r0, r4                              @ 0801607c
@@ -26723,19 +26723,19 @@ loc_080160c0:
 	movw r3, #0x5ff                         @ 080160cc
 	str r3, [r4, #0x38]                     @ 080160d0
 	mov r0, r4                              @ 080160d2
-	bl sub_0801aa0c                         @ 080160d4
+	bl SDIO_GetResponse                     @ 080160d4
 	movs r1, #4                             @ 080160d8
 	str r0, [r5, #0xc]                      @ 080160da
 	mov r0, r4                              @ 080160dc
-	bl sub_0801aa0c                         @ 080160de
+	bl SDIO_GetResponse                     @ 080160de
 	movs r1, #8                             @ 080160e2
 	str r0, [r5, #0x10]                     @ 080160e4
 	mov r0, r4                              @ 080160e6
-	bl sub_0801aa0c                         @ 080160e8
+	bl SDIO_GetResponse                     @ 080160e8
 	movs r1, #0xc                           @ 080160ec
 	str r0, [r5, #0x14]                     @ 080160ee
 	mov r0, r4                              @ 080160f0
-	bl sub_0801aa0c                         @ 080160f2
+	bl SDIO_GetResponse                     @ 080160f2
 	ldr r2, [r5, #8]                        @ 080160f6
 	str r0, [r5, #0x18]                     @ 080160f8
 	cmp r2, #2                              @ 080160fa
@@ -26829,19 +26829,19 @@ loc_0801619c:
 	str r3, [r6, #0x38]                     @ 080161ac
 	mov r1, r4                              @ 080161ae
 	mov r0, r6                              @ 080161b0
-	bl sub_0801aa0c                         @ 080161b2
+	bl SDIO_GetResponse                     @ 080161b2
 	movs r1, #4                             @ 080161b6
 	str r0, [r5, #0x1c]                     @ 080161b8
 	mov r0, r6                              @ 080161ba
-	bl sub_0801aa0c                         @ 080161bc
+	bl SDIO_GetResponse                     @ 080161bc
 	movs r1, #8                             @ 080161c0
 	str r0, [r5, #0x20]                     @ 080161c2
 	mov r0, r6                              @ 080161c4
-	bl sub_0801aa0c                         @ 080161c6
+	bl SDIO_GetResponse                     @ 080161c6
 	movs r1, #0xc                           @ 080161ca
 	str r0, [r5, #0x24]                     @ 080161cc
 	mov r0, r6                              @ 080161ce
-	bl sub_0801aa0c                         @ 080161d0
+	bl SDIO_GetResponse                     @ 080161d0
 	mov r3, r4                              @ 080161d4
 	str r0, [r5, #0x28]                     @ 080161d6
 	b loc_08016148                          @ 080161d8
@@ -26859,7 +26859,7 @@ loc_080161ea:
 	mov r1, r4                              @ 080161ee
 	str r3, [r7, #0x38]                     @ 080161f0
 	mov r0, r7                              @ 080161f2
-	bl sub_0801aa0c                         @ 080161f4
+	bl SDIO_GetResponse                     @ 080161f4
 	tst.w r0, #0xe000                       @ 080161f8
 	beq loc_08016206                        @ 080161fc
 	lsls r7, r0, #0x12                      @ 080161fe
@@ -26896,9 +26896,9 @@ dat_08016228:
 	.word 0x20019680                         @ 08016228
 
 	.thumb_func
-	.global sub_0801622c
-	.type sub_0801622c, %function
-sub_0801622c:
+	.global SD_GetCardInfo
+	.type SD_GetCardInfo, %function
+SD_GetCardInfo:
 	ldr r2, dat_080164c4                    @ 0801622c
 	ldr r1, [r2, #0x1c]                     @ 0801622e
 	push {r4, r5, r6, r7, lr}               @ 08016230
@@ -27146,9 +27146,9 @@ dat_080164c4:
 	.word 0x2000e9b4                         @ 080164c4
 
 	.thumb_func
-	.global sub_080164c8
-	.type sub_080164c8, %function
-sub_080164c8:
+	.global SD_EnableWideBusOperation
+	.type SD_EnableWideBusOperation, %function
+SD_EnableWideBusOperation:
 	ldr r3, dat_08016538                    @ 080164c8
 	ldr r3, [r3, #8]                        @ 080164ca
 	cmp r3, #3                              @ 080164cc
@@ -27163,7 +27163,7 @@ sub_080164c8:
 	mov r5, r0                              @ 080164e2
 	beq loc_08016522                        @ 080164e4
 	movs r0, #0                             @ 080164e6
-	bl sub_08015cbc                         @ 080164e8
+	bl SDEnWideBus                          @ 080164e8
 	mov r4, r0                              @ 080164ec
 	cbz r0, loc_080164fe                    @ 080164ee
 loc_080164f0:
@@ -27196,7 +27196,7 @@ loc_08016504:
 	b loc_080164f2                          @ 08016520
 loc_08016522:
 	movs r0, #1                             @ 08016522
-	bl sub_08015cbc                         @ 08016524
+	bl SDEnWideBus                          @ 08016524
 	mov r4, r0                              @ 08016528
 	cmp r0, #0                              @ 0801652a
 	bne loc_080164f0                        @ 0801652c
@@ -27216,9 +27216,9 @@ dat_08016540:
 	.word 0x40012c00                         @ 08016540
 
 	.thumb_func
-	.global sub_08016544
-	.type sub_08016544, %function
-sub_08016544:
+	.global SD_SelectDeselect
+	.type SD_SelectDeselect, %function
+SD_SelectDeselect:
 	push {r4, r5, r6, lr}                   @ 08016544
 	ldr r3, dat_08016570                    @ 08016546
 	movs r4, #7                             @ 08016548
@@ -27235,7 +27235,7 @@ sub_08016544:
 	bl SDIO_SendCommand                     @ 08016560
 	mov r0, r4                              @ 08016564
 	pop.w {r4, r5, r6, lr}                  @ 08016566
-	b sub_08015a90                          @ 0801656a
+	b CmdResp1Error                         @ 0801656a
 	.balign 4
 	.global dat_08016570
 dat_08016570:
@@ -27245,9 +27245,9 @@ dat_08016574:
 	.word 0x40012c00                         @ 08016574
 
 	.thumb_func
-	.global sub_08016578
-	.type sub_08016578, %function
-sub_08016578:
+	.global SD_Init
+	.type SD_Init, %function
+SD_Init:
 	push {r4, r5, lr}                       @ 08016578
 	sub sp, #0x1c                           @ 0801657a
 	ldr r3, dat_08016628                    @ 0801657c
@@ -27259,7 +27259,7 @@ sub_08016578:
 	ldr r2, [r3, #0x24]                     @ 0801658c
 	bic r2, r2, #0x800                      @ 0801658e
 	str r2, [r3, #0x24]                     @ 08016592
-	bl sub_08015e24                         @ 08016594
+	bl SD_PowerON                           @ 08016594
 	strb.w r0, [sp, #0x17]                  @ 08016598
 	ldrb.w r3, [sp, #0x17]                  @ 0801659c
 	cbz r3, loc_080165ac                    @ 080165a0
@@ -27269,7 +27269,7 @@ loc_080165a2:
 	add sp, #0x1c                           @ 080165a8
 	pop {r4, r5, pc}                        @ 080165aa
 loc_080165ac:
-	bl sub_08016078                         @ 080165ac
+	bl SD_InitializeCards                   @ 080165ac
 	strb.w r0, [sp, #0x17]                  @ 080165b0
 	ldrb.w r3, [sp, #0x17]                  @ 080165b4
 	and r4, r3, #0xff                       @ 080165b8
@@ -27290,7 +27290,7 @@ loc_080165ac:
 	ldm r3, {r1, r2, r3}                    @ 080165dc
 	bl SDIO_Init                            @ 080165de
 	mov r0, r5                              @ 080165e2
-	bl sub_0801622c                         @ 080165e4
+	bl SD_GetCardInfo                       @ 080165e4
 	strb.w r0, [sp, #0x17]                  @ 080165e8
 	ldrb.w r3, [sp, #0x17]                  @ 080165ec
 	and r1, r3, #0xff                       @ 080165f0
@@ -27307,12 +27307,12 @@ loc_080165fc:
 loc_0801660a:
 	ldrh.w r0, [r5, #0x54]                  @ 0801660a
 	lsls r0, r0, #0x10                      @ 0801660e
-	bl sub_08016544                         @ 08016610
+	bl SD_SelectDeselect                    @ 08016610
 	strb.w r0, [sp, #0x17]                  @ 08016614
 	b loc_080165f6                          @ 08016618
 loc_0801661a:
 	mov.w r0, #0x800                        @ 0801661a
-	bl sub_080164c8                         @ 0801661e
+	bl SD_EnableWideBusOperation            @ 0801661e
 	strb.w r0, [sp, #0x17]                  @ 08016622
 	b loc_080165fc                          @ 08016626
 	.balign 4
@@ -27330,9 +27330,9 @@ dat_08016634:
 	.word 0x40012c00                         @ 08016634
 
 	.thumb_func
-	.global sub_08016638
-	.type sub_08016638, %function
-sub_08016638:
+	.global SD_Detect
+	.type SD_Detect, %function
+SD_Detect:
 	push {r4, r5, r6, lr}                   @ 08016638
 	sub sp, #8                              @ 0801663a
 	movs r4, #1                             @ 0801663c
@@ -27349,7 +27349,7 @@ loc_08016650:
 	add sp, #8                              @ 08016654
 	pop {r4, r5, r6, pc}                    @ 08016656
 loc_08016658:
-	bl sub_08016578                         @ 08016658
+	bl SD_Init                              @ 08016658
 	cbz r0, loc_0801667c                    @ 0801665c
 	strb.w r5, [sp, #7]                     @ 0801665e
 	ldrb.w r0, [sp, #7]                     @ 08016662
@@ -27375,11 +27375,11 @@ dat_08016684:
 	.word 0x2000e9b4                         @ 08016684
 
 	.thumb_func
-	.global sub_08016688
-	.type sub_08016688, %function
-sub_08016688:
+	.global TM_FATFS_SD_SDIO_disk_status
+	.type TM_FATFS_SD_SDIO_disk_status, %function
+TM_FATFS_SD_SDIO_disk_status:
 	push {r3, lr}                           @ 08016688
-	bl sub_08016638                         @ 0801668a
+	bl SD_Detect                            @ 0801668a
 	cmp r0, #1                              @ 0801668e
 	ittte eq                                @ 08016690
 	ldreq r3, dat_0801669c                  @ 08016692
@@ -27393,14 +27393,14 @@ dat_0801669c:
 	.word 0x20006908                         @ 0801669c
 
 	.thumb_func
-	.global sub_080166a0
-	.type sub_080166a0, %function
-sub_080166a0:
+	.global SD_GetState
+	.type SD_GetState, %function
+SD_GetState:
 	push {lr}                               @ 080166a0
 	sub sp, #0xc                            @ 080166a2
 	movs r3, #0                             @ 080166a4
 	str r3, [sp, #4]                        @ 080166a6
-	bl sub_08016638                         @ 080166a8
+	bl SD_Detect                            @ 080166a8
 	cmp r0, #1                              @ 080166ac
 	beq loc_080166b8                        @ 080166ae
 loc_080166b0:
@@ -27410,7 +27410,7 @@ loc_080166b2:
 	ldr pc, [sp], #4                        @ 080166b4
 loc_080166b8:
 	add r0, sp, #4                          @ 080166b8
-	bl sub_08015d98                         @ 080166ba
+	bl SD_SendStatus_part                   @ 080166ba
 	cmp r0, #0                              @ 080166be
 	bne loc_080166b0                        @ 080166c0
 	ldr r0, [sp, #4]                        @ 080166c2
@@ -27419,11 +27419,11 @@ loc_080166b8:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_080166cc
-	.type sub_080166cc, %function
-sub_080166cc:
+	.global SD_GetStatus
+	.type SD_GetStatus, %function
+SD_GetStatus:
 	push {r3, lr}                           @ 080166cc
-	bl sub_080166a0                         @ 080166ce
+	bl SD_GetState                          @ 080166ce
 	cmp r0, #4                              @ 080166d2
 	beq loc_080166e0                        @ 080166d4
 	cmp r0, #0xff                           @ 080166d6
@@ -27436,9 +27436,9 @@ loc_080166e0:
 	pop {r3, pc}                            @ 080166e2
 
 	.thumb_func
-	.global sub_080166e4
-	.type sub_080166e4, %function
-sub_080166e4:
+	.global SD_GetTransferState
+	.type SD_GetTransferState, %function
+SD_GetTransferState:
 	ldr r3, dat_080166f4                    @ 080166e4
 	ldr r3, [r3, #0x34]                     @ 080166e6
 	tst.w r3, #0x3000                       @ 080166e8
@@ -27452,9 +27452,9 @@ dat_080166f4:
 	.word 0x40012c00                         @ 080166f4
 
 	.thumb_func
-	.global sub_080166f8
-	.type sub_080166f8, %function
-sub_080166f8:
+	.global SD_StopTransfer
+	.type SD_StopTransfer, %function
+SD_StopTransfer:
 	push {r4, r5, r6, lr}                   @ 080166f8
 	ldr r3, dat_08016724                    @ 080166fa
 	ldr r0, dat_08016728                    @ 080166fc
@@ -27471,7 +27471,7 @@ sub_080166f8:
 	bl SDIO_SendCommand                     @ 08016714
 	mov r0, r4                              @ 08016718
 	pop.w {r4, r5, r6, lr}                  @ 0801671a
-	b sub_08015a90                          @ 0801671e
+	b CmdResp1Error                         @ 0801671e
 	.balign 4
 	.global dat_08016724
 dat_08016724:
@@ -27481,9 +27481,9 @@ dat_08016728:
 	.word 0x40012c00                         @ 08016728
 
 	.thumb_func
-	.global sub_0801672c
-	.type sub_0801672c, %function
-sub_0801672c:
+	.global SD_WaitReadOperation
+	.type SD_WaitReadOperation, %function
+SD_WaitReadOperation:
 	push {r4, r5, lr}                       @ 0801672c
 	sub sp, #0xc                            @ 0801672e
 	mov.w r3, #-1                           @ 08016730
@@ -27555,7 +27555,7 @@ loc_080167b2:
 	add sp, #0xc                            @ 080167b2
 	pop {r4, r5, pc}                        @ 080167b4
 loc_080167b6:
-	bl sub_080166f8                         @ 080167b6
+	bl SD_StopTransfer                      @ 080167b6
 	movs r3, #0                             @ 080167ba
 	str r3, [r5, #0x38]                     @ 080167bc
 	ldr r3, [sp, #4]                        @ 080167be
@@ -27575,9 +27575,9 @@ dat_080167d0:
 	.word 0x40012c00                         @ 080167d0
 
 	.thumb_func
-	.global sub_080167d4
-	.type sub_080167d4, %function
-sub_080167d4:
+	.global SD_WaitWriteOperation
+	.type SD_WaitWriteOperation, %function
+SD_WaitWriteOperation:
 	push {r3, r4, r5, r6, r7, lr}           @ 080167d4
 	ldr r5, dat_08016888                    @ 080167d6
 	ldr r3, [r5, #4]                        @ 080167d8
@@ -27644,7 +27644,7 @@ loc_08016854:
 	movs r0, #4                             @ 08016854
 	b loc_08016832                          @ 08016856
 loc_08016858:
-	bl sub_080166f8                         @ 08016858
+	bl SD_StopTransfer                      @ 08016858
 	str r7, [r6, #0x38]                     @ 0801685c
 	cmp r4, #0                              @ 0801685e
 	bne loc_08016832                        @ 08016860
@@ -27652,7 +27652,7 @@ loc_08016858:
 	bne loc_08016832                        @ 08016864
 	b loc_08016854                          @ 08016866
 loc_08016868:
-	bl sub_080166f8                         @ 08016868
+	bl SD_StopTransfer                      @ 08016868
 	str r4, [r6, #0x38]                     @ 0801686c
 	cmp r0, #0                              @ 0801686e
 	bne loc_08016832                        @ 08016870
@@ -27664,7 +27664,7 @@ loc_08016874:
 	mov r0, r4                              @ 0801687a
 	b loc_08016832                          @ 0801687c
 loc_0801687e:
-	bl sub_080166f8                         @ 0801687e
+	bl SD_StopTransfer                      @ 0801687e
 	str r4, [r6, #0x38]                     @ 08016882
 	b loc_08016832                          @ 08016884
 	.balign 4
@@ -27676,9 +27676,9 @@ dat_0801688c:
 	.word 0x40012c00                         @ 0801688c
 
 	.thumb_func
-	.global sub_08016890
-	.type sub_08016890, %function
-sub_08016890:
+	.global SD_Erase
+	.type SD_Erase, %function
+SD_Erase:
 	push.w {r4, r5, r6, r7, r8, lr}         @ 08016890
 	ldr r5, dat_080169c0                    @ 08016894
 	ldr r6, [r5, #0x20]                     @ 08016896
@@ -27704,7 +27704,7 @@ loc_080168ae:
 	adds r4, #2                             @ 080168c2
 	udiv r4, lr, r4                         @ 080168c4
 	str r4, [sp, #0xc]                      @ 080168c8
-	bl sub_0801aa0c                         @ 080168ca
+	bl SDIO_GetResponse                     @ 080168ca
 	tst.w r0, #0x2000000                    @ 080168ce
 	ldm.w sp, {r2, r3}                      @ 080168d2
 	beq loc_080168e0                        @ 080168d6
@@ -27731,7 +27731,7 @@ loc_080168ea:
 	str r2, [r4, #0x10]                     @ 08016900
 	bl SDIO_SendCommand                     @ 08016902
 	mov r0, r5                              @ 08016906
-	bl sub_08015a90                         @ 08016908
+	bl CmdResp1Error                        @ 08016908
 	cmp r0, #0                              @ 0801690c
 	bne loc_080168a8                        @ 0801690e
 	ldr r3, [sp, #0xc]                      @ 08016910
@@ -27743,7 +27743,7 @@ loc_08016914:
 	bhi loc_08016914                        @ 0801691a
 loc_0801691c:
 	add.w r0, sp, #0xb                      @ 0801691c
-	bl sub_0801591c                         @ 08016920
+	bl IsCardProgramming                    @ 08016920
 	cmp r0, #0                              @ 08016924
 	bne loc_080168a8                        @ 08016926
 	ldrb.w r3, [sp, #0xb]                   @ 08016928
@@ -27751,7 +27751,7 @@ loc_0801691c:
 	cmp r3, #1                              @ 0801692e
 	bhi loc_080169bc                        @ 08016930
 	add.w r0, sp, #0xb                      @ 08016932
-	bl sub_0801591c                         @ 08016936
+	bl IsCardProgramming                    @ 08016936
 	mvn r4, #1                              @ 0801693a
 	mov r3, r0                              @ 0801693e
 	b loc_08016956                          @ 08016940
@@ -27760,7 +27760,7 @@ loc_08016942:
 	subs r3, #6                             @ 08016946
 	cmp r3, #1                              @ 08016948
 	bhi loc_080169bc                        @ 0801694a
-	bl sub_0801591c                         @ 0801694c
+	bl IsCardProgramming                    @ 0801694c
 	subs r4, #1                             @ 08016950
 	mov r3, r0                              @ 08016952
 	beq loc_0801695e                        @ 08016954
@@ -27792,7 +27792,7 @@ loc_0801696e:
 	str r6, [r4, #0x10]                     @ 08016988
 	bl SDIO_SendCommand                     @ 0801698a
 	mov r0, r5                              @ 0801698e
-	bl sub_08015a90                         @ 08016990
+	bl CmdResp1Error                        @ 08016990
 	ldr r2, [sp]                            @ 08016994
 	mov r3, r0                              @ 08016996
 	cmp r0, #0                              @ 08016998
@@ -27807,7 +27807,7 @@ loc_0801696e:
 	str r5, [r4, #4]                        @ 080169aa
 	bl SDIO_SendCommand                     @ 080169ac
 	mov r0, r5                              @ 080169b0
-	bl sub_08015a90                         @ 080169b2
+	bl CmdResp1Error                        @ 080169b2
 	cmp r0, #0                              @ 080169b6
 	beq loc_080168ea                        @ 080169b8
 	b loc_080168a8                          @ 080169ba
@@ -27829,25 +27829,25 @@ dat_080169cc:
 	.word 0x0001d4c0                         @ 080169cc
 
 	.thumb_func
-	.global sub_080169d0
-	.type sub_080169d0, %function
-sub_080169d0:
+	.global SD_SendStatus
+	.type SD_SendStatus, %function
+SD_SendStatus:
 	cbz r0, loc_080169d6                    @ 080169d0
-	b sub_08015d98                          @ 080169d2
+	b SD_SendStatus_part                    @ 080169d2
 loc_080169d6:
 	movs r0, #0x26                          @ 080169d6
 	bx lr                                   @ 080169d8
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_080169dc
-	.type sub_080169dc, %function
-sub_080169dc:
+	.global SD_SendSDStatus
+	.type SD_SendSDStatus, %function
+SD_SendSDStatus:
 	push.w {r3, r4, r5, r6, r7, r8, sb, lr} @ 080169dc
 	movs r1, #0                             @ 080169e0
 	mov r6, r0                              @ 080169e2
 	ldr r0, dat_08016b30                    @ 080169e4
-	bl sub_0801aa0c                         @ 080169e6
+	bl SDIO_GetResponse                     @ 080169e6
 	ands r3, r0, #0x2000000                 @ 080169ea
 	beq loc_080169f6                        @ 080169ee
 	movs r0, #0xe                           @ 080169f0
@@ -27866,7 +27866,7 @@ loc_080169f6:
 	str.w r8, [r5, #0x10]                   @ 08016a0c
 	bl SDIO_SendCommand                     @ 08016a10
 	mov r0, r4                              @ 08016a14
-	bl sub_08015a90                         @ 08016a16
+	bl CmdResp1Error                        @ 08016a16
 	mov r3, r0                              @ 08016a1a
 	cbz r0, loc_08016a22                    @ 08016a1c
 	pop.w {r3, r4, r5, r6, r7, r8, sb, pc}  @ 08016a1e
@@ -27883,7 +27883,7 @@ loc_08016a22:
 	str.w r8, [r5, #0x10]                   @ 08016a36
 	bl SDIO_SendCommand                     @ 08016a3a
 	mov r0, r4                              @ 08016a3e
-	bl sub_08015a90                         @ 08016a40
+	bl CmdResp1Error                        @ 08016a40
 	mov r4, r0                              @ 08016a44
 	cbz r0, loc_08016a4c                    @ 08016a46
 loc_08016a48:
@@ -27912,7 +27912,7 @@ loc_08016a4c:
 	str.w sb, [r5, #4]                      @ 08016a7c
 	bl SDIO_SendCommand                     @ 08016a80
 	mov r0, sb                              @ 08016a84
-	bl sub_08015a90                         @ 08016a86
+	bl CmdResp1Error                        @ 08016a86
 	cmp r0, #0                              @ 08016a8a
 	bne loc_08016a48                        @ 08016a8c
 	ldr r4, dat_08016b30                    @ 08016a8e
@@ -28007,14 +28007,14 @@ dat_08016b3c:
 	.word 0x20019708                         @ 08016b3c
 
 	.thumb_func
-	.global sub_08016b40
-	.type sub_08016b40, %function
-sub_08016b40:
+	.global SD_GetCardStatus
+	.type SD_GetCardStatus, %function
+SD_GetCardStatus:
 	push {r3, r4, r5, lr}                   @ 08016b40
 	ldr r5, dat_08016bdc                    @ 08016b42
 	mov r4, r0                              @ 08016b44
 	add.w r0, r5, #0x3c                     @ 08016b46
-	bl sub_080169dc                         @ 08016b4a
+	bl SD_SendSDStatus                      @ 08016b4a
 	cmp r0, #0                              @ 08016b4e
 	bne loc_08016bd8                        @ 08016b50
 	ldrb.w r3, [r5, #0x3c]                  @ 08016b52
@@ -28074,9 +28074,9 @@ dat_08016bdc:
 	.word 0x2000e9b4                         @ 08016bdc
 
 	.thumb_func
-	.global sub_08016be0
-	.type sub_08016be0, %function
-sub_08016be0:
+	.global SD_ProcessIRQSrc
+	.type SD_ProcessIRQSrc, %function
+SD_ProcessIRQSrc:
 	ldr r3, dat_08016bf0                    @ 08016be0
 	ldr r3, [r3, #0x34]                     @ 08016be2
 	tst r3, r0                              @ 08016be4
@@ -28175,9 +28175,9 @@ SDIO_IRQHandler:
 	b.w loc_08016bf4                        @ 08016c98
 
 	.thumb_func
-	.global sub_08016c9c
-	.type sub_08016c9c, %function
-sub_08016c9c:
+	.global SD_ProcessDMAIRQ
+	.type SD_ProcessDMAIRQ, %function
+SD_ProcessDMAIRQ:
 	ldr r3, dat_08016cb4                    @ 08016c9c
 	ldr r2, [r3]                            @ 08016c9e
 	tst.w r2, #0x18000000                   @ 08016ca0
@@ -28198,9 +28198,9 @@ dat_08016cb8:
 	.word 0x2000e9b4                         @ 08016cb8
 
 	.thumb_func
-	.global sub_08016cbc
-	.type sub_08016cbc, %function
-sub_08016cbc:
+	.global convert_from_bytes_to_power_of_two
+	.type convert_from_bytes_to_power_of_two, %function
+convert_from_bytes_to_power_of_two:
 	mov r3, r0                              @ 08016cbc
 	cmp r3, #1                              @ 08016cbe
 	mov.w r0, #0                            @ 08016cc0
@@ -28216,9 +28216,9 @@ loc_08016cd2:
 	bx lr                                   @ 08016cd2
 
 	.thumb_func
-	.global sub_08016cd4
-	.type sub_08016cd4, %function
-sub_08016cd4:
+	.global SD_HighSpeed
+	.type SD_HighSpeed, %function
+SD_HighSpeed:
 	push.w {r4, r5, r6, r7, r8, sb, lr}     @ 08016cd4
 	movs r4, #0                             @ 08016cd8
 	sub sp, #0x4c                           @ 08016cda
@@ -28236,7 +28236,7 @@ sub_08016cd4:
 	str r4, [r3, #0x30]                     @ 08016cf6
 	str r4, [r3, #0x38]                     @ 08016cf8
 	str r4, [r5, #0x2c]                     @ 08016cfa
-	bl sub_08015b84                         @ 08016cfc
+	bl FindSCR                              @ 08016cfc
 	mov r3, r0                              @ 08016d00
 	cbnz r0, loc_08016d0e                   @ 08016d02
 	ldr r2, [sp, #4]                        @ 08016d04
@@ -28260,7 +28260,7 @@ loc_08016d14:
 	str.w r8, [r7, #0x10]                   @ 08016d28
 	bl SDIO_SendCommand                     @ 08016d2c
 	mov r0, r4                              @ 08016d30
-	bl sub_08015a90                         @ 08016d32
+	bl CmdResp1Error                        @ 08016d32
 	mov r4, r0                              @ 08016d36
 	cmp r0, #0                              @ 08016d38
 	bne loc_08016d0e                        @ 08016d3a
@@ -28288,7 +28288,7 @@ loc_08016d14:
 	stm.w r7, {r3, sb}                      @ 08016d6e
 	bl SDIO_SendCommand                     @ 08016d72
 	mov r0, sb                              @ 08016d76
-	bl sub_08015a90                         @ 08016d78
+	bl CmdResp1Error                        @ 08016d78
 	cmp r0, #0                              @ 08016d7c
 	bne loc_08016d0e                        @ 08016d7e
 	add r6, sp, #8                          @ 08016d80
@@ -28390,9 +28390,9 @@ dat_08016e34:
 	.word 0x80ffff01                         @ 08016e34
 
 	.thumb_func
-	.global sub_08016e38
-	.type sub_08016e38, %function
-sub_08016e38:
+	.global SD_LowLevel_DeInit
+	.type SD_LowLevel_DeInit, %function
+SD_LowLevel_DeInit:
 	ldr r3, dat_08016ea0                    @ 08016e38
 	ldr r0, dat_08016ea4                    @ 08016e3a
 	push.w {r4, r5, r6, r7, r8, lr}         @ 08016e3c
@@ -28455,15 +28455,15 @@ dat_08016eb4:
 	.word 0x40020c00                         @ 08016eb4
 
 	.thumb_func
-	.global sub_08016eb8
-	.type sub_08016eb8, %function
-sub_08016eb8:
-	b sub_08016e38                          @ 08016eb8
+	.global SD_DeInit
+	.type SD_DeInit, %function
+SD_DeInit:
+	b SD_LowLevel_DeInit                    @ 08016eb8
 
 	.thumb_func
-	.global sub_08016ebc
-	.type sub_08016ebc, %function
-sub_08016ebc:
+	.global SD_LowLevel_Init
+	.type SD_LowLevel_Init, %function
+SD_LowLevel_Init:
 	push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}@ 08016ebc
 	ldr r0, dat_0801702c                    @ 08016ec0
 	sub sp, #0xc                            @ 08016ec2
@@ -28594,9 +28594,9 @@ dat_08017038:
 	.word 0x40023800                         @ 08017038
 
 	.thumb_func
-	.global sub_0801703c
-	.type sub_0801703c, %function
-sub_0801703c:
+	.global TM_FATFS_SD_SDIO_disk_initialize
+	.type TM_FATFS_SD_SDIO_disk_initialize, %function
+TM_FATFS_SD_SDIO_disk_initialize:
 	push {r4, r5, lr}                       @ 0801703c
 	ldr r3, dat_080170b0                    @ 0801703e
 	ldr r0, dat_080170b4                    @ 08017040
@@ -28622,9 +28622,9 @@ sub_0801703c:
 	strb.w r3, [sp, #4]                     @ 08017078
 	strb.w r4, [sp, #5]                     @ 0801707c
 	bl sub_0801196c                         @ 08017080
-	bl sub_08016e38                         @ 08017084
-	bl sub_08016ebc                         @ 08017088
-	bl sub_08016578                         @ 0801708c
+	bl SD_LowLevel_DeInit                   @ 08017084
+	bl SD_LowLevel_Init                     @ 08017088
+	bl SD_Init                              @ 0801708c
 	ldr r3, dat_080170b8                    @ 08017090
 	ldrb r2, [r3]                           @ 08017092
 	cbz r0, loc_080170a2                    @ 08017094
@@ -28682,9 +28682,9 @@ dat_080170ec:
 	.word 0x40026400                         @ 080170ec
 
 	.thumb_func
-	.global sub_080170f0
-	.type sub_080170f0, %function
-sub_080170f0:
+	.global SD_LowLevel_DMA_TxConfig
+	.type SD_LowLevel_DMA_TxConfig, %function
+SD_LowLevel_DMA_TxConfig:
 	push.w {r4, r5, r6, r7, r8, lr}         @ 080170f0
 	ldr r5, dat_08017180                    @ 080170f4
 	ldr r4, dat_08017184                    @ 080170f6
@@ -28751,9 +28751,9 @@ dat_08017188:
 	.word 0x40012c80                         @ 08017188
 
 	.thumb_func
-	.global sub_0801718c
-	.type sub_0801718c, %function
-sub_0801718c:
+	.global SD_WriteBlock
+	.type SD_WriteBlock, %function
+SD_WriteBlock:
 	push.w {r3, r4, r5, r6, r7, r8, sb, lr} @ 0801718c
 	ldr r6, dat_08017250                    @ 08017190
 	ldr r7, dat_08017254                    @ 08017192
@@ -28770,7 +28770,7 @@ sub_0801718c:
 	mov r1, r5                              @ 080171b0
 	mov r7, r2                              @ 080171b2
 	mov r4, r3                              @ 080171b4
-	bl sub_080170f0                         @ 080171b6
+	bl SD_LowLevel_DMA_TxConfig             @ 080171b6
 	ldr r3, [r6, #8]                        @ 080171ba
 	ldr r2, dat_08017258                    @ 080171bc
 	movs r1, #1                             @ 080171be
@@ -28792,7 +28792,7 @@ loc_080171c6:
 	str.w r8, [r4, #0x10]                   @ 080171e2
 	bl SDIO_SendCommand                     @ 080171e6
 	mov r0, r6                              @ 080171ea
-	bl sub_08015a90                         @ 080171ec
+	bl CmdResp1Error                        @ 080171ec
 	mov r3, r0                              @ 080171f0
 	cbz r0, loc_080171f8                    @ 080171f2
 	pop.w {r3, r4, r5, r6, r7, r8, sb, pc}  @ 080171f4
@@ -28807,7 +28807,7 @@ loc_080171f8:
 	str r6, [r4, #4]                        @ 0801720a
 	bl SDIO_SendCommand                     @ 0801720c
 	mov r0, r6                              @ 08017210
-	bl sub_08015a90                         @ 08017212
+	bl CmdResp1Error                        @ 08017212
 	mov r4, r0                              @ 08017216
 	cbz r0, loc_0801722a                    @ 08017218
 	pop.w {r3, r4, r5, r6, r7, r8, sb, pc}  @ 0801721a
@@ -28850,9 +28850,9 @@ dat_08017260:
 	.word 0x20019708                         @ 08017260
 
 	.thumb_func
-	.global sub_08017264
-	.type sub_08017264, %function
-sub_08017264:
+	.global SD_WriteMultiBlocks
+	.type SD_WriteMultiBlocks, %function
+SD_WriteMultiBlocks:
 	push.w {r4, r5, r6, r7, sb, sl, fp, lr} @ 08017264
 	ldr sl, dat_080173a0                    @ 08017268
 	ldr r4, dat_08017390                    @ 0801726c
@@ -28871,7 +28871,7 @@ sub_08017264:
 	mul r1, r1, r6                          @ 08017292
 	mov sb, r2                              @ 08017296
 	mov r4, r3                              @ 08017298
-	bl sub_080170f0                         @ 0801729a
+	bl SD_LowLevel_DMA_TxConfig             @ 0801729a
 	ldr.w r3, [sl, #8]                      @ 0801729e
 	ldr r2, dat_08017394                    @ 080172a2
 	cmp r3, #2                              @ 080172a4
@@ -28892,7 +28892,7 @@ loc_080172aa:
 	str r7, [r4, #0x10]                     @ 080172c6
 	bl SDIO_SendCommand                     @ 080172c8
 	mov r0, fp                              @ 080172cc
-	bl sub_08015a90                         @ 080172ce
+	bl CmdResp1Error                        @ 080172ce
 	mov r3, r0                              @ 080172d2
 	cbz r0, loc_080172dc                    @ 080172d4
 loc_080172d6:
@@ -28911,7 +28911,7 @@ loc_080172dc:
 	str.w sl, [r4, #4]                      @ 080172f4
 	bl SDIO_SendCommand                     @ 080172f8
 	mov r0, sl                              @ 080172fc
-	bl sub_08015a90                         @ 080172fe
+	bl CmdResp1Error                        @ 080172fe
 	mov r3, r0                              @ 08017302
 	cmp r0, #0                              @ 08017304
 	bne loc_080172d6                        @ 08017306
@@ -28926,7 +28926,7 @@ loc_080172dc:
 	str.w sl, [r4, #4]                      @ 0801731a
 	bl SDIO_SendCommand                     @ 0801731e
 	mov r0, sl                              @ 08017322
-	bl sub_08015a90                         @ 08017324
+	bl CmdResp1Error                        @ 08017324
 	mov r3, r0                              @ 08017328
 	cmp r0, #0                              @ 0801732a
 	bne loc_080172d6                        @ 0801732c
@@ -28940,7 +28940,7 @@ loc_080172dc:
 	str.w sl, [r4, #4]                      @ 08017340
 	bl SDIO_SendCommand                     @ 08017344
 	mov r0, sl                              @ 08017348
-	bl sub_08015a90                         @ 0801734a
+	bl CmdResp1Error                        @ 0801734a
 	mov r4, r0                              @ 0801734e
 	cbz r0, loc_08017364                    @ 08017350
 	pop.w {r4, r5, r6, r7, sb, sl, fp, pc}  @ 08017352
@@ -28985,9 +28985,9 @@ dat_080173a0:
 	.word 0x2000e9b4                         @ 080173a0
 
 	.thumb_func
-	.global sub_080173a4
-	.type sub_080173a4, %function
-sub_080173a4:
+	.global SD_WriteMultiBlocksFIXED
+	.type SD_WriteMultiBlocksFIXED, %function
+SD_WriteMultiBlocksFIXED:
 	push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}@ 080173a4
 	ldr r4, dat_080174dc                    @ 080173a8
 	ldr r7, dat_080174e0                    @ 080173aa
@@ -29024,7 +29024,7 @@ sub_080173a4:
 	bl SDIO_SendCommand                     @ 08017400
 	ldr r2, [sp]                            @ 08017404
 	mov r0, r2                              @ 08017406
-	bl sub_08015a90                         @ 08017408
+	bl CmdResp1Error                        @ 08017408
 	mov r2, r0                              @ 0801740c
 	cbz r0, loc_08017418                    @ 0801740e
 loc_08017410:
@@ -29045,7 +29045,7 @@ loc_08017418:
 	str.w r4, [fp, #4]                      @ 08017432
 	bl SDIO_SendCommand                     @ 08017436
 	mov r0, r4                              @ 0801743a
-	bl sub_08015a90                         @ 0801743c
+	bl CmdResp1Error                        @ 0801743c
 	mov r2, r0                              @ 08017440
 	cmp r0, #0                              @ 08017442
 	bne loc_08017410                        @ 08017444
@@ -29060,7 +29060,7 @@ loc_08017418:
 	str.w r4, [fp, #4]                      @ 0801745e
 	bl SDIO_SendCommand                     @ 08017462
 	mov r0, r4                              @ 08017466
-	bl sub_08015a90                         @ 08017468
+	bl CmdResp1Error                        @ 08017468
 	mov r2, r0                              @ 0801746c
 	cmp r0, #0                              @ 0801746e
 	bne loc_08017410                        @ 08017470
@@ -29074,7 +29074,7 @@ loc_08017418:
 	str.w r7, [fp, #0x10]                   @ 08017488
 	bl SDIO_SendCommand                     @ 0801748c
 	mov r0, r4                              @ 08017490
-	bl sub_08015a90                         @ 08017492
+	bl CmdResp1Error                        @ 08017492
 	mov r4, r0                              @ 08017496
 	cmp r0, #0                              @ 08017498
 	bne loc_08017412                        @ 0801749a
@@ -29101,7 +29101,7 @@ loc_08017418:
 	str r3, [r6, #0x3c]                     @ 080174ce
 	mov r1, r5                              @ 080174d0
 	str r7, [r2]                            @ 080174d2
-	bl sub_080170f0                         @ 080174d4
+	bl SD_LowLevel_DMA_TxConfig             @ 080174d4
 	mov r0, r4                              @ 080174d8
 	b loc_08017412                          @ 080174da
 	.balign 4
@@ -29122,15 +29122,15 @@ dat_080174ec:
 	.word 0x20019680                         @ 080174ec
 
 	.thumb_func
-	.global sub_080174f0
-	.type sub_080174f0, %function
-sub_080174f0:
+	.global TM_FATFS_SD_SDIO_disk_write
+	.type TM_FATFS_SD_SDIO_disk_write, %function
+TM_FATFS_SD_SDIO_disk_write:
 	push {r4, r5, r6, lr}                   @ 080174f0
 	sub.w sp, sp, #0x208                    @ 080174f2
 	mov r5, r0                              @ 080174f6
 	mov r4, r1                              @ 080174f8
 	mov r6, r2                              @ 080174fa
-	bl sub_08016638                         @ 080174fc
+	bl SD_Detect                            @ 080174fc
 	cmp r0, #1                              @ 08017500
 	beq loc_0801750c                        @ 08017502
 	movs r0, #3                             @ 08017504
@@ -29149,7 +29149,7 @@ loc_08017514:
 	mov r1, r4                              @ 08017520
 	movs r2, #1                             @ 08017522
 	add r0, sp, #8                          @ 08017524
-	bl sub_080174f0                         @ 08017526
+	bl TM_FATFS_SD_SDIO_disk_write          @ 08017526
 	add.w r5, r5, #0x200                    @ 0801752a
 	adds r4, #1                             @ 0801752e
 	cmp r0, #0                              @ 08017530
@@ -29165,16 +29165,16 @@ loc_0801753c:
 	mov r2, r4                              @ 08017542
 	mov r0, r5                              @ 08017544
 	str r1, [sp]                            @ 08017546
-	bl sub_080173a4                         @ 08017548
+	bl SD_WriteMultiBlocksFIXED             @ 08017548
 	cbz r0, loc_08017552                    @ 0801754c
 loc_0801754e:
 	movs r0, #1                             @ 0801754e
 	b loc_08017506                          @ 08017550
 loc_08017552:
-	bl sub_080167d4                         @ 08017552
+	bl SD_WaitWriteOperation                @ 08017552
 	mov r4, r0                              @ 08017556
 loc_08017558:
-	bl sub_080166a0                         @ 08017558
+	bl SD_GetState                          @ 08017558
 	cmp r0, #4                              @ 0801755c
 	beq loc_08017566                        @ 0801755e
 	cmp r0, #0xff                           @ 08017560
@@ -29188,9 +29188,9 @@ loc_08017566:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_08017570
-	.type sub_08017570, %function
-sub_08017570:
+	.global SD_LowLevel_DMA_RxConfig
+	.type SD_LowLevel_DMA_RxConfig, %function
+SD_LowLevel_DMA_RxConfig:
 	push {r4, r5, r6, r7, lr}               @ 08017570
 	ldr r5, dat_08017604                    @ 08017572
 	ldr r4, dat_08017608                    @ 08017574
@@ -29259,9 +29259,9 @@ dat_0801760c:
 	.word 0x40012c80                         @ 0801760c
 
 	.thumb_func
-	.global sub_08017610
-	.type sub_08017610, %function
-sub_08017610:
+	.global SD_ReadBlock
+	.type SD_ReadBlock, %function
+SD_ReadBlock:
 	push.w {r3, r4, r5, r6, r7, r8, sb, lr} @ 08017610
 	ldr r6, dat_080176d0                    @ 08017614
 	ldr r7, dat_080176d4                    @ 08017616
@@ -29281,7 +29281,7 @@ sub_08017610:
 	str.w ip, [lr]                          @ 0801763e
 	mov r4, r3                              @ 08017642
 	mov r7, r2                              @ 08017644
-	bl sub_08017570                         @ 08017646
+	bl SD_LowLevel_DMA_RxConfig             @ 08017646
 	ldr r3, [r6, #8]                        @ 0801764a
 	cmp r3, #2                              @ 0801764c
 	beq loc_080176c2                        @ 0801764e
@@ -29300,7 +29300,7 @@ loc_08017650:
 	str.w r8, [r4, #0x10]                   @ 0801766c
 	bl SDIO_SendCommand                     @ 08017670
 	mov r0, r6                              @ 08017674
-	bl sub_08015a90                         @ 08017676
+	bl CmdResp1Error                        @ 08017676
 	mov r6, r0                              @ 0801767a
 	cbz r0, loc_08017682                    @ 0801767c
 	pop.w {r3, r4, r5, r6, r7, r8, sb, pc}  @ 0801767e
@@ -29329,7 +29329,7 @@ loc_08017682:
 	bl SDIO_SendCommand                     @ 080176b4
 	mov r0, r5                              @ 080176b8
 	pop.w {r3, r4, r5, r6, r7, r8, sb, lr}  @ 080176ba
-	b sub_08015a90                          @ 080176be
+	b CmdResp1Error                         @ 080176be
 loc_080176c2:
 	lsrs r7, r7, #9                         @ 080176c2
 	orr.w r7, r7, r4, lsl #23               @ 080176c4
@@ -29353,9 +29353,9 @@ dat_080176e0:
 	.word 0x4225858c                         @ 080176e0
 
 	.thumb_func
-	.global sub_080176e4
-	.type sub_080176e4, %function
-sub_080176e4:
+	.global SD_ReadMultiBlocksFIXED
+	.type SD_ReadMultiBlocksFIXED, %function
+SD_ReadMultiBlocksFIXED:
 	push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}@ 080176e4
 	ldr r1, dat_080177d4                    @ 080176e8
 	ldr lr, dat_080177e4                    @ 080176ea
@@ -29392,7 +29392,7 @@ sub_080176e4:
 	str.w sl, [r4, #0x10]                   @ 08017744
 	bl SDIO_SendCommand                     @ 08017748
 	mov r0, r5                              @ 0801774c
-	bl sub_08015a90                         @ 0801774e
+	bl CmdResp1Error                        @ 0801774e
 	mov r5, r0                              @ 08017752
 	cbz r0, loc_0801775e                    @ 08017754
 loc_08017756:
@@ -29429,7 +29429,7 @@ loc_0801775e:
 	bl SDIO_SendCommand                     @ 0801779c
 	ldr r2, [sp, #8]                        @ 080177a0
 	mov r0, r2                              @ 080177a2
-	bl sub_08015a90                         @ 080177a4
+	bl CmdResp1Error                        @ 080177a4
 	ldr r3, [sp, #0xc]                      @ 080177a8
 	mov r5, r0                              @ 080177aa
 	cmp r0, #0                              @ 080177ac
@@ -29442,7 +29442,7 @@ loc_0801775e:
 	str.w r2, [r8, #0x3c]                   @ 080177c0
 	mov r1, r7                              @ 080177c4
 	str r3, [r4]                            @ 080177c6
-	bl sub_08017570                         @ 080177c8
+	bl SD_LowLevel_DMA_RxConfig             @ 080177c8
 	mov r0, r5                              @ 080177cc
 	add sp, #0x14                           @ 080177ce
 	pop.w {r4, r5, r6, r7, r8, sb, sl, fp, pc}@ 080177d0
@@ -29464,9 +29464,9 @@ dat_080177e4:
 	.word 0x40012c00                         @ 080177e4
 
 	.thumb_func
-	.global sub_080177e8
-	.type sub_080177e8, %function
-sub_080177e8:
+	.global TM_FATFS_SD_SDIO_disk_read
+	.type TM_FATFS_SD_SDIO_disk_read, %function
+TM_FATFS_SD_SDIO_disk_read:
 	ldr r3, dat_08017870                    @ 080177e8
 	ldrb r3, [r3]                           @ 080177ea
 	lsls r3, r3, #0x1f                      @ 080177ec
@@ -29494,7 +29494,7 @@ loc_08017818:
 	mov r1, r4                              @ 0801781a
 	add r0, sp, #8                          @ 0801781c
 	add r4, r2                              @ 0801781e
-	bl sub_080177e8                         @ 08017820
+	bl TM_FATFS_SD_SDIO_disk_read           @ 08017820
 	mov.w r2, #0x200                        @ 08017824
 	add r1, sp, #8                          @ 08017828
 	cmp r0, #0                              @ 0801782a
@@ -29511,17 +29511,17 @@ loc_0801783c:
 	str r2, [sp, #4]                        @ 08017840
 	str r1, [sp]                            @ 08017842
 	mov r2, r4                              @ 08017844
-	bl sub_080176e4                         @ 08017846
+	bl SD_ReadMultiBlocksFIXED              @ 08017846
 	cbz r0, loc_08017854                    @ 0801784a
 loc_0801784c:
 	movs r0, #1                             @ 0801784c
 	add.w sp, sp, #0x208                    @ 0801784e
 	pop {r4, r5, r6, pc}                    @ 08017852
 loc_08017854:
-	bl sub_0801672c                         @ 08017854
+	bl SD_WaitReadOperation                 @ 08017854
 	mov r4, r0                              @ 08017858
 loc_0801785a:
-	bl sub_080166a0                         @ 0801785a
+	bl SD_GetState                          @ 0801785a
 	cmp r0, #4                              @ 0801785e
 	beq loc_08017868                        @ 08017860
 	cmp r0, #0xff                           @ 08017862
@@ -31976,9 +31976,9 @@ SDIO_GetCommandResponse:
 	.byte 0x00, 0xbf
 
 	.thumb_func
-	.global sub_0801aa0c
-	.type sub_0801aa0c, %function
-sub_0801aa0c:
+	.global SDIO_GetResponse
+	.type SDIO_GetResponse, %function
+SDIO_GetResponse:
 	sub sp, #8                              @ 0801aa0c
 	adds r0, #0x14                          @ 0801aa0e
 	add r1, r0                              @ 0801aa10
@@ -42618,11 +42618,11 @@ z80_m4rom:
 	.word 0x00000000                         @ 08024a1c
 	.word 0x40020c10                         @ 08024a20
 	.word 0x0a037a00                         @ 08024a24
-	.word sub_0801703c                       @ 08024a28
-	.word sub_08016688                       @ 08024a2c
-	.word sub_08015de8                       @ 08024a30
-	.word sub_080174f0                       @ 08024a34
-	.word sub_080177e8                       @ 08024a38
+	.word TM_FATFS_SD_SDIO_disk_initialize   @ 08024a28
+	.word TM_FATFS_SD_SDIO_disk_status       @ 08024a2c
+	.word TM_FATFS_SD_SDIO_disk_ioctl        @ 08024a30
+	.word TM_FATFS_SD_SDIO_disk_write        @ 08024a34
+	.word TM_FATFS_SD_SDIO_disk_read         @ 08024a38
 	.word sub_08011d0c                       @ 08024a3c
 	.word sub_08011d1c                       @ 08024a40
 	.word sub_08011d00                       @ 08024a44

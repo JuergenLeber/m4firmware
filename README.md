@@ -86,7 +86,9 @@ order.
   checks it and programs it.
 * **STM32 firmware**: GCC/newlib-nano, the STM32CubeF4 LL drivers (DMA,
   EXTI, GPIO, RCC, RTC, SDMMC, SPI, TIM), the StdPeriph FLASH and NVIC
-  functions, and ST's FatFs R0.12c (long file names on the heap). Two Z80 binaries are
+  functions, ST's FatFs R0.12c (long file names on the heap), and the same
+  Majerle SD card driver as the bootloader, ported to the LL API (see
+  below). Two Z80 binaries are
   embedded. They are extracted to `src/z80_m4rom.bin` (the 16 KB M4 ROM,
   part of `.data`, so it runs from RAM at `0x20002810`) and
   `src/z80_nmirom.bin` (the "M4 Hack Menu"; `/NMIROM.BIN` on the SD card
@@ -257,6 +259,39 @@ Duke's changes on top of it:
   `SD_Init` again after a card has been inserted.
 * The `disk_*` entries are reached through his driver table, not through
   Majerle's `diskio.c`.
+
+### Firmware SD card driver
+
+The firmware (`0x0801591c`–`0x08017874`) uses the same Majerle
+`fatfs_sd_sdio.c` as the bootloader, which Duke ported from StdPeriph to the
+STM32Cube LL API:
+
+* Commands and data go through the LL SDMMC functions
+  `SDIO_SendCommand`, `SDIO_ConfigData`, `SDIO_ReadFIFO` and
+  `SDIO_GetResponse`.
+* `SD_LowLevel_Init`/`SD_LowLevel_DeInit` use `LL_GPIO_Init`, and the DMA
+  setup uses `LL_DMA_Init`/`LL_DMA_DeInit`.
+* StdPeriph's `SDIO_ClockCmd`/`SDIO_DMACmd` survive inlined, as bit-band
+  writes to `0x422580a0` (CLKCR.CLKEN) and `0x4225858c` (DCTRL.DMAEN).
+* A copy of StdPeriph's `DMA_ClearITPendingBit` is still linked.
+
+Its `disk_read`/`disk_write` call `SD_ReadMultiBlocksFIXED`/
+`SD_WriteMultiBlocksFIXED(buff, sector, 512, count)` unconditionally. This
+matches Majerle's revisions from February and March 2015 (f9b13efd25,
+d1e171b8a0, 28c44d65ae). Later revisions call the plain
+`SD_ReadMultiBlocks`/`SD_WriteMultiBlocks` with `sector << 9` instead.
+The FIXED variants send the commands first and set up DMA last. The plain
+ones set up DMA first, which tells the two apart in the image.
+
+Most functions were named by comparing them with the named bootloader
+driver: 20 score 0.90 or more, including `CmdResp1Error`, `disk_ioctl`,
+`disk_status`, `SD_GetState`, `SD_SendStatus` and `SD_Wait*Operation`,
+which all score 1.00. The rest were named by their SD command numbers, DMA
+direction and call graph. `SD_GetCardStatus`, which the bootloader does not
+link, was checked against Majerle's source.
+`CmdResp2Error` and the plain `SD_ReadMultiBlocks` are not present as
+separate functions. Besides FatFs, Duke's code calls `disk_read` directly
+at `0x0800a830` to read up to four raw sectors.
 
 ## How the disassemblers work
 
