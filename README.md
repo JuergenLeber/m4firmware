@@ -220,7 +220,6 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix: …reply before writing…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/patches.s` | the STM32 replies to `WRTE` before it calls `f_write` and answers 0x01 while it writes; before each frame the ESP waits until that ends (see "ESP uploads"). **Update both firmwares together** | STM32: the `bl esp_msg_wrte` at `0x0800d59a` (now `b.w esp_msg_wrte_early`), 176 bytes appended, the header; ESP: the literal at `0x40220e74`, 272 more bytes in `stm_send_sum_patched`, the header |
 | `fix(stm32): …bus request…` | `stm32-firmware/src/m4firm.s` | `bus_read_end`: when the ESP asks, /BUSRQ goes low during the memory read, not after it, so the Z80 doesn't run one unserved machine cycle (see "Firmware bus loop") | 14 bytes at `0x0800e9da` (`b.w bus_read_end`, 5 `nop`), a label at `0x0800e6fe`, 40 bytes appended, the header |
 | `fix(stm32): …short CPC reset…` | `stm32-firmware/src/m4firm.s` | the bus loop resets its ROM state on /RESET low alone, not only when BRST is low too (see "Firmware bus loop") | 2 immediates at `0x0800e7c6` and `0x0800e7ce`, the header CRC |
-| `perf(stm32): …bus loop from RAM…` | `stm32-firmware/src/m4firm.s` | the bus loop runs from RAM at `0x2001fc00` instead of flash (see "Firmware bus loop") | the initial stack pointer at `0x08008200`, the `.data` word at `0x0801f2f0`, 952 bytes appended, the header |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
 
@@ -531,27 +530,18 @@ both tests (`0x0800e7c6`, `0x0800e7ce`) use /RESET alone (`#0x200`). The
 "Bad command" seen while this was found came from the /ROMEN check, so
 this change is a precaution, not a proven fix.
 
-**The bus loop runs from flash.** ROM data must be on D0–D7 before the
-Z80 takes it, and on the 6128s (all with SGS Z80s) the margin is small:
-the /ROMEN experiment above, about 60 ns later, already failed one start
-in ten. Duke recalled timing problems with non-Zilog CPUs. The loop runs
-from flash through the 1 KB ART instruction cache. After a hold, the ESP
-message handler, FatFs and the SD driver have pushed it out of the cache,
-so the first ROM reads after the hold run with flash wait states.
+**Timing margin on the 6128s.** ROM data must be on D0–D7 before the
+Z80 takes it, and on the 6128s (all with SGS Z80s) the margin is small.
+Duke recalled timing problems with non-Zilog CPUs. Two experiments that
+each made the M4 answer a little later both made the 6128 start with
+"Bad command" now and then:
 
-**Changed** (experiment, see "Hand patches"): the loop runs from RAM, as
-Duke already does with the SPI1 handler. `busloop_image` (appended) is
-`cpc_bus_loop` and `bus_read_end` with renamed labels: everything inside
-is PC-relative, and the rest of the firmware is reached only through
-absolute literals (`cpc_bus_loop_ctr`, `m4_command`). `bus_loop_start`
-copies it (904 bytes) to `0x2001fc00` and jumps there. That is the top
-1 KB of SRAM, freed by lowering the initial stack pointer
-(`g_pfnVectors[0]`, was `0x20020000`, which the bootloader loads with
-`msr msp`). The heap ends at the stack pointer (`_sbrk`), so nothing else
-uses that kilobyte. The start-up code calls the loop through the pointer
-at `0x2000111c`. Its `.data` value (flash `0x0801f2f0`, misread by the
-disassembler as `b loc_0801f01e`) now points to `bus_loop_start`. The
-flash copy of the loop stays in place, unused.
+* checking /ROMEN before driving (about 60 ns later, one start in ten);
+* running the bus loop from RAM at the top of SRAM: on the STM32F4,
+  instructions then come over the same bus as the GPIO accesses, which
+  is slower than flash through the ART cache.
+
+Both were reverted.
 
 So ESP interrupts only run while the Z80 is off the bus, and they never
 delay a bus cycle. The Z80 runs no refresh cycles while it is off the bus.
