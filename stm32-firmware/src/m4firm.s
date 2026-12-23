@@ -11789,7 +11789,8 @@ loc_0800e998:
 	strne.w r2, [sb, #0x518]                @ 0800e9b6
 	b loc_0800e7b0                          @ 0800e9ba
 loc_0800e9bc:
-	subs.w r2, r1, ip                       @ 0800e9bc
+	b.w bus_read_romen                      @ 0800e9bc  @ fix: was subs.w r2, r1, ip, see the end of this file
+loc_0800e9c0:                               @ label added for bus_read_romen
 	ittt mi                                 @ 0800e9c0
 	strmi.w r8, [r0, #0x800]                @ 0800e9c2
 	ldrbmi r3, [r1, r5]                     @ 0800e9c6
@@ -42835,3 +42836,23 @@ bus_read_end:
 	tst.w r2, #0x8000
 	bne.w loc_0800e7b0                      @ /BUSRQ high: back to wfe
 	b.w loc_0800e6fe                        @ /BUSRQ low: hold the CPC
+
+	@ Hand patch (README "Firmware bus loop"): serve a ROM read only while
+	@ the CPC's /ROMEN (PB14) is low. The loop decides from its own record
+	@ of the Gate Array and ROM select writes and never looked at /ROMEN, so
+	@ a missed write made it put M4 ROM bytes on the bus during reads of
+	@ screen RAM or of the CPC's own ROMs. The Gate Array pulls /ROMEN low
+	@ for a read from an enabled ROM area. Not with RAMDIS (r8 bit 2,
+	@ cartridge and C_ROMLOW modes), where the M4 also replaces RAM.
+	@ In: r0 = GPIOB, r1 = address (GPIOE IDR), as at 0x0800e9bc.
+	.balign 2
+	.global bus_read_romen
+	.thumb_func
+bus_read_romen:
+	tst.w r8, #4                            @ RAMDIS mode: as before
+	bne 1f
+	ldrh r2, [r0, #0x10]                    @ GPIOB IDR, now
+	tst.w r2, #0x4000                       @ /ROMEN high: not a ROM read
+	bne.w loc_0800e9da                      @ don't drive, wait for /RD high
+1:	subs.w r2, r1, ip                       @ the replaced instruction
+	b.w loc_0800e9c0

@@ -219,6 +219,7 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix(esp): …reply timeout…` | `src/irom0.s`, `src/patches.s` | `stm_send_sum_patched`: 2 s time-based reply timeout instead of 600,000 polls, debug output on resends and slow replies (see "ESP uploads") | the literal at `0x40220e74`, 1040 bytes appended to irom0, the M4 header size and CRC |
 | `fix: …reply before writing…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/patches.s` | the STM32 replies to `WRTE` before it calls `f_write` and answers 0x01 while it writes; before each frame the ESP waits until that ends (see "ESP uploads"). **Update both firmwares together** | STM32: the `bl esp_msg_wrte` at `0x0800d59a` (now `b.w esp_msg_wrte_early`), 176 bytes appended, the header; ESP: the literal at `0x40220e74`, 272 more bytes in `stm_send_sum_patched`, the header |
 | `fix(stm32): …bus request…` | `stm32-firmware/src/m4firm.s` | `bus_read_end`: when the ESP asks, /BUSRQ goes low during the memory read, not after it, so the Z80 doesn't run one unserved machine cycle (see "Firmware bus loop") | 14 bytes at `0x0800e9da` (`b.w bus_read_end`, 5 `nop`), a label at `0x0800e6fe`, 40 bytes appended, the header |
+| `fix(stm32): …/ROMEN…` | `stm32-firmware/src/m4firm.s` | `bus_read_romen`: serve a ROM read only while /ROMEN (PB14) is low (see "Firmware bus loop") | 4 bytes at `0x0800e9bc` (`b.w bus_read_romen`), a label at `0x0800e9c0`, 24 bytes appended, the header |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
 
@@ -504,6 +505,22 @@ checks PA4 while the M4 still drives the data, before T3, and pulls
 /BUSRQ low then. After /RD goes high it releases the data bus and starts
 the hold only if /BUSRQ is low (GPIOB ODR bit 15). A PA4 that rises after
 that check is picked up during the next read, instead of late.
+
+**The loop never looked at /ROMEN.** Whether it answers a read at all
+depends only on its own record of the Gate Array and ROM select writes.
+One missed write, and it puts M4 ROM bytes on the bus while the CPC reads
+screen RAM or its own BASIC ROM. On a 6128 an idle CPC at the BASIC prompt
+showed colour garbage and restarted during web uploads (2.0.8: twice in
+two uploads; with the bus-request fix above: once in four).
+
+**Changed** (experiment, see "Hand patches"): the read path
+(`0x0800e9bc`) jumps to `bus_read_romen` (appended). It reads PB14 again
+and only drives the bus while /ROMEN is low. The Gate Array pulls /ROMEN
+low for a read from an enabled ROM area. With RAMDIS (`r8` bit 2:
+cartridge and `C_ROMLOW` modes) the M4 also replaces RAM, so there it
+behaves as before. The check adds about 10 cycles (60 ns at 168 MHz)
+before the data is driven. If /ROMEN comes later than that, the M4 would
+miss real ROM reads, and the CPC wouldn't start with the M4 ROM.
 
 So ESP interrupts only run while the Z80 is off the bus, and they never
 delay a bus cycle. The Z80 runs no refresh cycles while it is off the bus.
