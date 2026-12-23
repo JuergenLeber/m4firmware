@@ -107,7 +107,7 @@
 0x08009c12  cmd_netbind          # C_NETBIND 0x4338
 0x08009c28  cmd_netrssi          # C_NETRSSI 0x4337
 0x08009c36  cmd_nethostip        # C_NETHOSTIP 0x4336
-0x08009c5e  cmd_netrecv          # C_NETRECV 0x4335: copies from the socket buffer, no ESP request
+0x08009c5e  cmd_netrecv          # C_NETRECV 0x4335: copies from the socket buffer, no ESP request; raced with NDAT (README "Firmware socket buffer"), hand-patched in src to run with interrupts off
 0x08009cf4  cmd_netaccept        # C_NETACCEPT 0x433A
 0x08009d46  cmd_netlisten        # C_NETLISTEN 0x4339
 0x08009d50  cmd_netsend          # C_NETSEND 0x4334

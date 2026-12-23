@@ -139,12 +139,14 @@ Things to know when changing code:
 
 ### Hand patches
 
-The ESP sources carry hand patches, so `make -C esp8266-firmware verify`
-no longer reports "identical". Each patch is one commit, and the comments
+The ESP and STM32 firmware sources carry hand patches, so
+`make -C esp8266-firmware verify` and `make -C stm32-firmware verify` no
+longer report "identical". The bootloader is unchanged. Each patch is one commit, and the comments
 in the code mark it. To get back to the original image, check out
 `src/` from before the commit. To keep naming after a patch, run
 `make disasm` and then re-apply the patch commits with `git cherry-pick`
-or `git show <commit> -- esp8266-firmware/src esp8266-firmware/www | git apply`.
+or `git show <commit> -- esp8266-firmware/src esp8266-firmware/www | git apply`
+(`stm32-firmware/src` for the STM32).
 `make disasm` also rewrites `www/` from the original image. It leaves
 `src/patches.s` alone, so for a commit that adds to that file, apply only
 its `src/irom0.s` part.
@@ -183,6 +185,7 @@ version above 2.0.8 would replace the patched image.
 | `fix(esp): …oversized ROM upload…` | `src/irom0.s`, `src/patches.s`, `Makefile` | an oversized ROM upload leaves ROM mode, so its slot is not marked (see "ESP uploads") | 6 code bytes at `0x4023bfe2`, 12 bytes appended to irom0, the M4 header size and CRC |
 | `fix(esp): …cartridge slot…` | `src/irom0.s` | the cartridge test compares the slot with 48 instead of 38 (see "ESP uploads") | 2 code bytes at `0x4023bfa6`, the M4 header CRC |
 | `fix(esp): …busy-wait…` | `src/irom0.s`, `src/patches.s` | `tcp_recv` gets `sock_recv_nowait`, which hands back what the STM32 can't take instead of waiting (see "ESP request handlers") | 3 bytes of the literal at `0x4023c7cc`, 264 bytes appended to irom0, the M4 header size and CRC |
+| `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 
 New code goes into `src/patches.s`, in section `.irom0.text.patch`, which
 `link.ld` places after the original irom0 code, so nothing else moves.
@@ -517,6 +520,70 @@ wakes a waiter: it ends an `esp_http_get`.
 
 The socket messages come from the ESP's lwIP callbacks, `sock_accept_cb`
 and `sock_recv_cb`.
+
+### Firmware socket buffer
+
+Each of the four sockets (1–4) has a 4 KB linear receive buffer at
+`0x20008960 + (socket − 1) × 0x1000`. Its two counters sit at
+`0x2000c960 + (socket − 1) × 16`:
+
+* `+0x914`: the write position.
+* `+0x918`: the bytes waiting, which also go to the socket's sockinfo
+  entry (+2, 16 bits) in the M4 ROM.
+
+Both always move together. Three handlers use the buffer:
+
+* **`esp_msg_ndat`** (`NDAT`, in the EXTI4 interrupt) checks the sum, then
+  copies `min(len, 0x1000 − position)` bytes to the write position, adds
+  that count to both counters, and replies with it. When the buffer is
+  full, or the sum is wrong, it replies 0. An empty `NDAT` means the peer
+  closed: sockinfo status 3. Nothing is dropped here: the ESP is told what
+  was taken.
+* **`esp_msg_npek`** (`NPEK`) replies `0x1000 − position`.
+* **`cmd_netrecv`** (`C_NETRECV` 0x4335, socket, size) answers
+  `<0> <len lo> <len hi> <data>` in the response buffer:
+  * With more waiting than `size`, it copies `size` bytes. It then moves
+    the rest to the start of the buffer (`memcpy` with overlapping ranges)
+    and subtracts `size` from both counters.
+  * Otherwise, it copies everything waiting and sets both counters to 0.
+
+**`C_NETRECV` raced with `NDAT`.** `cpc_bus_loop` serves the CPC with
+interrupts off. It turns them on only while it holds the CPC: while it
+waits (`wfi`), and around `m4_command`. So the ESP interrupt can't delay a
+bus cycle, but it can interrupt any command, `C_NETRECV` included. An
+`NDAT` in the middle of `cmd_netrecv` does this:
+
+* **During the "everything" case:** the length in the answer is read
+  first, but the copy length and the reset come later. Data that arrives
+  in between is counted, then wiped by the reset: lost. If it arrives
+  before the copy, the copy is longer than the length the CPC sees, so
+  those bytes are lost as well. The copy can then also run past `size`,
+  up to 0x1000 bytes from Z80 `0xE806`, into the M4 ROM's data at
+  `0xF400` and above.
+* **During the "move the rest" case:** the new data lands at the old
+  write position, but the counters are then lowered by `size`. So the CPC
+  next reads `size` bytes of stale data (old data, shifted), and the last
+  `size` bytes of the new data are never read. The counter updates are
+  also read-modify-write, so an `NDAT` between the read and the write is
+  lost from the count.
+
+All of this matches gaps in a fast stream, and it becomes more likely the
+more often the CPC polls while data arrives.
+
+**Fixed** in `src/m4firm.s` (see "Hand patches"). `m4_command`'s `tbh`
+entry for 0x4335 now points to `cmd_netrecv_locked`, appended at the end of
+the image. It does `cpsid i` and jumps to `cmd_netrecv`. The bus loop turns
+interrupts off itself after `m4_command` returns, so nothing turns them
+back on early. Interrupts are now off for one copy of at most 2 KB plus a
+move of at most 4 KB, at most a few hundred microseconds even byte by
+byte, while the CPC is held anyway.
+`NDAT` is then handled right after the command. The ESP waits for its
+reply in any case.
+
+Not changed: a `size` larger than the documented 0x800 still lets the
+"everything" case copy up to 0x1000 bytes into the response buffer. The
+`memcpy` used for the move copies forwards, which works for these
+overlapping ranges (destination below source).
 
 ### ESP request handlers
 

@@ -2792,7 +2792,7 @@ dat_080098f6:
 	.hword (cmd_netconnect-dat_080098f6)/2
 	.hword (cmd_netclose-dat_080098f6)/2
 	.hword (cmd_netsend-dat_080098f6)/2
-	.hword (cmd_netrecv-dat_080098f6)/2
+	.hword (cmd_netrecv_locked-dat_080098f6)/2  @ fix: was cmd_netrecv, see the end of this file
 	.hword (cmd_nethostip-dat_080098f6)/2
 	.hword (cmd_netrssi-dat_080098f6)/2
 	.hword (cmd_netbind-dat_080098f6)/2
@@ -42692,3 +42692,15 @@ z80_m4rom:
 	.word 0xffffffff                         @ 08024b48
 	.word 0xffffffff                         @ 08024b4c
 	.word 0x00000000                         @ 08024b50
+
+	@ Hand patch (README "Firmware socket buffer"): C_NETRECV with interrupts
+	@ off. The bus loop calls m4_command with interrupts on, so EXTI4 ('NDAT',
+	@ esp_msg_ndat) could append to the socket buffer in the middle of
+	@ cmd_netrecv's copy, shift and counter updates. The bus loop turns them
+	@ off again itself after m4_command returns.
+	.balign 2
+	.global cmd_netrecv_locked
+	.thumb_func
+cmd_netrecv_locked:
+	cpsid i
+	b.w cmd_netrecv
