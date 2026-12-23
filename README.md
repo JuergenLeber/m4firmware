@@ -388,6 +388,66 @@ For R0.13b Duke had to adapt the file: R0.13 renamed `_VOLUMES` to
 `FF_VOLUMES` and dropped `_USE_WRITE`/`_USE_IOCTL`. The firmware's table
 has 9 entries.
 
+### Firmware bus loop
+
+**Pins.** From `m4hardware/m4board_v2_5c_schematic.pdf` (STM32F407VG,
+LQFP100):
+
+| port | pins | signal |
+|---|---|---|
+| GPIOE | PE0–PE15 | A0–A15 |
+| GPIOD | PD8–PD15 | D0–D7 |
+| GPIOD | PD0, PD1 | ROMDIS, RAMDIS |
+| GPIOB | PB0, PB1, PB2 | /IORQ, /RD, /WR |
+| GPIOC | PC0, PC1, PC4, PC5 | /MREQ, /M1, /RFSH, /HALT |
+| GPIOC | PC6, PC7 | /INT, /NMI |
+| GPIOB | PB15 | /BUSRQ |
+| GPIOA | PA2 | /BUSAK |
+| GPIOA | PA8 | /WAIT |
+| GPIOB | PB8, PB9, PB11, PB13, PB14 | BRST, /RESET, EXP, RAMRD, /ROMEN |
+| GPIOD | PD6 | CPC clock |
+| GPIOA | PA4–PA7 | ESP HSPI CS (ESP GPIO15), SCK, MISO, MOSI (SPI1) |
+| GPIOD | PD4 | ESP GPIO0 (EXTI4, "frame ready") |
+| GPIOD | PD3, PD5, PD7, PB12 | ESP RESET, GPIO2, CS, CH_PD |
+
+**Serving the bus.** `cpc_bus_loop` (`0x0800e694`) runs with interrupts
+off. It waits with `wfe` and looks at /IORQ, /RD and /WR:
+
+* **Memory read** (`/RD` low, `/IORQ` and `/WR` high): if the address is
+  in the selected lower or upper ROM area, it makes PD8–PD15 and ROMDIS
+  outputs (and RAMDIS in cartridge mode), puts the ROM byte on D0–D7,
+  waits for /RD to go high, and releases them. It doesn't read /ROMEN: it
+  decides from the ROM state it keeps by watching the CPC's writes to the
+  Gate Array (ROM configuration) and to the ROM select port.
+* **I/O write** (`/IORQ` and `/WR` low): it records Gate Array, RAM
+  configuration and ROM select writes, and the bytes sent to the M4's
+  ports. After a write to `0xFC00` it runs the command.
+
+**Holding the CPC.** The loop takes the CPC off the bus with **/BUSRQ**,
+not /WAIT. /WAIT (PA8) isn't used in the loop. It does this in two cases:
+
+1. **While the ESP talks to the STM32**, or while `CHLT` has halted the
+   CPC. The ESP's `stm_send_sum` raises its GPIO15 (PA4) before a frame
+   and lowers it only after the STM32's reply. The loop checks PA4 and the
+   halt flag (`0x10000400` bit 4).
+2. **For each CPC command**, around `m4_command`.
+
+The sequence is the same both times:
+
+1. /BUSRQ (PB15) low, with /IORQ, /RD, /WR (PB0–PB2) preset high.
+2. Wait for /BUSAK (PA2) low.
+3. Drive /IORQ, /RD, /WR and /MREQ (PC0) high and A0–A15 (PE0–PE15)
+   to `0xFFFF`.
+4. `cpsie i`, then either `wfi` until PA4 and the halt flag are low, or
+   call `m4_command`.
+5. `cpsid i`, release PE0–PE15, PB0–PB2 and PC0 to inputs, then /BUSRQ
+   high.
+
+So ESP interrupts only run while the Z80 is off the bus, and they never
+delay a bus cycle. The Z80 runs no refresh cycles while it is off the bus.
+How long that is depends on the traffic: every ESP frame (for example an
+`NDAT` with up to 1460 bytes, plus the STM32's reply) and every command.
+
 ### Firmware CPC commands
 
 The CPC talks to the firmware with the command packets of Duke's M4 ROM.

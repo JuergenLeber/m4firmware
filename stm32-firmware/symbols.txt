@@ -157,7 +157,7 @@
 0x0800ab26  cmd_snaflat          # C_SNAFLAT 0x4317: unpack a compressed SNA
 0x0800ab8e  cmd_netstat          # C_NETSTAT 0x4323
 0x0800aba6  cmd_setnetwork       # C_SETNETWORK 0x4321
-0x0800e694  cpc_bus_loop         # polls the CPC bus GPIOs; calls m4_command after a write to ACKPORT
+0x0800e694  cpc_bus_loop         # polls the CPC bus GPIOs with interrupts off; holds the CPC with /BUSRQ (PB15, /BUSAK PA2) while the ESP's PA4 or the CHLT flag is high and around m4_command (README "Firmware bus loop")
 0x0800e9f4  cpc_bus_loop_ctr     # the same loop entered for C_CTRBOOT (cartridge mode)
 
 # Helpers behind the commands. Names guessed from use.
