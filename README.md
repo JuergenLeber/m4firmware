@@ -220,6 +220,7 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix: …reply before writing…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/patches.s` | the STM32 replies to `WRTE` before it calls `f_write` and answers 0x01 while it writes; before each frame the ESP waits until that ends (see "ESP uploads"). **Update both firmwares together** | STM32: the `bl esp_msg_wrte` at `0x0800d59a` (now `b.w esp_msg_wrte_early`), 176 bytes appended, the header; ESP: the literal at `0x40220e74`, 272 more bytes in `stm_send_sum_patched`, the header |
 | `fix(stm32): …bus request…` | `stm32-firmware/src/m4firm.s` | `bus_read_end`: when the ESP asks, /BUSRQ goes low during the memory read, not after it, so the Z80 doesn't run one unserved machine cycle (see "Firmware bus loop") | 14 bytes at `0x0800e9da` (`b.w bus_read_end`, 5 `nop`), a label at `0x0800e6fe`, 40 bytes appended, the header |
 | `fix(stm32): …short CPC reset…` | `stm32-firmware/src/m4firm.s` | the bus loop resets its ROM state on /RESET low alone, not only when BRST is low too (see "Firmware bus loop") | 2 immediates at `0x0800e7c6` and `0x0800e7ce`, the header CRC |
+| `perf(stm32): …poll the bus…` | `stm32-firmware/src/m4firm.s` | `bus_wait`: the bus loop polls GPIOB instead of sleeping in `wfe` (see "Firmware bus loop") | 4 bytes at `0x0800e7b0` (`b.w bus_wait`), a label at `0x0800e7b4`, 52 bytes appended, the header |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
 
@@ -542,6 +543,17 @@ each made the M4 answer a little later both made the 6128 start with
   is slower than flash through the ART cache.
 
 Both were reverted.
+
+**Changed** (experiment, see "Hand patches"): the loop polls instead of
+sleeping. It slept in `wfe` (`0x0800e7b0`) until an EXTI event on /RD or
+/WR falling. EXTI edge detection and the wake from sleep both come before
+its first instruction. `bus_wait` (appended) reads GPIOB IDR in a tight
+loop instead, and jumps straight to the read path (`0x0800e9bc`) or the
+I/O write path (`0x0800e7d6`) with the address in `r1`. Without the edge,
+it first waits for the cycle it just handled to end (/IORQ, /RD, /WR all
+high), so that one isn't handled twice: an `&FE00` byte or an `&FC00`
+command would be. Anything else, and /RESET low, goes on as in the
+original.
 
 So ESP interrupts only run while the Z80 is off the bus, and they never
 delay a bus cycle. The Z80 runs no refresh cycles while it is off the bus.

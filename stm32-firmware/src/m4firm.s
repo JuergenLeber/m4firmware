@@ -11607,8 +11607,8 @@ loc_0800e7a4:
 	beq loc_0800e7a4                        @ 0800e7ac
 	nop                                     @ 0800e7ae
 loc_0800e7b0:
-	wfe                                     @ 0800e7b0
-	ldrh r2, [r0, #0x10]                    @ 0800e7b2
+	b.w bus_wait                            @ 0800e7b0  @ fix: was wfe; ldrh r2, [r0, #0x10], see the end of this file
+loc_0800e7b4:                               @ label added for bus_wait
 	ldrh.w r1, [r0, #0xc10]                 @ 0800e7b4
 	ands r3, r2, #7                         @ 0800e7b8
 	cmp r3, #5                              @ 0800e7bc
@@ -42835,3 +42835,36 @@ bus_read_end:
 	tst.w r2, #0x8000
 	bne.w loc_0800e7b0                      @ /BUSRQ high: back to wfe
 	b.w loc_0800e6fe                        @ /BUSRQ low: hold the CPC
+
+	@ Hand patch (README "Firmware bus loop"): poll the bus instead of
+	@ sleeping in wfe. The loop slept until an EXTI event on /RD (PB1) or
+	@ /WR (PB2) falling, then read GPIOB. EXTI edge detection and the wake
+	@ from sleep come before the first instruction, and on the 6128s (SGS
+	@ Z80s) the M4's ROM data has little time to spare. Polling GPIOB IDR
+	@ sees /RD low sooner. Without the edge, the cycle just handled must
+	@ first end (/IORQ, /RD, /WR all high) so it isn't handled twice
+	@ (an &FE00 byte or an &FC00 command would be). Then it dispatches like
+	@ the original: 5 = memory read, 2 = I/O write (both with r1 = the
+	@ address, as the original loads it), anything else waits, and /RESET
+	@ (PB9) low goes to the original's reset test. In: r0 = GPIOB.
+	.balign 2
+	.global bus_wait
+	.thumb_func
+bus_wait:
+1:	ldrh r2, [r0, #0x10]                    @ until the last cycle is over
+	and r3, r2, #7
+	cmp r3, #7
+	bne 1b
+2:	ldrh r2, [r0, #0x10]                    @ GPIOB IDR
+	and r3, r2, #7
+	cmp r3, #5
+	beq 3f                                  @ memory read
+	cmp r3, #2
+	beq 4f                                  @ I/O write
+	tst.w r2, #0x200
+	bne 2b                                  @ /RESET high: keep polling
+	b.w loc_0800e7b4                        @ /RESET low: the original's reset test
+3:	ldrh.w r1, [r0, #0xc10]                 @ address (GPIOE IDR)
+	b.w loc_0800e9bc                        @ straight to the read path
+4:	ldrh.w r1, [r0, #0xc10]
+	b.w loc_0800e7d6                        @ straight to the I/O write path
