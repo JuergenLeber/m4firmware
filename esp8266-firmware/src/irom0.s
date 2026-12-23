@@ -34554,7 +34554,8 @@ dat_40220e70:
 	.align 4
 	.global dat_40220e74
 dat_40220e74:
-	.word stm_send_sum                      # 40220e74
+	# fix: time-based reply timeout and debug output (src/patches.s); was stm_send_sum
+	.word stm_send_sum_patched              # 40220e74
 
 	.align 4
 	.global stm_file_write

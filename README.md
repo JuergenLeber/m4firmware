@@ -215,6 +215,7 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix(esp): …cartridge slot…` | `src/irom0.s` | the cartridge test compares the slot with 48 instead of 38 (see "ESP uploads") | 2 code bytes at `0x4023bfa6`, the M4 header CRC |
 | `fix(esp): …busy-wait…` | `src/irom0.s`, `src/patches.s` | `tcp_recv` gets `sock_recv_nowait`, which hands back what the STM32 can't take instead of waiting (see "ESP request handlers") | 3 bytes of the literal at `0x4023c7cc`, 264 bytes appended to irom0, the M4 header size and CRC |
 | `fix(esp): …summer time…` | `src/irom0.s`, `src/patches.s` | `tm_eu_dst` switches at 01:00 UTC in every time zone (see "ESP web interface", time) | 2 instructions at `0x4023d32b` and `0x4023d360`, 28 bytes appended to irom0, the M4 header size and CRC |
+| `fix(esp): …reply timeout…` | `src/irom0.s`, `src/patches.s` | `stm_send_sum_patched`: 2 s time-based reply timeout instead of 600,000 polls, debug output on resends and slow replies (see "ESP uploads") | the literal at `0x40220e74`, 1040 bytes appended to irom0, the M4 header size and CRC |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
 
@@ -980,6 +981,50 @@ Some details of the ROM upload:
 
   **Fixed** in `src/irom0.s` (see "Hand patches"): the test now compares
   with 48, so every cartridge upload goes to `/CARTIMG.BIN`.
+
+**Writing to the SD card.** `stm_file_write` sends the data in `WRTE`
+messages of up to 1460 bytes and ignores the byte count in each reply.
+There is no free-space check and no delay loop. The STM32 calls `f_write`
+in its EXTI4 handler and replies when it is done (`esp_msg_wrte`). So the
+ESP waits for one SD write per chunk, usually a few milliseconds. The CPC
+stays held for the whole message (see "Firmware bus loop").
+
+The wait is in `stm_send_sum`, which every ESP message to the STM32 uses.
+After the frame, it polls the STM32 for the 0x55 that starts the reply.
+The original gave up after 600,000 polls, roughly 0.3–0.6 s at the 40 MHz
+HSPI clock (`SPI_CLOCK` = 0x1040). It then read garbage as the reply, saw
+the wrong tag, and sent the whole frame again, forever. One slow SD write
+can take that long: the SD specification allows up to 250 ms per block,
+and one chunk can need several blocks plus FAT updates. Then the chunk
+could be written twice, or the next frame could start while the STM32
+was still handling the last one.
+
+**Changed** in `src/patches.s` (see "Hand patches"): the literal at
+`0x40220e74`, through which all callers reach `stm_send_sum`, now points to
+`stm_send_sum_patched`. It's a copy of the IRAM original, which stays
+unused, with these changes:
+
+* The poll gives up after **2 s**, measured on the 1 MHz WDEV timer
+  (`0x3ff20c00`) instead of by counting polls. That's well below the
+  hardware watchdog's ~6 s.
+* Before it resends, it prints why, on the ESP's UART0 (115200 baud,
+  `uart_div_modify(0, 694)`; test points TP1/TP2):
+  * `stm_send_sum: WRTE no reply after <us> us (<polls> polls), resending`
+  * `stm_send_sum: WRTE wrong reply tag <hex> after <us> us, resending`
+    (a reply that arrived but didn't match, for example `ffffffff` after a
+    bad checksum)
+* Any reply that took 100 ms or more is printed:
+  `stm_send_sum: WRTE reply after <us> us`.
+
+The original's 0.3–0.6 s is an estimate. The poll count in the "no reply"
+line gives the real rate. Calls into IRAM (`spi_xfer`, the ROM's
+`gpio_output_set` and `ets_delay_us`) go through literals, since `call0`
+can't reach them from flash. All callers already run from flash, so the
+flash cache is always on when it runs.
+
+This doesn't make the write itself asynchronous: the ESP still waits for
+each SD write. Freeing it would need the STM32 to reply before writing,
+which changes how the two take turns on the SPI link.
 
 **Removing a ROM** is not a POST. The page links to
 `roms.shtml?rmsl=N`, and `fs_open` notices the parameter. It writes

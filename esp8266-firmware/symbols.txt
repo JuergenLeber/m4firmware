@@ -13,7 +13,7 @@
 
 # Messages to the STM32 (see README "Firmware ESP messages"); names guessed.
 # Each sender sits right after the literal pool that holds its tag.
-0x401075e4  stm_send_sum                         # (tag, len, data, ...): stm_send plus a 16-bit byte sum, checked by the STM32 (HDAT NDAT NPEK WRTE)
+0x401075e4  stm_send_sum                         # (tag, len, data, ...): stm_send plus a 16-bit byte sum, checked by the STM32 (HDAT NDAT NPEK WRTE); resends after 600000 polls without a reply (replaced by stm_send_sum_patched in src/patches.s)
 0x40220cc0  stm_send_version                     # 'EVER' 08 00 02 00 (v2.0.8)
 0x40220d24  stm_send_config                      # 'SAVC': the 196-byte network config, through fn_401072cc
 0x40220d4c  stm_file_open                        # 'OPEN': web file transfer
