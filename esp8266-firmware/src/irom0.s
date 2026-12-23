@@ -43668,7 +43668,8 @@ loc_4023d2f3:
 	l32i.n a3, a12, 0                       # 4023d324
 	addx4 a2, a2, a4                        # 4023d326
 	add.n a2, a2, a3                        # 4023d329
-	l32r a3, dat_4023d2cc                   # 4023d32b
+	# fix: switch at 01:00 UTC whatever the time zone (src/patches.s); was l32r a3, dat_4023d2cc (7199)
+	call0 dst_switch_secs                   # 4023d32b
 	blt a3, a2, loc_4023d366                # 4023d32e
 	j loc_4023d379                          # 4023d331
 	.global loc_4023d334
@@ -43690,7 +43691,8 @@ loc_4023d334:
 	l32i.n a3, a12, 0                       # 4023d359
 	addx4 a2, a2, a4                        # 4023d35b
 	add.n a2, a2, a3                        # 4023d35e
-	l32r a3, dat_4023d2d0                   # 4023d360
+	# fix: switch at 01:00 UTC whatever the time zone (src/patches.s); was l32r a3, dat_4023d2d0 (3599)
+	call0 dst_switch_secs                   # 4023d360
 	blt a3, a2, loc_4023d379                # 4023d363
 	.global loc_4023d366
 loc_4023d366:

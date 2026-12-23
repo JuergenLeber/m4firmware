@@ -147,3 +147,29 @@ sock_recv_nowait:                           # (arg, pcb, p, err)
 	l32i a15, a1, 28
 	addi a1, a1, 48
 	ret.n
+
+# Summer time switch in tm_eu_dst. The EU switches at 01:00 UTC on the last
+# Sundays of March and October. tm_eu_dst runs on local standard time (UTC
+# plus the time zone in hours, config +136), and compared the seconds of
+# that Sunday with fixed values: 7199 in March (right for UTC+1 only) and
+# 3599 in October (right for UTC+0 only). So in Germany summer time ended
+# an hour early, and in the UK it started an hour late. Both loads now call
+# dst_switch_secs instead, which returns the last second before the switch
+# in local standard time: (1 + tz) * 3600 - 1. Uses a3 and a4 only; a0 is
+# saved by tm_eu_dst.
+	.align 4
+lit_config:
+	.word 0x3ffefd58                        # network config (tz at +136)
+
+	.align 4
+	.global dst_switch_secs
+	.type dst_switch_secs, @function
+dst_switch_secs:
+	l32r a3, lit_config
+	l32i a3, a3, 136                        # time zone, hours
+	addi.n a3, a3, 1                        # 01:00 UTC in local hours
+	movi a4, 225
+	slli a4, a4, 4                          # 3600
+	mull a3, a3, a4
+	addi.n a3, a3, -1
+	ret.n

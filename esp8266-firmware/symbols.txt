@@ -9,7 +9,7 @@
 0x40107524  stm_send                             # (tag, len, data): sends the 4-byte tag, 16-bit length, then the bytes
 0x40220cfc  stm_send_time                        # stm_send("TIME", 36, its own stack): see README, the time arrives by accident
 0x4023d07c  ntp_recv_cb                          # espconn recv callback of the 48-byte NTP request: gmtime(transmit time - 2208988800) into ntp_tm (0x3fff0a08), + time zone hours (config +136), tm_eu_dst, os_printf, stm_send_time
-0x4023d2d8  tm_eu_dst                            # (tm): EU summer time; +1 hour and tm_isdst = 1 from the last Sunday of March 02:00 to the last Sunday of October 01:00 (should be 02:00), local standard time
+0x4023d2d8  tm_eu_dst                            # (tm): EU summer time; +1 hour and tm_isdst = 1 on the last Sundays of March and October; original switched at 02:00 (March) and 01:00 (October) local standard time instead of 01:00 UTC (hand-patched in src: dst_switch_secs)
 
 # Messages to the STM32 (see README "Firmware ESP messages"); names guessed.
 # Each sender sits right after the literal pool that holds its tag.

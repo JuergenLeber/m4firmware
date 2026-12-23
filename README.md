@@ -214,6 +214,7 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix(esp): …oversized ROM upload…` | `src/irom0.s`, `src/patches.s`, `Makefile` | an oversized ROM upload leaves ROM mode, so its slot is not marked (see "ESP uploads") | 6 code bytes at `0x4023bfe2`, 12 bytes appended to irom0, the M4 header size and CRC |
 | `fix(esp): …cartridge slot…` | `src/irom0.s` | the cartridge test compares the slot with 48 instead of 38 (see "ESP uploads") | 2 code bytes at `0x4023bfa6`, the M4 header CRC |
 | `fix(esp): …busy-wait…` | `src/irom0.s`, `src/patches.s` | `tcp_recv` gets `sock_recv_nowait`, which hands back what the STM32 can't take instead of waiting (see "ESP request handlers") | 3 bytes of the literal at `0x4023c7cc`, 264 bytes appended to irom0, the M4 header size and CRC |
+| `fix(esp): …summer time…` | `src/irom0.s`, `src/patches.s` | `tm_eu_dst` switches at 01:00 UTC in every time zone (see "ESP web interface", time) | 2 instructions at `0x4023d32b` and `0x4023d360`, 28 bytes appended to irom0, the M4 header size and CRC |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
 
@@ -874,11 +875,23 @@ Some details of the tags:
   names are shifted by that many slots until the counter wraps again.
 * **Time:** `ntp_recv_cb` turns the NTP time into a `struct tm` with
   `gmtime` and adds the time zone hours. `tm_eu_dst` (`0x4023d2d8`) then
-  applies EU summer time, whatever the time zone: one hour more from the
-  last Sunday of March at 02:00 to the last Sunday of October at 01:00,
-  in local standard time. The end should be 02:00 (03:00 summer time), so
-  in the hour before the change, the clock is an hour behind. `ssi_time`
-  and `stm_send_time`, which sets the STM32's RTC, both show this time.
+  applies EU summer time, whatever the time zone. It adds one hour from
+  the last Sunday of March to the last Sunday of October. On those Sundays
+  it compares the seconds of the day, in local standard time, with fixed
+  values: 7199 in March and 3599 in October. So the original started summer
+  time at 02:00 and ended it at 01:00 local standard time. The EU switches
+  at 01:00 UTC, which is 02:00 in Germany (UTC+1) and 01:00 in the UK. So in
+  Germany summer time ended an hour early, and in the UK it started an hour
+  late. `ssi_time` and `stm_send_time`, which sets the STM32's RTC, both
+  show this time.
+
+  **Fixed** in `src/patches.s` (see "Hand patches"). The two `l32r` loads
+  of those values (`0x4023d32b`, `0x4023d360`) became `call0
+  dst_switch_secs`. It returns the last second before 01:00 UTC in local
+  standard time, `(1 + tz) × 3600 − 1`, with `tz` from config +136. The
+  date test still uses the local date, which is the same as the UTC date
+  at 01:00 UTC for all European time zones. Outside Europe the EU rule is
+  still applied, as before.
 * **No length checks:** `ssi_handler` ignores the buffer length it is
   given and uses `ets_sprintf`. The longest values (the 63-character
   password and the `meta` lines with a 31-character name) fit in lwIP's
