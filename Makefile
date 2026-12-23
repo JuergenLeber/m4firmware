@@ -1,8 +1,18 @@
 # M4 board firmware - top level
 SUBDIRS := stm32-bootloader stm32-firmware esp8266-firmware
+VERSION ?= 3.0.0
+DIST    := dist/cpc
 
 all verify clean disasm:
 	@for d in $(SUBDIRS); do $(MAKE) -C $$d $@ || exit 1; done
+
+# files for the online upgrade (C_UPGRADE), to serve as http://<host>/cpc/
+dist:
+	$(MAKE) -C stm32-firmware VERSION=$(VERSION)
+	$(MAKE) -C esp8266-firmware VERSION=$(VERSION)
+	mkdir -p $(DIST)
+	cp stm32-firmware/build/M4FIRM.BIN esp8266-firmware/build/ESPFIRM.BIN $(DIST)/
+	python3 tools/versionbin.py --m4 $(VERSION) --esp $(VERSION) -o $(DIST)/version.bin
 
 # regenerate the generated name lists (downloads pinned SDKs/libraries into .sdk/)
 symbols:
@@ -14,4 +24,4 @@ symbols:
 venv:
 	python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
-.PHONY: all verify clean disasm symbols venv
+.PHONY: all verify clean disasm symbols venv dist

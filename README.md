@@ -199,9 +199,13 @@ at `0x0800a214`, `0x0800b7e8`, `0x0800b7f0` and `0x0800bbdc` to them.
 
 For the upgrade to work, `http://leber.dev/cpc/version.bin`,
 `/cpc/M4FIRM.BIN` and `/cpc/ESPFIRM.BIN` must be served over plain HTTP,
-with status 200 and no redirect to HTTPS. A `version.bin` for 3.0.0 is
-`00 00 03 00 00 00 03 00`. Until those files exist, `C_UPGRADE` fails, but
-nothing else depends on them.
+with status 200 and no redirect to HTTPS. Until those files exist,
+`C_UPGRADE` fails, but nothing else depends on them.
+
+`make dist` (top level, `VERSION=3.0.0` by default) builds both firmwares
+with that version and writes the three files to `dist/cpc/`, ready to
+upload as `/cpc/`. `tools/versionbin.py` writes `version.bin`. For 3.0.0
+that is `00 00 03 00 00 00 03 00`.
 
 | commit | file | change | bytes that differ from the original |
 |---|---|---|---|
