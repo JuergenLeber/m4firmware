@@ -1,0 +1,318 @@
+// Access to the M4's web server, using only what the old web interface
+// uses: the five CGIs, the .shtml pages (read for their current values),
+// /sd/m4/dir.txt and the two POST upload handlers. See the README section
+// "ESP web interface" for what each one does on the ESP and the STM32.
+//
+// Everything that reaches the STM32 (ROM page, file list, uploads) holds
+// the CPC while it runs, so nothing here polls on its own.
+
+export class HttpError extends Error {
+  constructor(public status: number, url: string) {
+    super(`${url}: HTTP ${status}`);
+  }
+}
+
+async function get(url: string): Promise<string> {
+  const r = await fetch(url, { cache: 'no-store' });
+  if (!r.ok) throw new HttpError(r.status, url);
+  return r.text();
+}
+
+/** Query string with %20 for spaces, as the old pages' links send it. */
+function query(params: Record<string, string>): string {
+  return Object.entries(params)
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+    .join('&');
+}
+
+export type CgiName = 'config' | 'checkbox' | 'checkbox2' | 'checkbox3' | 'checkbox4';
+
+export interface CgiResult {
+  /** The page the CGI answered with. */
+  html: string;
+  /** The answer was restart.shtml, whose SSI tag resets the M4. */
+  restarting: boolean;
+}
+
+/** One CGI call. The old forms send one setting per request; so does this. */
+export async function cgi(name: CgiName, params: Record<string, string>): Promise<CgiResult> {
+  const html = await get(`/${name}.cgi?${query(params)}`);
+  return { html, restarting: /<title>\s*Restarting/i.test(html) };
+}
+
+function parse(html: string): Document {
+  return new DOMParser().parseFromString(html, 'text/html');
+}
+
+function inputValue(doc: Document, name: string): string {
+  return doc.querySelector<HTMLInputElement>(`input[name="${name}"]`)?.getAttribute('value') ?? '';
+}
+
+function inputChecked(doc: Document, name: string): boolean {
+  return doc.querySelector<HTMLInputElement>(`input[name="${name}"]`)?.hasAttribute('checked') ?? false;
+}
+
+/** The text of the cell after the one labelled `label` in a table row. */
+function rowText(doc: Document, label: string): string {
+  for (const tr of doc.querySelectorAll('tr')) {
+    const cells = tr.querySelectorAll('td');
+    if (cells.length >= 2 && cells[0].textContent?.trim() === label) return cells[1].textContent?.trim() ?? '';
+  }
+  return '';
+}
+
+// ---- settings.shtml ---------------------------------------------------------
+
+export interface Settings {
+  time: string;
+  zone: string;
+  ntp: string;
+  name: string;
+  ssid: string;
+  password: string;
+  dhcp: boolean;
+  ip: string;
+  netmask: string;
+  gateway: string;
+  dns1: string;
+  dns2: string;
+  mac: string;
+  version: string;
+}
+
+export function parseSettings(html: string): Settings {
+  const d = parse(html);
+  return {
+    time: rowText(d, 'Time/Date'),
+    zone: inputValue(d, 'zone'),
+    ntp: inputValue(d, 'ntp'),
+    name: inputValue(d, 'navn'),
+    ssid: inputValue(d, 'ssid'),
+    password: inputValue(d, 'pw'),
+    dhcp: inputChecked(d, 'dhcp'),
+    ip: inputValue(d, 'ip'),
+    netmask: inputValue(d, 'nm'),
+    gateway: inputValue(d, 'gw'),
+    dns1: inputValue(d, 'dns1'),
+    dns2: inputValue(d, 'dns2'),
+    mac: rowText(d, 'MAC address'),
+    version: rowText(d, 'Version'),
+  };
+}
+
+/** Reads settings.shtml. Its time tag also starts a new NTP request on the ESP. */
+export async function loadSettings(): Promise<Settings> {
+  return parseSettings(await get('/settings.shtml'));
+}
+
+// ---- roms.shtml -------------------------------------------------------------
+
+export interface RomConfig {
+  m4Enabled: boolean;
+  m4Slot: string;
+  romboardStart: string;
+  lowerEnabled: boolean;
+  lowerSlot: string;
+  only16: boolean;
+  /** Slot names 0-31, '' for an empty slot. */
+  slots: string[];
+}
+
+export function parseRoms(html: string): RomConfig {
+  const d = parse(html);
+  const slots: string[] = Array(32).fill('');
+  for (const tr of d.querySelectorAll('tr')) {
+    const cells = tr.querySelectorAll('td');
+    const m = cells[0]?.textContent?.trim().match(/^Rom slot (\d+)$/);
+    if (m && cells.length >= 2) slots[Number(m[1])] = cells[1].textContent?.trim() ?? '';
+  }
+  return {
+    m4Enabled: inputChecked(d, 'm4en'),
+    m4Slot: inputValue(d, 'm4'),
+    romboardStart: inputValue(d, 'm4rb'),
+    lowerEnabled: inputChecked(d, 'lwen'),
+    lowerSlot: inputValue(d, 'lwsl'),
+    only16: inputChecked(d, 'rs16'),
+    slots,
+  };
+}
+
+/**
+ * Reads roms.shtml: the ROM config and all 32 slot names, each from the
+ * STM32. The ESP counts the name tags itself, so a load must not be
+ * aborted halfway, or the names come out shifted until the counter wraps.
+ */
+export async function loadRoms(): Promise<RomConfig> {
+  return parseRoms(await get('/roms.shtml'));
+}
+
+/** ROM config CGIs answer with roms.shtml, which already has the new state. */
+export async function setRomOption(
+  option: 'm4en' | 'lwen' | 'rs16' | 'm4' | 'm4rb' | 'lwsl',
+  value: boolean | string,
+): Promise<RomConfig> {
+  const checkbox = { m4en: 'checkbox2', lwen: 'checkbox3', rs16: 'checkbox4' } as const;
+  let r: CgiResult;
+  if (option in checkbox) {
+    // A checkbox CGI sets its flag to 1 for "on" and to 0 when the parameter is missing.
+    r = await cgi(checkbox[option as keyof typeof checkbox], value ? { [option]: 'on' } : {});
+  } else {
+    r = await cgi('config', { [option]: String(value) });
+  }
+  return parseRoms(r.html);
+}
+
+/** Marks a slot as removed; the ESP handles roms.shtml?rmsl=N in fs_open. */
+export async function removeRom(slot: number): Promise<RomConfig> {
+  return parseRoms(await get(`/roms.shtml?rmsl=${slot}`));
+}
+
+// ---- files ------------------------------------------------------------------
+
+export interface DirEntry {
+  name: string;
+  isDir: boolean;
+  /** A .dsk or .cpr image, which the M4 lists like a folder. */
+  isImage: boolean;
+  size: string;
+}
+
+export interface Listing {
+  /** Current folder as the STM32 reports it, always ending in '/'. */
+  dir: string;
+  entries: DirEntry[];
+}
+
+const imageRe = /\.(dsk|cpr)$/i;
+
+export function parseDir(text: string): Listing {
+  const lines = text.split('\n').map((l) => l.replace(/\r$/, ''));
+  const dir = lines.shift() || '/';
+  const entries: DirEntry[] = [];
+  for (const line of lines) {
+    if (!line) continue;
+    const parts = line.split(',');
+    // name,type,size with type 0 = folder, 1 = file; a name may contain commas
+    const name = parts.length >= 3 ? parts.slice(0, -2).join(',') : parts[0];
+    const type = parts.length >= 3 ? parts[parts.length - 2] : parts[1];
+    const size = parts.length >= 3 ? parts[parts.length - 1] : '';
+    const isDir = type === '0';
+    entries.push({ name, isDir, isImage: !isDir && imageRe.test(name), size: isDir ? '' : size });
+  }
+  const rank = (e: DirEntry) => (e.isDir ? 0 : e.isImage ? 1 : 2);
+  entries.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  return { dir: dir.endsWith('/') ? dir : dir + '/', entries };
+}
+
+/** True while the listing shows the inside of a disc or cartridge image. */
+export function insideImage(dir: string): boolean {
+  return /\.(dsk|cpr)\/$/i.test(dir);
+}
+
+/** The folder path the CGIs expect: no trailing slash ('' for the root). */
+export function cgiPath(dir: string): string {
+  return dir.replace(/\/$/, '');
+}
+
+export function parentDir(dir: string): string {
+  const d = cgiPath(dir);
+  return d.slice(0, d.lastIndexOf('/') + 1) || '/';
+}
+
+/** Reads the listing the STM32 last wrote; asks for one if there is none. */
+export async function loadDir(): Promise<Listing> {
+  try {
+    return parseDir(await get('/sd/m4/dir.txt'));
+  } catch {
+    return listDir('/');
+  }
+}
+
+/** Has the STM32 list `dir` into /m4/dir.txt (config.cgi?ls=), then reads it. */
+export async function listDir(dir: string): Promise<Listing> {
+  await cgi('config', { ls: cgiPath(dir) });
+  return parseDir(await get('/sd/m4/dir.txt'));
+}
+
+export const deletePath = (path: string) => cgi('config', { rm: path });
+export const makeDir = (path: string) => cgi('config', { mkdir: path });
+/** Runs a file on the CPC (the ESP then resets the CPC). */
+export const runFile = (path: string) => cgi('config', { run2: path });
+/** Sets the CPC's current folder. */
+export const cdOnCpc = (dir: string) => cgi('config', { cd: cgiPath(dir) });
+
+/** Download link: the ESP serves /sd/... from the SD card through the STM32. */
+export function downloadUrl(path: string): string {
+  return '/sd' + path.split('/').map(encodeURIComponent).join('/');
+}
+
+// ---- uploads ----------------------------------------------------------------
+
+export type Progress = (sent: number, total: number) => void;
+
+function post(url: string, form: FormData, onProgress?: Progress): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    xhr.upload.onprogress = (e) => onProgress?.(e.loaded, e.total);
+    xhr.onload = () => (xhr.status < 400 ? resolve(xhr.responseText) : reject(new HttpError(xhr.status, url)));
+    xhr.onerror = () => reject(new Error(`${url}: upload failed`));
+    xhr.send(form);
+  });
+}
+
+/**
+ * Uploads one file to `path` on the SD card (created or overwritten). The
+ * ESP takes the target from the part's filename. It answers with the page
+ * at the POST's URI, so this posts to the small upload.html, not to "/".
+ */
+export async function uploadFile(file: File, path: string, onProgress?: Progress): Promise<void> {
+  const form = new FormData();
+  form.append('file', file, path);
+  await post('/upload.html', form, onProgress);
+}
+
+/**
+ * Uploads a ROM into slot 0-31 (flashed at the next M4 start), or a
+ * cartridge with slot 48. A URI starting with /roms.shtml puts the ESP in
+ * ROM mode; the fields go in the old form's order.
+ */
+export async function uploadRom(file: File, slot: number, name: string, onProgress?: Progress): Promise<RomConfig> {
+  const form = new FormData();
+  form.append('slotnum', String(slot));
+  if (slot !== 48) form.append('slotname', name);
+  form.append('uploadedfile', file, file.name);
+  return parseRoms(await post('/roms.shtml', form, onProgress));
+}
+
+// ---- control ----------------------------------------------------------------
+
+/** The control buttons; the values are the old buttons' labels. */
+export const control = {
+  m4Reset: () => cgi('config', { mres: 'M4 Reset' }),
+  cpcReset: () => cgi('config', { cres: 'CPC Reset' }),
+  cpcPause: () => cgi('config', { chlt: 'CPC Pause' }),
+  hackMenu: () => cgi('config', { cnmi: 'Hack Menu' }),
+  startCart: () => cgi('config', { cctr: 'Start Cart' }),
+  run: (cmd: string) => cgi('config', { run: cmd }),
+  cd: (dir: string) => cgi('config', { cd2: dir }),
+};
+
+/** Waits until the M4 answers again after a reset. */
+export async function waitForBoard(timeoutMs = 60000): Promise<boolean> {
+  const end = Date.now() + timeoutMs;
+  await new Promise((r) => setTimeout(r, 3000));
+  while (Date.now() < end) {
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 2500);
+      const r = await fetch('/upload.html', { cache: 'no-store', signal: ctl.signal });
+      clearTimeout(t);
+      if (r.ok) return true;
+    } catch {
+      /* not back yet */
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  return false;
+}

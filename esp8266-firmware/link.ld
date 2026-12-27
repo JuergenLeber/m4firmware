@@ -23,6 +23,8 @@ SECTIONS
   {
     KEEP(*(.irom0.text))      /* disassembled original, must stay first */
     *(.irom0.text.*)          /* new code */
+    . = ALIGN(16);
+    KEEP(*(.irom0.webfs))     /* web file system, last so it can grow */
     . = ALIGN(4);
   } > irom0
 }

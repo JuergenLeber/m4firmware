@@ -1,0 +1,101 @@
+// The parsers run against the board's real pages (esp8266-firmware/www),
+// with each SSI tag replaced the way ssi_handler fills it.
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { cgiPath, insideImage, parentDir, parseDir, parseRoms, parseSettings } from '../src/api';
+
+const wwwDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'esp8266-firmware', 'www');
+const www = (f: string) => readFileSync(join(wwwDir, f), 'utf8');
+
+function ssi(html: string, tags: Record<string, string>): string {
+  return html.replace(/<!--#(\w+)-->/g, (_, t) => (t in tags ? tags[t] : `<b>${t}</b>`));
+}
+const value = (v: string) => `<input value="${v}"`;
+
+describe('settings.shtml', () => {
+  it('reads every value', () => {
+    const html = ssi(www('settings.shtml'), {
+      time: '12:34:56 2026-12-27',
+      tz: value('1'),
+      ntp: value('pool.ntp.org'),
+      name: value('M4BOARD'),
+      ssid: value('MyNet'),
+      pw: value('secret pw'),
+      dhcp: '<input checked',
+      ip: value('192.168.1.50'),
+      nm: value('255.255.255.0'),
+      gw: value('192.168.1.1'),
+      dns1: value('8.8.8.8'),
+      dns2: value('1.1.1.1'),
+      mac: '5C:CF:7F:01:02:03',
+      ver: '3.0.0',
+    });
+    expect(parseSettings(html)).toEqual({
+      time: '12:34:56 2026-12-27',
+      zone: '1',
+      ntp: 'pool.ntp.org',
+      name: 'M4BOARD',
+      ssid: 'MyNet',
+      password: 'secret pw',
+      dhcp: true,
+      ip: '192.168.1.50',
+      netmask: '255.255.255.0',
+      gateway: '192.168.1.1',
+      dns1: '8.8.8.8',
+      dns2: '1.1.1.1',
+      mac: '5C:CF:7F:01:02:03',
+      version: '3.0.0',
+    });
+  });
+
+  it('reads DHCP off and an unset time', () => {
+    const s = parseSettings(ssi(www('settings.shtml'), { dhcp: '<input', time: '' }));
+    expect(s.dhcp).toBe(false);
+    expect(s.time).toBe('');
+  });
+});
+
+describe('roms.shtml', () => {
+  it('reads the config and the 32 slot names in order', () => {
+    let n = 0;
+    const html = www('roms.shtml').replace(/<!--#(\w+)-->/g, (_, t) => {
+      switch (t) {
+        case 'm4en': return '<input checked';
+        case 'm4': return value('6');
+        case 'm4rb': return value('0');
+        case 'lwen': return '<input';
+        case 'lwsl': return value('2');
+        case 'rs16': return '<input checked';
+        case 'romn': { const i = n++; return i === 3 ? '' : `ROM ${i}`; }
+        default: return `<b>${t}</b>`;
+      }
+    });
+    const r = parseRoms(html);
+    expect(r).toMatchObject({ m4Enabled: true, m4Slot: '6', romboardStart: '0', lowerEnabled: false, lowerSlot: '2', only16: true });
+    expect(r.slots).toHaveLength(32);
+    expect(r.slots[0]).toBe('ROM 0');
+    expect(r.slots[3]).toBe('');
+    expect(r.slots[31]).toBe('ROM 31');
+  });
+});
+
+describe('dir.txt', () => {
+  it('parses and sorts folders, images, then files', () => {
+    const l = parseDir('/GAMES/\r\nzeta.bas,1,1200\r\nSUB,0,0\r\nDISC.DSK,1,194816\r\nalpha,with comma.txt,1,5\r\n');
+    expect(l.dir).toBe('/GAMES/');
+    expect(l.entries.map((e) => e.name)).toEqual(['SUB', 'DISC.DSK', 'alpha,with comma.txt', 'zeta.bas']);
+    expect(l.entries[0]).toMatchObject({ isDir: true, isImage: false, size: '' });
+    expect(l.entries[1]).toMatchObject({ isDir: false, isImage: true, size: '194816' });
+  });
+
+  it('builds the paths the CGIs expect', () => {
+    expect(cgiPath('/')).toBe('');
+    expect(cgiPath('/GAMES/')).toBe('/GAMES');
+    expect(parentDir('/GAMES/SUB/')).toBe('/GAMES/');
+    expect(parentDir('/GAMES/')).toBe('/');
+    expect(insideImage('/GAMES/DISC.DSK/')).toBe(true);
+    expect(insideImage('/GAMES/')).toBe(false);
+  });
+});

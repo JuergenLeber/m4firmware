@@ -146,6 +146,18 @@ Outputs: `stm32-bootloader/build/m4board_bootloader.bin`,
 `stm32-firmware/build/M4FIRM.BIN`, `esp8266-firmware/build/ESPFIRM.BIN`.
 Each subproject has its own `Makefile` with the same targets.
 
+The ESP's start page `esp8266-firmware/www/index.shtml` is built from
+`web/` (see "ESP web interface", new web interface) and committed, so
+`make` doesn't need Node.js. After changing `web/`, rebuild it with Node.js
+20 or later and then run `make`:
+
+```sh
+cd web
+npm ci          # once
+npm test        # parser tests against the pages in esp8266-firmware/www/
+npm run build   # type check, bundle, write esp8266-firmware/www/index.shtml
+```
+
 ## Layout
 
 ```
@@ -166,6 +178,7 @@ esp8266-firmware/symbols-sdk.txt   generated SDK names (make sdk-symbols)
 */src/              generated sources (+ embedded binaries)
 */link.ld           linker script with the original addresses
 esp8266-firmware/www/   web pages served by the ESP (packed at build time)
+web/                source of the new web interface (Preact + TypeScript)
 ```
 
 ## File formats
@@ -190,7 +203,12 @@ to `0x10000`, then `.irom0.text`.
 (name[0x60], size, offset, zlib CRC32), followed by the files aligned to 16
 bytes. See `tools/webfs.py`. The pages are kept as plain files in
 `esp8266-firmware/www/` and packed during the build. `files.txt` sets the
-order.
+order. The original firmware has the file system inside irom0
+(`0x40221920..0x40239898`), with code after it. The build leaves that
+range as an unused gap of `0xFF` and puts the file system in section
+`.irom0.webfs`, after all code (`link.ld`). So the pages can grow, every
+code address stays as in 2.0.8, and only the pointer `webfs`
+(`0x402215e4`) changes.
 
 ## What is in the images
 
@@ -264,7 +282,9 @@ or `git show <commit> -- esp8266-firmware/src esp8266-firmware/www | git apply`
 (`stm32-firmware/src` for the STM32).
 `make disasm` also rewrites `www/` from the original image. It leaves
 `src/patches.s` alone, so for a commit that adds to that file, apply only
-its `src/irom0.s` part.
+its `src/irom0.s` part. After `make disasm`, the start page is Duke's
+again and the web file system is back inside the code. Re-apply the
+`feat(esp): …web interface…` commit.
 
 **Installing ESPFIRM.BIN.** The STM32 never compares versions before
 flashing the ESP. At every start, `esp_flash_file("/ESPFIRM.BIN")`
@@ -343,6 +363,7 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix(stm32): …close the sockets when the CPC restarts…` | `stm32-firmware/src/m4firm.s` | `C_CONFIG` from the M4 ROM's init (size 22, offset 0) first closes every socket the ESP has reported on, with time limits, and clears the socket state (see "Firmware socket buffer") | the `C_CONFIG` entry of `m4_command`'s `tbh` table, `cmd_config_restart` and `esp_send_bounded` appended (about 420 bytes), the header |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
+| `feat(esp): …web interface…` | `esp8266-firmware/src/irom0.s`, `esp8266-firmware/link.ld`, `esp8266-firmware/www/`, `web/` | new start page `index.shtml` built from `web/`, Duke's start page kept as `classic.shtml`, web file system moved behind the code (see "ESP web interface", new web interface) | not a hand patch: the web file system is rebuilt and placed after irom0's code, the pointer at `0x402215e4`, the M4 header size and CRC |
 
 New code goes into `src/patches.s`, in section `.irom0.text.patch`, which
 `link.ld` places after the original irom0 code, so nothing else moves.
@@ -1197,6 +1218,40 @@ length, so no other file in the web file system moves.
 
 The uploads are POST requests and don't go through `http_cgi` (see "ESP
 uploads").
+
+**New web interface.** `index.shtml` is a single-page app (Preact and
+TypeScript, source in `web/`). It is one file of about 46 KB with its
+script and styles inlined, because the web file system has only 20 slots
+and no gzip. It needs no firmware change: it reads the existing pages and
+sends the same CGIs and uploads as Duke's pages.
+
+| Section | Reads | Sends |
+|---|---|---|
+| Overview | `settings.shtml` (version, IP, MAC, time) | `config.cgi?mres=`, `cres=` |
+| Files | `/sd/m4/dir.txt` after `config.cgi?ls=` | `ls`, `cd`, `mkdir`, `rm`, `run2`; uploads to `/upload.html` (field `file`, filename = target path); downloads from `/sd/…` |
+| ROMs | `roms.shtml` (options and 32 slots) | `checkbox2.cgi`, `checkbox3.cgi`, `checkbox4.cgi`, `config.cgi?m4=`/`m4rb=`/`lwsl=`; `roms.shtml?rmsl=N`; uploads to `/roms.shtml` (`slotnum`, `slotname`, `uploadedfile`; cartridge = slot 48) |
+| Control | — | `config.cgi?mres=`, `cres=`, `chlt=`, `cnmi=`, `cctr=`, `run=`, `cd2=` |
+| Settings | `settings.shtml` (the `<input>` values the SSI tags write) | `config.cgi` per form (time zone, NTP, name, Wi-Fi, address, DNS), `checkbox.cgi` (DHCP) |
+
+Forms that make the ESP answer with `restart.shtml` (Wi-Fi, address, DNS,
+M4 reset) show a wait screen that polls `/upload.html` until the board is
+back. ROM changes take effect at the next M4 start, so the ROMs section
+offers "Restart M4 now". `roms.shtml` is always loaded completely: an
+aborted load would leave the `romn` counter in the middle (see above).
+
+Duke's pages stay in the file system unchanged. His start page is now
+`classic.shtml` and linked at the bottom of the new one; all its links
+still work.
+
+To try the interface without flashing, run it on the computer and let it
+pass everything else through to the board:
+
+```sh
+cd web && M4_HOST=192.168.1.50 npm run dev
+```
+
+`npm test` checks the page parsers against the real pages in `www/`, with
+the SSI tags filled in the way the ESP does.
 
 ### ESP uploads
 

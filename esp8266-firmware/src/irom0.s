@@ -35991,9 +35991,16 @@ loc_40221919:
 	mov.n a2, a3                            # 40221919
 	ret.n                                   # 4022191b
 	.byte 0x00, 0x00, 0x00
+	# The web file system used to sit here (40221920..40239898). It now
+	# lives in .irom0.webfs, placed after all code by link.ld, so it can
+	# grow. The gap keeps every later address as in 2.0.8.
+	.space 0x40239898 - 0x40221920, 0xff
+	.pushsection .irom0.webfs, "a"
+	.balign 16
 	.global webfs
 webfs:
-	.incbin "webfs.bin"                # 40221920..40239898
+	.incbin "webfs.bin"
+	.popsection
 	.align 4
 	.global dat_40239898
 dat_40239898:
