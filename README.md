@@ -1243,11 +1243,12 @@ The board can't tell the web page the CPC's current folder (the one `|CD`
 sets): listing a folder for the page (`CDIR`) uses `f_opendir` and doesn't
 change it, and no ESP message asks for it.
 
-`|CPM` from a disc image is not offered. The M4 ROM doesn't register
+`|CPM` from a disc image is not offered: it doesn't work [M: `|CD` into
+a `.dsk`, then `|CPM`, on a 6128]. The M4 ROM doesn't register
 `|CPM`, so it goes to AMSDOS, which boots through the real disc
 controller. The M4 serves image sectors only through the BIOS calls
 0x84/0x85, which the boot and the CP/M BIOS don't use. Duke's ROM has a
-commented-out `cpm:` boot through `read_sector` [H: not tested].
+commented-out `cpm:` boot through `read_sector` that was never finished.
 
 Duke's pages stay in the file system unchanged. His start page is now
 `classic.shtml`. The new interface doesn't link to it, but it can be
