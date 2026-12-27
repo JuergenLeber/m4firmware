@@ -234,6 +234,47 @@ export async function listDir(dir: string): Promise<Listing> {
   return parseDir(await get('/sd/m4/dir.txt'));
 }
 
+/** The folder the file manager showed last (first line of /m4/dir.txt), without listing anything. */
+export async function lastDir(): Promise<string | null> {
+  try {
+    return parseDir(await get('/sd/m4/dir.txt')).dir;
+  } catch {
+    return null;
+  }
+}
+
+// ---- starting disc images ---------------------------------------------------
+
+const loaderNames = ['DISC', 'DISK'];
+const menuNames = ['MENU', 'START', 'RUN', 'LOADER', 'BOOT', 'GO'];
+// The order in which AMSDOS tries extensions for RUN"name.
+const extRank = (ext: string) => ({ '': 0, BAS: 1, BIN: 2 })[ext] ?? 3;
+const skipRe = /\.(\$\$\$|BAK|SUB|COM|SYS)$/i;
+
+function splitName(name: string): { base: string; ext: string } {
+  const n = name.trim().toUpperCase();
+  const dot = n.lastIndexOf('.');
+  return dot < 0 ? { base: n, ext: '' } : { base: n.slice(0, dot).trim(), ext: n.slice(dot + 1).trim() };
+}
+
+/**
+ * Picks the file that starts a disc: DISC/DISK, then a menu or loader name,
+ * then the only BASIC file, the only binary, or the only file at all.
+ * Returns undefined when that isn't clear; the user picks then.
+ */
+export function findStartFile(entries: DirEntry[]): DirEntry | undefined {
+  const files = entries.filter((e) => !e.isDir && !e.isImage && !skipRe.test(e.name.trim()));
+  const named = (names: string[]) =>
+    files
+      .filter((e) => names.includes(splitName(e.name).base) && extRank(splitName(e.name).ext) < 3)
+      .sort((a, b) => names.indexOf(splitName(a.name).base) - names.indexOf(splitName(b.name).base) || extRank(splitName(a.name).ext) - extRank(splitName(b.name).ext))[0];
+  const only = (ext: string) => {
+    const f = files.filter((e) => splitName(e.name).ext === ext);
+    return f.length === 1 ? f[0] : undefined;
+  };
+  return named(loaderNames) ?? named(menuNames) ?? only('BAS') ?? only('BIN') ?? (files.length === 1 ? files[0] : undefined);
+}
+
 export const deletePath = (path: string) => cgi('config', { rm: path });
 export const makeDir = (path: string) => cgi('config', { mkdir: path });
 /** Runs a file on the CPC (the ESP then resets the CPC). */

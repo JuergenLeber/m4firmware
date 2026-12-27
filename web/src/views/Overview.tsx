@@ -1,9 +1,16 @@
-import { control, type Settings } from '../api';
+import { useEffect, useState } from 'preact/hooks';
+import { cgiPath, control, lastDir, type Settings } from '../api';
 import { Card, useUi } from '../ui';
+
+const openFiles = () => (location.hash = '#/files');
 
 export function Overview({ settings, error, onReload }: { settings: Settings | null; error: string | null; onReload: () => void }) {
   const { run, busy } = useUi();
   const s = settings;
+  const [dir, setDir] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    lastDir().then(setDir);
+  }, []);
   return (
     <div class="grid">
       <Card title="Board" actions={<button class="btn ghost" onClick={onReload} disabled={!!busy}>Refresh</button>}>
@@ -20,8 +27,24 @@ export function Overview({ settings, error, onReload }: { settings: Settings | n
           </dl>
         )}
       </Card>
+      <Card title="Files">
+        <dl class="facts">
+          <dt>Folder</dt>
+          <dd>
+            {dir === undefined ? (
+              <span class="muted">reading…</span>
+            ) : dir === null ? (
+              <span class="muted">none listed yet</span>
+            ) : (
+              <a href="#/files" class="mono">{cgiPath(dir) || '/'}</a>
+            )}
+          </dd>
+        </dl>
+        <p class="muted small">The folder the file manager showed last. The CPC's own folder (set with |CD) can't be read from here.</p>
+      </Card>
       <Card title="Quick actions">
         <div class="actions">
+          <button class="btn" onClick={openFiles}>Files</button>
           <button class="btn" disabled={!!busy} onClick={() => run('CPC reset', control.cpcReset, 'CPC reset.')}>Reset CPC</button>
           <button class="btn" disabled={!!busy} onClick={() => run('Pause', control.cpcPause, 'CPC paused or resumed.')}>Pause / resume CPC</button>
           <button
@@ -34,7 +57,7 @@ export function Overview({ settings, error, onReload }: { settings: Settings | n
         </div>
         <p class="muted small">
           Files, ROMs and the file list are read from the SD card through the M4, which pauses the CPC for a moment.
-          This page only does that when you ask.
+          Apart from the small folder file above, this page only does that when you ask.
         </p>
       </Card>
     </div>

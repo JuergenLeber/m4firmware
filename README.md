@@ -1227,8 +1227,8 @@ sends the same CGIs and uploads as Duke's pages.
 
 | Section | Reads | Sends |
 |---|---|---|
-| Overview | `settings.shtml` (version, IP, MAC, time) | `config.cgi?mres=`, `cres=` |
-| Files | `/sd/m4/dir.txt` after `config.cgi?ls=` | `ls`, `cd`, `mkdir`, `rm`, `run2`; uploads to `/upload.html` (field `file`, filename = target path); downloads from `/sd/…` |
+| Overview | `settings.shtml` (version, IP, MAC, time); the first line of `/sd/m4/dir.txt` (the folder the file manager listed last) | `config.cgi?mres=`, `cres=` |
+| Files | `/sd/m4/dir.txt` after `config.cgi?ls=` | `ls`, `cd`, `mkdir`, `rm`, `run2` (Start on a `.dsk` lists the image and runs `DISC`/`DISK`, else `MENU`, `START`, `RUN`, `LOADER`, `BOOT` or `GO`, else its only `.BAS`, `.BIN` or file); uploads to `/upload.html` (field `file`, filename = target path); downloads from `/sd/…` |
 | ROMs | `roms.shtml` (options and 32 slots) | `checkbox2.cgi`, `checkbox3.cgi`, `checkbox4.cgi`, `config.cgi?m4=`/`m4rb=`/`lwsl=`; `roms.shtml?rmsl=N`; uploads to `/roms.shtml` (`slotnum`, `slotname`, `uploadedfile`; cartridge = slot 48) |
 | Control | — | `config.cgi?mres=`, `cres=`, `chlt=`, `cnmi=`, `cctr=`, `run=`, `cd2=` |
 | Settings | `settings.shtml` (the `<input>` values the SSI tags write) | `config.cgi` per form (time zone, NTP, name, Wi-Fi, address, DNS), `checkbox.cgi` (DHCP) |
@@ -1238,6 +1238,16 @@ M4 reset) show a wait screen that polls `/upload.html` until the board is
 back. ROM changes take effect at the next M4 start, so the ROMs section
 offers "Restart M4 now". `roms.shtml` is always loaded completely: an
 aborted load would leave the `romn` counter in the middle (see above).
+
+The board can't tell the web page the CPC's current folder (the one `|CD`
+sets): listing a folder for the page (`CDIR`) uses `f_opendir` and doesn't
+change it, and no ESP message asks for it.
+
+`|CPM` from a disc image is not offered. The M4 ROM doesn't register
+`|CPM`, so it goes to AMSDOS, which boots through the real disc
+controller. The M4 serves image sectors only through the BIOS calls
+0x84/0x85, which the boot and the CP/M BIOS don't use. Duke's ROM has a
+commented-out `cpm:` boot through `read_sector` [H: not tested].
 
 Duke's pages stay in the file system unchanged. His start page is now
 `classic.shtml`. The new interface doesn't link to it, but it can be

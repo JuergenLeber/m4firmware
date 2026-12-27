@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { cgiPath, insideImage, parentDir, parseDir, parseRoms, parseSettings } from '../src/api';
+import { cgiPath, findStartFile, insideImage, parentDir, parseDir, parseRoms, parseSettings } from '../src/api';
 
 const wwwDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'esp8266-firmware', 'www');
 const www = (f: string) => readFileSync(join(wwwDir, f), 'utf8');
@@ -97,5 +97,29 @@ describe('dir.txt', () => {
     expect(parentDir('/GAMES/')).toBe('/');
     expect(insideImage('/GAMES/DISC.DSK/')).toBe(true);
     expect(insideImage('/GAMES/')).toBe(false);
+  });
+});
+
+describe('findStartFile', () => {
+  const list = (...names: string[]) => parseDir('/GAMES/X.DSK/\n' + names.map((n) => `${n},1,1024`).join('\n')).entries;
+  const pick = (...names: string[]) => findStartFile(list(...names))?.name;
+
+  it('prefers DISC, in the order AMSDOS tries the extensions', () => {
+    expect(pick('GAME.BIN', 'DISC.BIN', 'DISC.BAS', 'MENU.BAS')).toBe('DISC.BAS');
+    expect(pick('DISK.BIN', 'X.BAS')).toBe('DISK.BIN');
+  });
+  it('then takes a menu or loader name', () => {
+    expect(pick('A.BAS', 'MENU.BAS', 'B.BAS')).toBe('MENU.BAS');
+  });
+  it('then the only BASIC file, the only binary or the only file', () => {
+    expect(pick('GAME.BAS', 'GAME1.BIN', 'GAME2.BIN')).toBe('GAME.BAS');
+    expect(pick('SCREEN.SCR', 'GAME.BIN')).toBe('GAME.BIN');
+    expect(pick('ELITE')).toBe('ELITE');
+    expect(pick('ELITE.$$$', 'ELITE')).toBe('ELITE');
+  });
+  it('gives up when it is not clear', () => {
+    expect(pick('A.BAS', 'B.BAS')).toBeUndefined();
+    expect(pick('A.BIN', 'B.BIN', 'C.SCR')).toBeUndefined();
+    expect(pick()).toBeUndefined();
   });
 });

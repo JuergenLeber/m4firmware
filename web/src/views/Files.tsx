@@ -1,7 +1,7 @@
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  cdOnCpc, cgiPath, deletePath, downloadUrl, insideImage, listDir, loadDir, makeDir, parentDir, runFile, uploadFile,
+  cdOnCpc, cgiPath, deletePath, downloadUrl, findStartFile, insideImage, listDir, loadDir, makeDir, parentDir, runFile, uploadFile,
   type DirEntry, type Listing,
 } from '../api';
 import { Card, Progress, formatSize, useUi } from '../ui';
@@ -59,6 +59,24 @@ export function Files() {
     const what = e.isDir ? `the folder ${e.name}` : e.name;
     if (!confirm(`Delete ${what}?`)) return;
     show(run(`Deleting ${e.name}`, async () => (await deletePath(dir + e.name), listDir(dir)), `${e.name} deleted.`));
+  };
+
+  // Looks inside the image for its loader and runs it, like RUN"DISC on the CPC.
+  const start = async (e: DirEntry) => {
+    const image = dir + e.name + '/';
+    const r = await run(`Starting ${e.name}`, async () => {
+      const inner = await listDir(image);
+      const file = findStartFile(inner.entries);
+      if (file) await runFile(image + file.name);
+      return { inner, file };
+    });
+    if (!r) return;
+    if (r.file) {
+      notify('ok', `${r.file.name.trim()} from ${e.name} started on the CPC.`);
+    } else {
+      setListing(r.inner);
+      notify('info', `${e.name} has no clear start file. Pick one and press Run.`);
+    }
   };
 
   const mkdir = () => {
@@ -141,6 +159,11 @@ export function Files() {
                   </td>
                   <td class="num">{formatSize(e.size)}</td>
                   <td class="act">
+                    {e.isImage && /\.dsk$/i.test(e.name) && (
+                      <button class="btn small" disabled={!!busy} onClick={() => start(e)} title="Runs the disc's loader (DISC, a menu, or its only program)">
+                        Start
+                      </button>
+                    )}
                     {!e.isDir && !e.isImage && (
                       <button class="btn small" disabled={!!busy} onClick={() => run(`Starting ${e.name}`, () => runFile(dir + e.name), `${e.name} started on the CPC.`)}>
                         Run
