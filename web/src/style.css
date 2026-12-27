@@ -84,9 +84,14 @@ h3 { font-size: 0.95rem; color: var(--muted); margin-top: 0.75rem; }
   font-size: 1.1rem;
   background: var(--accent);
   color: var(--accent-ink);
-  padding: 0.35rem 0.55rem;
+  /* The CPC font draws each character in the top left 7x7 of its 8x8 cell
+     (1 px = 0.125em): the ink sits 0.0625em left of the middle and, with
+     line-height 1, 0.0723em above it (296 empty units below the baseline,
+     2048 to the em). The padding moves it back. */
+  display: inline-block;
+  line-height: 1;
+  padding: calc(0.35rem + 0.0723em) calc(0.55rem - 0.0625em) calc(0.35rem - 0.0723em) calc(0.55rem + 0.0625em);
   border-radius: 8px;
-  letter-spacing: 0.05em;
 }
 
 .brand-name { font-weight: 700; }
