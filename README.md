@@ -1228,7 +1228,7 @@ sends the same CGIs and uploads as Duke's pages.
 | Section | Reads | Sends |
 |---|---|---|
 | Overview | `settings.shtml` (version, IP, MAC, time); the first line of `/sd/m4/dir.txt` (the folder the file manager listed last) | `config.cgi?mres=`, `cres=` |
-| Files | `/sd/m4/dir.txt` after `config.cgi?ls=` | `ls`, `cd`, `mkdir`, `rm`, `run2` (Start on a `.dsk` lists the image and runs `DISC`/`DISK`, else `MENU`, `START`, `RUN`, `LOADER`, `BOOT` or `GO`, else its only `.BAS`, `.BIN` or file); uploads to `/upload.html` (field `file`, filename = target path); downloads from `/sd/…` |
+| Files | `/sd/m4/dir.txt` after `config.cgi?ls=` | `ls`, `cd`, `mkdir`, `rm`, `run2` (Start on a `.dsk` lists the image and runs `DISC`/`DISK`, else `MENU`, `START`, `RUN`, `LOADER`, `BOOT` or `GO`, else its only `.BAS`, `.BIN` or file, else a file named like the image); uploads to `/upload.html` (field `file`, filename = target path); downloads from `/sd/…` |
 | ROMs | `roms.shtml` (options and 32 slots) | `checkbox2.cgi`, `checkbox3.cgi`, `checkbox4.cgi`, `config.cgi?m4=`/`m4rb=`/`lwsl=`; `roms.shtml?rmsl=N`; uploads to `/roms.shtml` (`slotnum`, `slotname`, `uploadedfile`; cartridge = slot 48) |
 | Control | — | `config.cgi?mres=`, `cres=`, `chlt=`, `cnmi=`, `cctr=`, `run=`, `cd2=` |
 | Settings | `settings.shtml` (the `<input>` values the SSI tags write) | `config.cgi` per form (time zone, NTP, name, Wi-Fi, address, DNS), `checkbox.cgi` (DHCP) |

@@ -66,7 +66,7 @@ export function Files() {
     const image = dir + e.name + '/';
     const r = await run(`Starting ${e.name}`, async () => {
       const inner = await listDir(image);
-      const file = findStartFile(inner.entries);
+      const file = findStartFile(inner.entries, e.name);
       if (file) await runFile(image + file.name);
       return { inner, file };
     });

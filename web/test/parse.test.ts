@@ -117,6 +117,14 @@ describe('findStartFile', () => {
     expect(pick('ELITE')).toBe('ELITE');
     expect(pick('ELITE.$$$', 'ELITE')).toBe('ELITE');
   });
+  it('last looks for a file named like the image', () => {
+    const like = (image: string, ...names: string[]) => findStartFile(list(...names), image)?.name;
+    expect(like('ELITE.DSK', 'ELITE.BIN', 'ELITE.BAS', 'TITLE.BAS', 'TITLE.BIN')).toBe('ELITE.BAS');
+    expect(like('ARKANOID2.DSK', 'ARKANOID.BAS', 'LEVELS.BAS')).toBe('ARKANOID.BAS');
+    expect(like('Head over Heels.dsk', 'HEADOVER.BIN', 'H2.BIN')).toBe('HEADOVER.BIN');
+    expect(like('GAME.DSK', 'GAME1.BAS', 'GAME2.BAS', 'X.BAS')).toBeUndefined();
+    expect(like('ZORK.DSK', 'A.BAS', 'B.BAS')).toBeUndefined();
+  });
   it('gives up when it is not clear', () => {
     expect(pick('A.BAS', 'B.BAS')).toBeUndefined();
     expect(pick('A.BIN', 'B.BIN', 'C.SCR')).toBeUndefined();

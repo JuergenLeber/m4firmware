@@ -259,10 +259,12 @@ function splitName(name: string): { base: string; ext: string } {
 
 /**
  * Picks the file that starts a disc: DISC/DISK, then a menu or loader name,
- * then the only BASIC file, the only binary, or the only file at all.
+ * then the only BASIC file, the only binary, or the only file at all, and
+ * last a file named like the image (ELITE.DSK -> ELITE.BAS; disc names have
+ * at most 8 characters, so ARKANOID2.DSK also finds ARKANOID.BAS).
  * Returns undefined when that isn't clear; the user picks then.
  */
-export function findStartFile(entries: DirEntry[]): DirEntry | undefined {
+export function findStartFile(entries: DirEntry[], imageName = ''): DirEntry | undefined {
   const files = entries.filter((e) => !e.isDir && !e.isImage && !skipRe.test(e.name.trim()));
   const named = (names: string[]) =>
     files
@@ -272,7 +274,24 @@ export function findStartFile(entries: DirEntry[]): DirEntry | undefined {
     const f = files.filter((e) => splitName(e.name).ext === ext);
     return f.length === 1 ? f[0] : undefined;
   };
-  return named(loaderNames) ?? named(menuNames) ?? only('BAS') ?? only('BIN') ?? (files.length === 1 ? files[0] : undefined);
+  return named(loaderNames) ?? named(menuNames) ?? only('BAS') ?? only('BIN') ?? (files.length === 1 ? files[0] : undefined) ?? likeImage(files, imageName);
+}
+
+const letters = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+function likeImage(files: DirEntry[], imageName: string): DirEntry | undefined {
+  const image = letters(imageName.replace(/\.[^.]*$/, ''));
+  if (image.length < 3) return undefined;
+  const matches = files
+    .map((e) => ({ e, base: letters(splitName(e.name).base), ext: splitName(e.name).ext }))
+    .filter((m) => m.base.length >= 3 && extRank(m.ext) < 3 && (image.startsWith(m.base) || m.base.startsWith(image)));
+  // Closest name first (same name, then the longest shared part), then BASIC before binaries.
+  matches.sort((a, b) => Math.abs(a.base.length - image.length) - Math.abs(b.base.length - image.length) || extRank(a.ext) - extRank(b.ext));
+  if (!matches.length) return undefined;
+  const [best, next] = matches;
+  // Two equally good candidates (GAME1.BAS, GAME2.BAS): let the user pick.
+  if (next && Math.abs(next.base.length - image.length) === Math.abs(best.base.length - image.length) && next.ext === best.ext) return undefined;
+  return best.e;
 }
 
 export const deletePath = (path: string) => cgi('config', { rm: path });
