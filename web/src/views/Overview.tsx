@@ -29,7 +29,7 @@ export function Overview({ settings, error, onReload }: { settings: Settings | n
       </Card>
       <Card title="Files">
         <dl class="facts">
-          <dt>Folder</dt>
+          <dt>M4 folder</dt>
           <dd>
             {dir === undefined ? (
               <span class="muted">reading…</span>
@@ -40,7 +40,6 @@ export function Overview({ settings, error, onReload }: { settings: Settings | n
             )}
           </dd>
         </dl>
-        <p class="muted small">The folder the file manager showed last. The CPC's own folder (set with |CD) can't be read from here.</p>
       </Card>
       <Card title="Quick actions">
         <div class="actions">

@@ -54,13 +54,13 @@ function App() {
   return (
     <UiProvider onRestarted={onRestarted}>
       <header class="top">
-        <div class="brand">
+        <a class="brand" href="#/overview" title="Overview">
           <span class="logo">M4</span>
           <div>
             <div class="brand-name">{settings?.name || 'M4 Board'}</div>
             <div class="brand-sub">{settings ? `v${settings.version} · ${settings.ip || 'no IP'}` : 'connecting…'}</div>
           </div>
-        </div>
+        </a>
         <nav class="tabs" aria-label="Sections">
           {tabs.map((t) => (
             <a key={t.id} href={`#/${t.id}`} class={t.id === tab ? 'tab active' : 'tab'} aria-current={t.id === tab ? 'page' : undefined}>
