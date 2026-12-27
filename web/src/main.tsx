@@ -77,7 +77,6 @@ function App() {
         {tab === 'settings' && <SettingsView settings={settings} onSaved={reloadSettings} />}
       </main>
       <footer class="foot">
-        <a href="/classic.shtml">Classic interface</a>
         <span>M4 Board firmware {settings?.version ?? ''}</span>
       </footer>
     </UiProvider>

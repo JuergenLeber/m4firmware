@@ -1240,8 +1240,8 @@ offers "Restart M4 now". `roms.shtml` is always loaded completely: an
 aborted load would leave the `romn` counter in the middle (see above).
 
 Duke's pages stay in the file system unchanged. His start page is now
-`classic.shtml` and linked at the bottom of the new one; all its links
-still work.
+`classic.shtml`. The new interface doesn't link to it, but it can be
+opened directly at `/classic.shtml`, and all its links still work.
 
 To try the interface without flashing, run it on the computer and let it
 pass everything else through to the board:
