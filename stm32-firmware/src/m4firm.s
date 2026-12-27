@@ -42881,25 +42881,28 @@ bus_wait_next:                              @ entry when no cycle was handled
 	@ Gate Array takes a memory cycle with /RD high as a write. Now the
 	@ control lines stay driven high until /BUSAK (PA2) goes high, and are
 	@ released right after it, /MREQ first: the Z80 drives them high from
-	@ that edge and pulls /MREQ low about half a clock later. A0-A15 are
-	@ released first as before (pulled up, /MREQ high). Used by both
-	@ holds (0x0800e77a, 0x0800e904); in both r2 = 0, interrupts are off,
-	@ r0 = GPIOB, lr = GPIOA, sb = 0x10000000.
+	@ that edge and pulls /MREQ low about half a clock later. A0-A15 also
+	@ stay driven (with the Z80's last address, see the hold start) until
+	@ /BUSAK, and are released first: left to the pull-ups for up to
+	@ 500 ns, low lines drifted upwards while the Gate Array ran its RAM
+	@ cycles. Used by both holds (0x0800e77a, 0x0800e904); in both r2 = 0,
+	@ interrupts are off, r0 = GPIOB, lr = GPIOA, sb = 0x10000000.
 	.balign 2
 	.global bus_release
 	.thumb_func
 bus_release:
-	str.w r2, [r0, #0xc00]                  @ A0-A15 to inputs (pulled up)
 	ldr r1, [r0]                            @ GPIOB MODER with PB0-2 as inputs,
 	bic r1, r1, #0x15                       @ written only after /BUSAK
-	ldr.w r2, [r0, #0x400]                  @ GPIOC MODER with PC0 as input
-	bic r2, r2, #1
-	mov.w r3, #0x8000
-	strh r3, [r0, #0x18]                    @ /BUSRQ high, controls still high
-1:	ldrh r3, [lr, #0x10]                    @ until /BUSAK goes high
-	tst.w r3, #4
+	ldr.w r3, [r0, #0x400]                  @ GPIOC MODER with PC0 as input
+	bic r3, r3, #1
+	mov.w r2, #0x8000
+	strh r2, [r0, #0x18]                    @ /BUSRQ high, address and controls still driven
+1:	ldrh r2, [lr, #0x10]                    @ until /BUSAK goes high
+	tst.w r2, #4
 	beq 1b
-	str.w r2, [r0, #0x400]                  @ release /MREQ
+	movs r2, #0
+	str.w r2, [r0, #0xc00]                  @ release A0-A15
+	str.w r3, [r0, #0x400]                  @ release /MREQ
 	str r1, [r0]                            @ release /IORQ, /RD, /WR
 	ldr.w r3, [sb, #0x410]                  @ as the original: restart the
 	cmp r3, #1                              @ loop after a CPC reset command

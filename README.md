@@ -223,6 +223,7 @@ that is `00 00 03 00 00 00 03 00`.
 | `perf(stm32): …poll the bus…` | `stm32-firmware/src/m4firm.s` | `bus_wait`: the bus loop polls GPIOB instead of sleeping in `wfe` (see "Firmware bus loop") | 4 bytes at `0x0800e7b0` (`b.w bus_wait`), a label at `0x0800e7b4`, 52 bytes appended, the header |
 | `fix(stm32): …until /BUSAK…` | `stm32-firmware/src/m4firm.s` | `bus_release`: when giving the bus back, /MREQ, /IORQ, /RD and /WR stay driven high until /BUSAK goes high (see "Firmware bus loop") | 4 bytes each at `0x0800e77a` and `0x0800e904` (`b.w bus_release`), the label `bus_wait_next` in `bus_wait`, 52 bytes appended, the header |
 | `fix(stm32): …address bus steady…` | `stm32-firmware/src/m4firm.s` | both holds drive A0–A15 with the Z80's last address instead of `0xFFFF`, output value before output mode (see "Firmware bus loop") | 4 bytes each at `0x0800e702`, `0x0800e712`, `0x0800e876`, `0x0800e88a`; `0x0800e880`/`0x0800e884` use `r3`; the two stores at `0x0800e732`/`0x0800e736` and `0x0800e8aa`/`0x0800e8ae` swapped; the header |
+| `fix(stm32): …address bus until /BUSAK…` | `stm32-firmware/src/m4firm.s` | `bus_release` keeps A0–A15 driven until /BUSAK goes high, then releases them before the control lines (see "Firmware bus loop") | `bus_release` rewritten (56 bytes), the header |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
 
@@ -574,9 +575,10 @@ ones. [H] The Gate Array has no /WR input and treats an /MREQ cycle with
 CPC's RAM. That would match characters changing on screen during uploads
 without a crash.
 
-`bus_release` (appended) releases A0–A15 as before, sets /BUSRQ high
-with the control lines still driven high, waits for /BUSAK high, then
-releases /MREQ and right after it /IORQ, /RD and /WR. It then continues
+`bus_release` (appended) sets /BUSRQ high with the control lines still
+driven high, waits for /BUSAK high, then releases /MREQ and right after it
+/IORQ, /RD and /WR. (A0–A15 were first released at the start as before;
+see below for the later change.) It then continues
 at `bus_wait_next`, without waiting for an idle bus first: the Z80's
 first cycle may already have started. The reset path (`[0x10000410]`
 = 1) is unchanged.
@@ -604,8 +606,14 @@ Both holds (`0x0800e708` ESP, `0x0800e880` command) now read GPIOE IDR
 right after /BUSAK goes low, while the lines still hold the Z80's last
 address, and drive exactly that: the output value first, then output mode.
 The original wrote the mode first and the value second. The address lines
-don't change at the start of a hold any more. The release (`bus_release`)
-is unchanged.
+don't change at the start of a hold any more.
+
+[M] That alone didn't stop the damage. **Changed** as well: `bus_release`
+no longer releases A0–A15 before raising /BUSRQ. They had been left to
+the pull-ups for up to about 500 ns until the Z80 drove them again, so low
+lines could drift upwards while the Gate Array ran its RAM cycles. Now
+they stay driven with the held address until /BUSAK goes high and are
+released first, right before /MREQ and the other control lines.
 
 ### Firmware CPC commands
 
