@@ -224,6 +224,7 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix(stm32): …until /BUSAK…` | `stm32-firmware/src/m4firm.s` | `bus_release`: when giving the bus back, /MREQ, /IORQ, /RD and /WR stay driven high until /BUSAK goes high (see "Firmware bus loop") | 4 bytes each at `0x0800e77a` and `0x0800e904` (`b.w bus_release`), the label `bus_wait_next` in `bus_wait`, 52 bytes appended, the header |
 | `fix(stm32): …address bus steady…` | `stm32-firmware/src/m4firm.s` | both holds drive A0–A15 with the Z80's last address instead of `0xFFFF`, output value before output mode (see "Firmware bus loop") | 4 bytes each at `0x0800e702`, `0x0800e712`, `0x0800e876`, `0x0800e88a`; `0x0800e880`/`0x0800e884` use `r3`; the two stores at `0x0800e732`/`0x0800e736` and `0x0800e8aa`/`0x0800e8ae` swapped; the header |
 | `fix(stm32): …address bus until /BUSAK…` | `stm32-firmware/src/m4firm.s` | `bus_release` keeps A0–A15 driven until /BUSAK goes high, then releases them before the control lines (see "Firmware bus loop") | `bus_release` rewritten (56 bytes), the header |
+| `fix(stm32): …close the sockets when the CPC restarts…` | `stm32-firmware/src/m4firm.s` | `C_CONFIG` from the M4 ROM's init (size 22, offset 0) first closes every socket the ESP has reported on, with time limits, and clears the socket state (see "Firmware socket buffer") | the `C_CONFIG` entry of `m4_command`'s `tbh` table, `cmd_config_restart` and `esp_send_bounded` appended (about 420 bytes), the header |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
 
@@ -811,6 +812,33 @@ Not changed: a `size` larger than the documented 0x800 still lets the
 "everything" case copy up to 0x1000 bytes into the response buffer. The
 `memcpy` used for the move copies forwards, which works for these
 overlapping ranges (destination below source).
+
+**Sockets stayed open across a CPC restart.** The M4 gets no reset signal
+when the CPC restarts by a jump to 0, after a crash or CTRL+SHIFT+ESC. An
+open connection went on delivering data. With nobody calling `C_NETRECV`,
+the 4 KB buffer stayed full. lwIP offered the refused data again every
+125 ms, and each `NPEK` held the CPC [M]: 8 holds a second for as long as
+the sender kept going, and longer after it.
+
+**Fixed** in `src/m4firm.s`: the M4 ROM's `init_rom` (Duke's `M4ROM.s`)
+sends `C_CONFIG` with size 22 and offset 0 at every cold start, and nothing
+else uses offset 0. `m4_command`'s entry for 0x43FE now points to
+`cmd_config_restart`, appended:
+1. For each socket 1–4 whose sockinfo entry isn't all 0 (status, state or
+   bytes waiting, so the ESP has reported on it), it sends `NCLS` like
+   `esp_net_close`. The ESP's `req_net_close` answers even for a socket it
+   doesn't know.
+2. Both waits have a time limit, so a dead ESP can't hang the CPC's
+   start: `esp_send_bounded` is `esp_send` with its final loop limited to
+   about 60 ms (it cancels the request then), and the answer wait gives up
+   after about 100 ms. After either it skips the other sockets and points
+   a late answer at the unused end of the command buffer.
+3. With interrupts off it clears each socket's receive record
+   (`0x2000d274`) and sockinfo entry, as `C_NETSOCKET` does.
+4. It goes on to `cmd_config`.
+
+After a module reset all sockinfo entries are 0, so nothing is sent. A
+socket that was created but never reported on isn't closed.
 
 ### ESP request handlers
 

@@ -2993,7 +2993,7 @@ dat_080098f6:
 	.hword (cmd_ret_empty-dat_080098f6)/2
 	.hword (cmd_romcp-dat_080098f6)/2
 	.hword (cmd_romwrite-dat_080098f6)/2
-	.hword (cmd_config-dat_080098f6)/2
+	.hword (cmd_config_restart-dat_080098f6)/2  @ fix: was cmd_config, see the end of this file
 	.hword (cmd_ret_empty-dat_080098f6)/2
 cmd_nmi:
 	bl nmi_trigger                          @ 08009af4
@@ -42909,3 +42909,185 @@ bus_release:
 	beq.w loc_0800e69a
 	b.w bus_wait_next                       @ no cycle handled: the Z80's
 	                                        @ first one may already be on
+
+	@ Hand patch (README "Firmware socket buffer"): close the CPC's sockets
+	@ when the CPC restarts. The M4 gets no reset signal when the CPC
+	@ restarts by a jump to 0, so an open connection kept delivering data:
+	@ with nobody reading, the ESP re-offered it every 125 ms, each time
+	@ holding the CPC. The M4 ROM's init (M4ROM.s init_rom) sends C_CONFIG
+	@ with size 22 and offset 0 at every cold start, and nothing else uses
+	@ offset 0. m4_command's C_CONFIG entry points here. For each socket
+	@ 1-4 whose sockinfo entry isn't all 0 (status, state, waiting: the
+	@ ESP has reported on it), it sends
+	@ 'NCLS' like esp_net_close, but each wait has a time limit: an ESP that
+	@ doesn't answer would otherwise hang the CPC's start. Then it clears the
+	@ sockets' receive counters (0x2000d274) and sockinfo entries like
+	@ C_NETSOCKET does, and goes on to cmd_config. Registers as at the
+	@ m4_command dispatch: r0 = r7 = packet, r6 = ROM image (Z80 0xC000),
+	@ sb = Z80 0xF000; interrupts on.
+	.balign 2
+	.global cmd_config_restart
+	.thumb_func
+cmd_config_restart:
+	ldrb r3, [r0, #3]                       @ config offset
+	cmp r3, #0
+	bne.w cmd_config
+	ldrb r3, [r0]                           @ packet size
+	cmp r3, #22
+	bne.w cmd_config
+	push {r0-r12, lr}
+	sub sp, #8
+	ldr.w r8, lit_cr_esp                    @ 0x2000c960: reply flag +0x960, answer pointer +0x964
+	ldrh.w r9, [sb, #0xf06]                 @ Z80 address of sock_info
+	sub.w r9, r9, #0xc000
+	add r9, r6                              @ sock_info in the ROM image
+	movs r4, #1                             @ socket
+1:	add.w r3, r9, r4, lsl #4
+	ldr r3, [r3]                            @ sockinfo +0 status (error), +1 state, +2 waiting
+	cbz r3, 3f                              @ all 0: never used, nothing to close
+	add r3, sp, #4
+	strb r4, [r3]                           @ request data: the socket number
+	movs r2, #0
+	str.w r2, [r8, #0x960]
+	str.w r3, [r8, #0x964]                  @ the answer goes there
+	movs r1, #1
+	str r1, [sp]                            @ length 1
+	ldr r0, lit_cr_ncls
+	bl esp_send_bounded
+	cbz r0, 2f                              @ 0 = sent
+	b 5f                                    @ the ESP didn't take it
+2:	ldr r2, lit_cr_wait
+6:	ldr.w r3, [r8, #0x960]
+	cbnz r3, 3f                             @ answered
+	subs r2, #1
+	bne 6b
+5:	cpsid i                                 @ no answer: give up on the rest,
+	add.w r3, r7, #0x7f0                    @ and point a late answer at
+	str.w r3, [r8, #0x964]                  @ the unused end of the packet buffer
+	cpsie i
+	b 4f
+3:	adds r4, #1
+	cmp r4, #4
+	bls 1b
+4:	cpsid i                                 @ clear the M4's socket state
+	ldr r3, lit_cr_sock
+	movs r2, #0
+	movs r4, #1
+7:	strd r2, r2, [r3]                       @ receive buffer record, 16 bytes
+	strd r2, r2, [r3, #8]
+	add.w r1, r9, r4, lsl #4                @ sockinfo entry: status, waiting, ...
+	str r2, [r1]
+	strd r2, r2, [r1, #4]
+	adds r3, #16
+	adds r4, #1
+	cmp r4, #4
+	bls 7b
+	cpsie i
+	add sp, #8
+	pop {r0-r12, lr}
+	b.w cmd_config
+
+	@ esp_send with a time limit: the same frame, but the final loop that
+	@ pulses PD5 until the ESP has clocked the request out gives up after
+	@ about 60 ms, cancels the request (bytes left = 0) and returns 1.
+	@ Returns 0 when sent. Same arguments: (tag, type, arg16, data, len).
+	.balign 2
+	.thumb_func
+esp_send_bounded:
+	ldr ip, lit_cr_esp
+	push {r4, r5, r6, r7, lr}
+	mov.w r7, #0x20000000
+	mov.w lr, #0
+	str.w lr, [ip, #0x960]
+	ldr r4, lit_cr_spi
+	ldr r6, lit_cr_gpiod
+	ldr r5, [sp, #0x14]
+	mov.w ip, #1
+	str.w ip, [r7, #0x1fc]                  @ busy
+	mov.w r7, #0x200000
+	str r7, [r6, #0x18]                     @ PD5 low
+	ldr r6, [r4, #4]
+	mov.w ip, #0x55
+	strb.w ip, [r6]
+	ldr r6, [r4, #4]
+	uxtb.w ip, r0
+	strb.w ip, [r6, #1]
+	ldr r6, [r4, #4]
+	ubfx ip, r0, #8, #8
+	strb.w ip, [r6, #2]
+	ldr r6, [r4, #4]
+	ubfx ip, r0, #0x10, #8
+	strb.w ip, [r6, #3]
+	lsr.w ip, r0, #0x18
+	ldr r0, [r4, #4]
+	strb.w ip, [r0, #4]
+	add.w ip, r5, #3
+	uxtb.w lr, ip
+	strb.w lr, [r0, #5]
+	ubfx lr, ip, #8, #8
+	strb.w lr, [r0, #6]
+	ubfx lr, ip, #0x10, #8
+	lsr.w ip, ip, #0x18
+	strb.w lr, [r0, #7]
+	cmp r5, #0
+	strb.w ip, [r0, #8]
+	strb r1, [r0, #9]
+	uxtb r1, r2
+	lsr.w r2, r2, #8
+	strb r1, [r0, #0xa]
+	strb r2, [r0, #0xb]
+	ble 3f
+	subs r2, r3, #1
+	rsb.w ip, r3, #0xd
+	add.w lr, r2, r5
+	b 2f
+1:	ldr r0, [r4, #4]
+2:	add.w r3, ip, r2
+	ldrb r1, [r2, #1]!
+	strb r1, [r0, r3]
+	cmp r2, lr
+	bne 1b
+	add.w r0, r5, #0xc
+	add.w r5, r5, #0x220
+4:	ldr r1, [r4, #8]
+	ldr r3, lit_cr_gpiod
+	movs r2, #0
+	mov.w r4, #0x20000000
+	str r2, [r1, #4]
+	str r0, [r1, #0xc]
+	movs r0, #0x20
+	str r5, [r1, #0x10]
+	str.w r2, [r4, #0x1fc]                  @ not busy
+	str r0, [r3, #0x18]                     @ PD5 high
+	ldr r5, lit_cr_send
+	mov.w r4, #0x200000
+5:	ldr r2, [r1, #0xc]                      @ bytes left
+	cbz r2, 6f
+	str r4, [r3, #0x18]                     @ pulse PD5
+	str r0, [r3, #0x18]
+	subs r5, #1
+	bne 5b
+	str r5, [r1, #0xc]                      @ time out: cancel (r5 = 0)
+	movs r0, #1
+	pop {r4, r5, r6, r7, pc}
+6:	movs r0, #0
+	pop {r4, r5, r6, r7, pc}
+3:	mov.w r5, #0x220
+	movs r0, #0xc
+	b 4b
+
+	.balign 4
+lit_cr_esp:
+	.word 0x2000c960
+lit_cr_ncls:
+	.word 0x4e434c53                        @ 'NCLS'
+lit_cr_wait:
+	.word 0x00400000                        @ reply wait, about 100 ms
+lit_cr_sock:
+	.word 0x2000d274                        @ per-socket receive records, 16 bytes each
+lit_cr_spi:
+	.word 0x20001124
+lit_cr_gpiod:
+	.word 0x40020c00
+lit_cr_send:
+	.word 0x00100000                        @ send wait, about 60 ms
