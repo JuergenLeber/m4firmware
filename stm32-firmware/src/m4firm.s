@@ -11547,13 +11547,13 @@ loc_0800e6f4:
 	beq loc_0800e7b0                        @ 0800e6fc
 loc_0800e6fe:                               @ label added for bus_read_end
 	str.w fp, [r0, #0x18]                   @ 0800e6fe
-	mov.w r3, #-1                           @ 0800e702
+	mov.w r2, #0x55555555                   @ 0800e702  @ test: was mov.w r3, #-1 (address FFFF); MODER value moved here
 	nop                                     @ 0800e706
 loc_0800e708:
 	ldrh.w r1, [lr, #0x10]                  @ 0800e708
 	ands r1, r1, #4                         @ 0800e70c
 	bne loc_0800e708                        @ 0800e710
-	mov.w r2, #0x55555555                   @ 0800e712
+	ldrh.w r3, [r0, #0xc10]                 @ 0800e712  @ test: the Z80's last address, still on A0-A15 (was mov.w r2, #0x55555555)
 	ldr r1, [r0]                            @ 0800e716
 	orr r1, r1, #0x15                       @ 0800e718
 	str r1, [r0]                            @ 0800e71c
@@ -11562,8 +11562,8 @@ loc_0800e708:
 	str.w r1, [r0, #0x400]                  @ 0800e726
 	mov.w r1, #1                            @ 0800e72a
 	strh.w r1, [r0, #0x418]                 @ 0800e72e
-	str.w r2, [r0, #0xc00]                  @ 0800e732
-	strh.w r3, [r0, #0xc14]                 @ 0800e736
+	strh.w r3, [r0, #0xc14]                 @ 0800e732  @ test: ODR first (the same address) ...
+	str.w r2, [r0, #0xc00]                  @ 0800e736  @ ... then A0-A15 outputs (order swapped)
 	cpsie i                                 @ 0800e73a
 loc_0800e73c:
 	wfi                                     @ 0800e73c
@@ -11679,14 +11679,14 @@ loc_0800e860:
 	cmp.w r1, #0xfc00                       @ 0800e86c
 	bne loc_0800e938                        @ 0800e870
 	str.w fp, [r0, #0x18]                   @ 0800e872
-	mov.w r3, #-1                           @ 0800e876
+	mov.w r2, #0x55555555                   @ 0800e876  @ test: was mov.w r3, #-1 (address FFFF); MODER value moved here
 	bfc sl, #0, #0xb                        @ 0800e87a
 	nop                                     @ 0800e87e
 loc_0800e880:
-	ldrh.w r2, [lr, #0x10]                  @ 0800e880
-	ands r2, r2, #4                         @ 0800e884
+	ldrh.w r3, [lr, #0x10]                  @ 0800e880  @ test: r3 instead of r2
+	ands r3, r3, #4                         @ 0800e884  @ test: r3 instead of r2
 	bne loc_0800e880                        @ 0800e888
-	mov.w r2, #0x55555555                   @ 0800e88a
+	ldrh.w r3, [r0, #0xc10]                 @ 0800e88a  @ test: the Z80's last address (was mov.w r2, #0x55555555)
 	ldr r1, [r0]                            @ 0800e88e
 	orr r1, r1, #0x15                       @ 0800e890
 	str r1, [r0]                            @ 0800e894
@@ -11695,8 +11695,8 @@ loc_0800e880:
 	str.w r1, [r0, #0x400]                  @ 0800e89e
 	mov.w r1, #1                            @ 0800e8a2
 	strh.w r1, [r0, #0x418]                 @ 0800e8a6
-	str.w r2, [r0, #0xc00]                  @ 0800e8aa
-	strh.w r3, [r0, #0xc14]                 @ 0800e8ae
+	strh.w r3, [r0, #0xc14]                 @ 0800e8aa  @ test: ODR first (the same address) ...
+	str.w r2, [r0, #0xc00]                  @ 0800e8ae  @ ... then A0-A15 outputs (order swapped)
 	ldrb.w r2, [sl, #1]                     @ 0800e8b2
 	cmp r2, #0x2e                           @ 0800e8b6
 	bne loc_0800e8c8                        @ 0800e8b8

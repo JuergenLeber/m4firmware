@@ -222,6 +222,7 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix(stm32): …short CPC reset…` | `stm32-firmware/src/m4firm.s` | the bus loop resets its ROM state on /RESET low alone, not only when BRST is low too (see "Firmware bus loop") | 2 immediates at `0x0800e7c6` and `0x0800e7ce`, the header CRC |
 | `perf(stm32): …poll the bus…` | `stm32-firmware/src/m4firm.s` | `bus_wait`: the bus loop polls GPIOB instead of sleeping in `wfe` (see "Firmware bus loop") | 4 bytes at `0x0800e7b0` (`b.w bus_wait`), a label at `0x0800e7b4`, 52 bytes appended, the header |
 | `fix(stm32): …until /BUSAK…` | `stm32-firmware/src/m4firm.s` | `bus_release`: when giving the bus back, /MREQ, /IORQ, /RD and /WR stay driven high until /BUSAK goes high (see "Firmware bus loop") | 4 bytes each at `0x0800e77a` and `0x0800e904` (`b.w bus_release`), the label `bus_wait_next` in `bus_wait`, 52 bytes appended, the header |
+| `fix(stm32): …address bus steady…` | `stm32-firmware/src/m4firm.s` | both holds drive A0–A15 with the Z80's last address instead of `0xFFFF`, output value before output mode (see "Firmware bus loop") | 4 bytes each at `0x0800e702`, `0x0800e712`, `0x0800e876`, `0x0800e88a`; `0x0800e880`/`0x0800e884` use `r3`; the two stores at `0x0800e732`/`0x0800e736` and `0x0800e8aa`/`0x0800e8ae` swapped; the header |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see "Firmware socket buffer") | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
 
@@ -583,6 +584,28 @@ first cycle may already have started. The reset path (`[0x10000410]`
 Risk: after /BUSAK goes high the Z80 drives /MREQ low within about half
 a clock. The release takes a few STM32 instructions (well under 100 ns),
 but if it is late, both sides drive /MREQ for a moment.
+
+**Changed** (experiment, see "Hand patches"): the address bus no longer
+jumps to `0xFFFF` when a hold starts. Logic analyser captures on a failing
+6128 (2.0.8 and 3.0.0) showed:
+* [M] RAM damage of one data bit, 0 → 1, at several addresses with the
+  same low 7 bits, in program code, text and screen RAM;
+* [M] one case bracketed by a network hold, with no CPU write to that RAM;
+* [M] in normal operation the Z80 changes A8–A15 only at four fixed points
+  of the CPC's 1 µs memory cycle. The M4's switch to `0xFFFF` follows
+  /BUSAK plus a few instructions and isn't tied to that cycle: at
+  740–790 ns for command holds, mostly 970–980 ns for network holds.
+
+[H] If the row address changes while the Gate Array starts a RAM cycle
+(/RAS falling), a DRAM row can be disturbed. /RAS isn't on the expansion
+port, so that isn't measured.
+
+Both holds (`0x0800e708` ESP, `0x0800e880` command) now read GPIOE IDR
+right after /BUSAK goes low, while the lines still hold the Z80's last
+address, and drive exactly that: the output value first, then output mode.
+The original wrote the mode first and the value second. The address lines
+don't change at the start of a hold any more. The release (`bus_release`)
+is unchanged.
 
 ### Firmware CPC commands
 
