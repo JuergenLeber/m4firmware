@@ -1231,7 +1231,27 @@ sends the same CGIs and uploads as Duke's pages.
 | Files | `/sd/m4/dir.txt` after `config.cgi?ls=` | `ls`, `cd`, `mkdir`, `rm`, `run2` (Start on a `.dsk` lists the image and runs `DISC`/`DISK`, else `MENU`, `START`, `RUN`, `LOADER`, `BOOT` or `GO`, else its only `.BAS`, `.BIN` or file, else a file named like the image); uploads to `/upload.html` (field `file`, filename = target path); downloads from `/sd/…` |
 | ROMs | `roms.shtml` (options and 32 slots) | `checkbox2.cgi`, `checkbox3.cgi`, `checkbox4.cgi`, `config.cgi?m4=`/`m4rb=`/`lwsl=`; `roms.shtml?rmsl=N`; uploads to `/roms.shtml` (`slotnum`, `slotname`, `uploadedfile`; cartridge = slot 48) |
 | Control | — | `config.cgi?mres=`, `cres=`, `chlt=`, `cnmi=`, `cctr=`, `run=`, `cd2=` |
+| Control, firmware update | `/sd/m4/dir.txt` after `config.cgi?ls=/`; `/sd/m4/report.txt` | uploads to `/upload.html` as `/M4FIRM.BIN` and `/ESPFIRM.BIN`; `config.cgi?mres=` |
 | Settings | `settings.shtml` (the `<input>` values the SSI tags write) | `config.cgi` per form (time zone, NTP, name, Wi-Fi, address, DNS), `checkbox.cgi` (DHCP) |
+
+**Firmware update** (Control). The page checks each file before it uploads
+it, the way the board would: the header size, that the header's total size
+matches the file, the CRC (`src/firmware.ts`, the same STM32 CRC as
+`tools/m4img.py`), and what the payload is (an ESP image starts with
+`0xE9`; the STM32 firmware with its vector table). It also checks the size:
+a `M4FIRM.BIN` has to end below sector 6 (at most `0x38000` bytes), because
+the bootloader erases as many sectors as the file needs. The file is
+uploaded under the name the board looks for, whatever it was called. Then
+the page lists the root and compares the sizes. After "Restart M4 to
+install" it waits for the board; with an `ESPFIRM.BIN`, first until it goes
+offline and then until it is back. Then it checks the root until both files
+are gone, because the board deletes them at every start, installed or not
+(the bootloader skips a bad `M4FIRM.BIN` without a message, and the
+firmware deletes it anyway). A file still there means the board didn't
+look at it, for example because the card wasn't ready after the reset. With
+an `ESPFIRM.BIN`, it also shows `/m4/report.txt`. A damaged byte that
+leaves the size unchanged is only caught by the board's own CRC check;
+reading the file back would hold the CPC too long.
 
 Forms that make the ESP answer with `restart.shtml` (Wi-Fi, address, DNS,
 M4 reset) show a wait screen that polls `/upload.html` until the board is

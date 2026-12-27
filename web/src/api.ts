@@ -359,6 +359,33 @@ export const control = {
 };
 
 /** Waits until the M4 answers again after a reset. */
+/** Waits until the board stops answering (the ESP goes offline while the STM32 flashes it). */
+export async function waitForBoardGone(timeoutMs: number): Promise<boolean> {
+  const end = Date.now() + timeoutMs;
+  while (Date.now() < end) {
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 2500);
+      const r = await fetch('/upload.html', { cache: 'no-store', signal: ctl.signal });
+      clearTimeout(t);
+      if (!r.ok) return true;
+    } catch {
+      return true;
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  return false;
+}
+
+/** The STM32's start-up report (/m4/report.txt, written when it found an ESPFIRM.BIN). */
+export async function readReport(): Promise<string | null> {
+  try {
+    return (await get('/sd/m4/report.txt')).trim();
+  } catch {
+    return null;
+  }
+}
+
 export async function waitForBoard(timeoutMs = 60000): Promise<boolean> {
   const end = Date.now() + timeoutMs;
   await new Promise((r) => setTimeout(r, 3000));

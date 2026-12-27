@@ -104,9 +104,9 @@ export function UiProvider({ children, onRestarted }: { children: ComponentChild
   );
 }
 
-export function Card({ title, children, actions }: { title: string; children: ComponentChildren; actions?: ComponentChildren }) {
+export function Card({ title, children, actions, wide }: { title: string; children: ComponentChildren; actions?: ComponentChildren; wide?: boolean }) {
   return (
-    <section class="card">
+    <section class={wide ? 'card wide' : 'card'}>
       <header class="card-head">
         <h2>{title}</h2>
         {actions && <div class="card-actions">{actions}</div>}

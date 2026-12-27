@@ -1,5 +1,6 @@
 import { control } from '../api';
 import { Card, Field, useUi } from '../ui';
+import { Firmware } from './Firmware';
 
 export function Control() {
   const { run, busy } = useUi();
@@ -46,6 +47,7 @@ export function Control() {
           </button>
         </div>
       </Card>
+      <Firmware />
     </div>
   );
 }

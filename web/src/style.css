@@ -123,7 +123,7 @@ h3 { font-size: 0.95rem; color: var(--muted); margin-top: 0.75rem; }
   box-shadow: var(--shadow);
   min-width: 0;
 }
-.grid > .card:only-child, .main > .card { grid-column: 1 / -1; }
+.grid > .card:only-child, .grid > .card.wide, .main > .card { grid-column: 1 / -1; }
 
 .card-head {
   display: flex;
@@ -262,6 +262,12 @@ input:not([type='checkbox']) {
   border: 1px solid var(--warn);
   background: color-mix(in srgb, var(--warn) 14%, transparent);
 }
+
+/* firmware update */
+.result { margin-top: 0.75rem; padding: 0.75rem 1rem; border-radius: var(--radius); border: 1px solid var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.result.bad { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.result p { margin: 0.25rem 0; }
+.result pre { margin: 0.5rem 0 0; white-space: pre-wrap; }
 
 /* files */
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem; margin-bottom: 0.75rem; }
