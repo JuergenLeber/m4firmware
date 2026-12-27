@@ -14,8 +14,8 @@ can be inserted or moved and the linker fixes up all references.
 
 ## Release 3.0.0
 
-**Status: not published yet.** Waiting for Duke's confirmation before the
-modified binaries are released.
+**Status: published** on 27 December 2026 at `leber.dev/cpc/`, where
+`|UPGRADE` fetches it.
 
 3.0.0 is Duke's 2.0.8 with fixes, built from this disassembly. The main
 fix is for the CPC 6128 crashing, rebooting, showing garbage on screen
@@ -78,6 +78,9 @@ ESP side (`ESPFIRM.BIN`):
 * Web interface: the "Rom number" field works; oversized ROM uploads no
   longer mark their slot; small cartridge uploads go to `CARTIMG.BIN`;
   summer time switches at 01:00 UTC.
+* A new web interface (see "ESP web interface", new web interface): files
+  with upload, Start for disc images, ROM slots, CPC control, settings and
+  a checked firmware update. Duke's start page is kept as `classic.shtml`.
 * Version 3.0.0; the online upgrade (`C_UPGRADE`) fetches from
   `leber.dev/cpc/` instead of spinpoint.org.
 
@@ -109,10 +112,11 @@ loses upload chunks.
 | file | size | SHA-256 |
 |---|---|---|
 | `M4FIRM.BIN` | 118424 | `d55b309d2c876d2d502ef4398cf35cf1e8dd01ebb29232ca6f979fc8a04d89a6` |
-| `ESPFIRM.BIN` | 386064 | `adb639b3160c32fef79f6d89e2962bea7cd05b99700eb107b4cde1664e9d4087` |
+| `ESPFIRM.BIN` | 540104 | `bce79703438b471302ee446c4a9c096f4ffdf048a7053ae35b3a640001235632` |
 | `version.bin` | 8 | `8b2411fd2139f8d888256fbb80849293b114a120e38493781be2fbe795b69b45` |
 
-Built from commit `63a7ae9` with `make dist`. To go back, install Duke's
+Built from commit `13934f5` (tag `v3.0.0`) with `make dist`; the STM32 firmware is
+unchanged since `63a7ae9`. To go back, install Duke's
 2.0.8 files the same way (SHA-256 `61c7ea8a…` and `268d2818…`, in
 `m4hardware/`).
 
