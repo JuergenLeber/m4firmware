@@ -42877,8 +42877,8 @@ bus_wait_next:                              @ entry when no cycle was handled
 	@ letting the control lines float. The original released A0-A15,
 	@ /IORQ, /RD, /WR (PB0-2) and /MREQ (PC0) to inputs and only then
 	@ raised /BUSRQ. Until the Z80 drives them again, one or two clocks
-	@ later, nothing but the STM32's 40k pull-ups held them, and the CPC's
-	@ Gate Array takes a memory cycle with /RD high as a write. Now the
+	@ later, nothing but the STM32's 40k pull-ups held them (a precaution:
+	@ the captures showed no glitch on them, see README). Now the
 	@ control lines stay driven high until /BUSAK (PA2) goes high, and are
 	@ released right after it, /MREQ first: the Z80 drives them high from
 	@ that edge and pulls /MREQ low about half a clock later. A0-A15 also

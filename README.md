@@ -12,6 +12,121 @@ can be inserted or moved and the linker fixes up all references.
 | [stm32-firmware](stm32-firmware/) | `M4FIRM.BIN` v2.0.8 (patched builds: 3.0.0) | STM32F407VG | file at `0x08008000`, image at `0x08008200` |
 | [esp8266-firmware](esp8266-firmware/) | `ESPFIRM.BIN` v2.0.8 (patched builds: 3.0.0) | ESP8266 (ESP-12F, Xtensa LX106), non-OS SDK 2.2.1 | flash `0x0` + irom0 at `0x10000` |
 
+## Release 3.0.0
+
+**Status: not published yet.** Waiting for Duke's confirmation before the
+modified binaries are released.
+
+3.0.0 is Duke's 2.0.8 with fixes, built from this disassembly. The main
+fix is for the CPC 6128 crashing, rebooting, showing garbage on screen
+and losing memory contents while the M4 receives network data or a web
+upload.
+
+### What was wrong on the 6128
+
+[M] = measured with a logic analyser on a failing 6128, [H] = hypothesis.
+
+* To talk to the ESP or run a command, the M4 stops the Z80 with /BUSRQ
+  and takes the bus (a "hold"). 2.0.8 switched A0–A15 to `0xFFFF` a few
+  instructions after /BUSAK went low. At the end it released them before
+  the Z80 had taken the bus back, so they floated on the STM32's weak
+  pull-ups for up to about 500 ns.
+* [M] In normal operation the Z80 changes the address only at four fixed
+  points of the CPC's 1 µs memory cycle. The M4's changes came at other
+  points, and network holds start at arbitrary points.
+* [M] The damage is one data bit along a whole DRAM row: every address
+  that shares the row's low address bits, in program code, text and
+  screen RAM alike. It also appeared with the CPC idle at Ready and only
+  holds going on.
+* [H] A row address that changes while the Gate Array starts a RAM cycle
+  (/RAS falling) disturbs that row. /RAS isn't on the expansion port, so
+  this part isn't measured. Why only some 6128s are affected (all of the
+  tester's 464s and an early 6128 work) isn't known either; board
+  revision, Gate Array or RAM chips are the likely differences.
+* [M] After a CPC restart by a jump to 0 (a crash, CTRL+SHIFT+ESC), the
+  M4 gets no reset. Open connections went on delivering data nobody read,
+  and the ESP's re-offers held the CPC 8 times a second for minutes.
+
+Ruled out on the way: the CPU (SGS and Zilog Z80s fail alike), the M4
+module, the network, the power supply.
+
+### What changed
+
+CPC side (`M4FIRM.BIN`):
+* The address bus no longer changes during a hold: the M4 drives the
+  Z80's last address from /BUSAK low until /BUSAK goes high again (see
+  "Firmware bus loop").
+* /MREQ, /IORQ, /RD and /WR also stay driven until /BUSAK goes high.
+* When the ESP asks for a hold, /BUSRQ goes low during the memory read,
+  so the Z80 doesn't run one unserved machine cycle.
+* The bus loop polls instead of sleeping in `wfe`, and notices a short
+  CPC reset.
+* All sockets are closed when the CPC restarts (see "Firmware socket
+  buffer").
+* `C_NETRECV` can no longer be interrupted by incoming data halfway
+  through.
+* The STM32 replies to an upload chunk before writing it to the SD card,
+  so slow SD writes no longer look like lost replies.
+* The banner and `|VERSION` show 3.0.0.
+
+ESP side (`ESPFIRM.BIN`):
+* The receive callback no longer blocks WiFi while the CPC isn't reading
+  (it hands the data back to lwIP).
+* The reply timeout is 2 s, measured in time, with debug output on
+  resends. Before an upload chunk the ESP waits while the STM32 still
+  writes the previous one.
+* Web interface: the "Rom number" field works; oversized ROM uploads no
+  longer mark their slot; small cartridge uploads go to `CARTIMG.BIN`;
+  summer time switches at 01:00 UTC.
+* Version 3.0.0; the online upgrade (`C_UPGRADE`) fetches from
+  `leber.dev/cpc/` instead of spinpoint.org.
+
+Details and addresses for every change are in "Hand patches".
+
+### Tested
+
+On a failing 6128 (SGS Z80), with the M4 at the expansion port:
+
+| test | 2.0.8 | 3.0.0 release |
+|---|---|---|
+| TELTEST 5, fast sender | failed after 25 and 35 lines | over 1 hour without problems |
+| ROWTRAP, fast sender | (3.0.0 before the address fix: damage or crash within 1–8 min, 3 of 3 runs) | 53 min clean (with the address fix, before the socket close) |
+| ROWTRAP, slow sender | | 1 hour clean, 30,000 lines, nothing lost (with the address fix) |
+| CTRL+SHIFT+ESC with a connection open | holds every 125 ms for minutes | sockets closed, holds stop about 0.5 s after the restart, start about 20–40 ms later |
+| CPC resets, M4 module resets | clean | clean |
+| web uploads at the BASIC prompt | corrupted and crashed the CPC 2 of 2 | 20 clean (before the address fix) |
+
+Not yet repeated with the release build: the tester's other two 6128s,
+a 464, MEMWATCH 4, web uploads, SD access, ROM slots, `|HTTPGET` and
+`|HTTPMEM`.
+
+### Installing
+
+Copy `M4FIRM.BIN` and `ESPFIRM.BIN` to the root of the SD card and
+restart the M4. **Update both together:** the new STM32 with the old ESP
+loses upload chunks.
+
+| file | size | SHA-256 |
+|---|---|---|
+| `M4FIRM.BIN` | 118424 | `d55b309d2c876d2d502ef4398cf35cf1e8dd01ebb29232ca6f979fc8a04d89a6` |
+| `ESPFIRM.BIN` | 386064 | `adb639b3160c32fef79f6d89e2962bea7cd05b99700eb107b4cde1664e9d4087` |
+| `version.bin` | 8 | `8b2411fd2139f8d888256fbb80849293b114a120e38493781be2fbe795b69b45` |
+
+Built from commit `63a7ae9` with `make dist`. To go back, install Duke's
+2.0.8 files the same way (SHA-256 `61c7ea8a…` and `268d2818…`, in
+`m4hardware/`).
+
+### Known limits
+
+* A CPC restart by a jump to 0 still takes 5–7 network holds before the
+  M4 ROM's init lets the M4 close the sockets. With the fixed hold they
+  showed no damage.
+* A socket that was created but never reported on by the ESP isn't
+  closed at a restart.
+* While a program stops reading without restarting, the ESP still asks
+  for free space every 125 ms, holding the CPC each time. A backoff is
+  possible later.
+
 ## Building
 
 Requirements: `arm-none-eabi` binutils, the `xtensa-lx106-elf` toolchain
@@ -217,7 +332,8 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix(esp): …busy-wait…` | `src/irom0.s`, `src/patches.s` | `tcp_recv` gets `sock_recv_nowait`, which hands back what the STM32 can't take instead of waiting (see "ESP request handlers") | 3 bytes of the literal at `0x4023c7cc`, 264 bytes appended to irom0, the M4 header size and CRC |
 | `fix(esp): …summer time…` | `src/irom0.s`, `src/patches.s` | `tm_eu_dst` switches at 01:00 UTC in every time zone (see "ESP web interface", time) | 2 instructions at `0x4023d32b` and `0x4023d360`, 28 bytes appended to irom0, the M4 header size and CRC |
 | `fix(esp): …reply timeout…` | `src/irom0.s`, `src/patches.s` | `stm_send_sum_patched`: 2 s time-based reply timeout instead of 600,000 polls, debug output on resends and slow replies (see "ESP uploads") | the literal at `0x40220e74`, 1040 bytes appended to irom0, the M4 header size and CRC |
-| `fix: …reply before writing…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/patches.s` | the STM32 replies to `WRTE` before it calls `f_write` and answers 0x01 while it writes; before each frame the ESP waits until that ends (see "ESP uploads"). **Update both firmwares together** | STM32: the `bl esp_msg_wrte` at `0x0800d59a` (now `b.w esp_msg_wrte_early`), 176 bytes appended, the header; ESP: the literal at `0x40220e74`, 272 more bytes in `stm_send_sum_patched`, the header |
+| `fix: …reply before writing…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/patches.s` | the STM32 replies to `WRTE` before it calls `f_write` and answers 0x01 while it writes; before each `WRTE` frame the ESP waits until that ends (see "ESP uploads"). **Update both firmwares together** | STM32: the `bl esp_msg_wrte` at `0x0800d59a` (now `b.w esp_msg_wrte_early`), 176 bytes appended, the header; ESP: the literal at `0x40220e74`, 272 more bytes in `stm_send_sum_patched`, the header |
+| `fix(esp): …only before WRTE…` | `esp8266-firmware/src/patches.s` | the busy wait runs only before `WRTE` frames, not before `NDAT`, `HDAT` and `NPEK` (see "ESP uploads") | 2 instructions in `stm_send_sum_patched`, a literal, the header |
 | `fix(stm32): …bus request…` | `stm32-firmware/src/m4firm.s` | `bus_read_end`: when the ESP asks, /BUSRQ goes low during the memory read, not after it, so the Z80 doesn't run one unserved machine cycle (see "Firmware bus loop") | 14 bytes at `0x0800e9da` (`b.w bus_read_end`, 5 `nop`), a label at `0x0800e6fe`, 40 bytes appended, the header |
 | `fix(stm32): …short CPC reset…` | `stm32-firmware/src/m4firm.s` | the bus loop resets its ROM state on /RESET low alone, not only when BRST is low too (see "Firmware bus loop") | 2 immediates at `0x0800e7c6` and `0x0800e7ce`, the header CRC |
 | `perf(stm32): …poll the bus…` | `stm32-firmware/src/m4firm.s` | `bus_wait`: the bus loop polls GPIOB instead of sleeping in `wfe` (see "Firmware bus loop") | 4 bytes at `0x0800e7b0` (`b.w bus_wait`), a label at `0x0800e7b4`, 52 bytes appended, the header |
@@ -564,17 +680,17 @@ delay a bus cycle. The Z80 runs no refresh cycles while it is off the bus.
 How long that is depends on the traffic: every ESP frame (for example an
 `NDAT` with up to 1460 bytes, plus the STM32's reply) and every command.
 
-**Changed** (experiment, see "Hand patches"): the bus release keeps the
-control lines driven. The original, at both release points (`0x0800e77a`
+**Changed** (see "Hand patches"): the bus release keeps the control
+lines driven. The original, at both release points (`0x0800e77a`
 and `0x0800e904`), switched A0–A15, /MREQ, /IORQ, /RD and /WR to inputs
 first and only then set /BUSRQ high. The Z80 drives the bus again only
 after it has seen /BUSRQ high and raised /BUSAK, up to about two clocks
 (500 ns) later. Until then the four control lines float, held only by
 the STM32's internal pull-ups (about 40 kΩ); the board has no external
-ones. [H] The Gate Array has no /WR input and treats an /MREQ cycle with
-/RD high as a write, so a dip on a floating /MREQ could write to the
-CPC's RAM. That would match characters changing on screen during uploads
-without a crash.
+ones. The worry was that a dip on a floating /MREQ could start a stray
+memory cycle. The later captures never showed a control line low during
+a hold or its edges; the RAM damage came from the address lines (see
+below). The change stays as a precaution.
 
 `bus_release` (appended) sets /BUSRQ high with the control lines still
 driven high, waits for /BUSAK high, then releases /MREQ and right after it
@@ -588,8 +704,8 @@ Risk: after /BUSAK goes high the Z80 drives /MREQ low within about half
 a clock. The release takes a few STM32 instructions (well under 100 ns),
 but if it is late, both sides drive /MREQ for a moment.
 
-**Changed** (experiment, see "Hand patches"): the address bus no longer
-jumps to `0xFFFF` when a hold starts. Logic analyser captures on a failing
+**Fixed** (see "Hand patches"): the address bus no longer jumps to
+`0xFFFF` when a hold starts. This is the main fix for the 6128. Logic analyser captures on a failing
 6128 (2.0.8 and 3.0.0) showed:
 * [M] RAM damage of one data bit, 0 → 1, at several addresses with the
   same low 7 bits, in program code, text and screen RAM;
@@ -615,6 +731,12 @@ the pull-ups for up to about 500 ns until the Z80 drove them again, so low
 lines could drift upwards while the Gate Array ran its RAM cycles. Now
 they stay driven with the held address until /BUSAK goes high and are
 released first, right before /MREQ and the other control lines.
+
+[M] Result with both changes: with the analyser, 0 address changes in 96
+holds while /BUSAK was low, and the Z80's first address after a hold
+always at one of the four normal points. TELTEST 5 ran over an hour and
+ROWTRAP 53 minutes to an hour clean, where 3.0.0 failed within minutes.
+See "Release 3.0.0".
 
 ### Firmware CPC commands
 
