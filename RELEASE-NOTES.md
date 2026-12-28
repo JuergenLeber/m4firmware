@@ -17,6 +17,7 @@ CPC side (`M4FIRM.BIN`):
 
 * `|CD` with an absolute path only worked from the root: from `/m4`, `|CD,"/GAMES"` looked for `/m4/GAMES` and said "Unknown directory". An absolute path now always starts from `/`, and if the folder doesn't exist the M4 stays where it was. See [Firmware CPC commands](docs/internals.md#firmware-cpc-commands).
 * Running a file from the web did nothing when it was in a folder with a name of 1 or 2 characters, such as `/m4`: the M4 took the folder for a cartridge image and went back to `/`. See [Firmware CPC commands](docs/internals.md#firmware-cpc-commands).
+* After Control's "Start Cart", an M4 reset no longer goes back into cartridge mode at the next web request (the flag was never cleared and survived the reset).
 
 ESP side (`ESPFIRM.BIN`):
 

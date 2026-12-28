@@ -11575,8 +11575,7 @@ loc_0800e73c:
 	ldr.w r3, [sb, #0x414]                  @ 0800e750
 	cmp r3, #1                              @ 0800e754
 	bne loc_0800e75c                        @ 0800e756
-	ldr r3, dat_0800e9ec                    @ 0800e758
-	bx r3                                   @ 0800e75a
+	b.w ctr_enter                           @ 0800e758  @ fix: was ldr r3, dat_0800e9ec; bx r3, see ctr_enter
 loc_0800e75c:
 	cmp r3, #2                              @ 0800e75c
 	bne loc_0800e774                        @ 0800e75e
@@ -43335,3 +43334,17 @@ m4_fs_restore:
 	add sp, sp, #0x33c
 	pop {r4, r5, pc}
 	.ltorg
+
+	@ Hand patch: Control's "Start Cart" (CCTR) sets [0x10000414] = 1 and
+	@ the bus loop enters cartridge mode at the next ESP hold. The flag was
+	@ never cleared, and CCM RAM survives an M4 reset (NVIC; the start-up
+	@ code clears only SRAM). So after an M4 reset the first ESP message
+	@ (a web Run, a listing) took the CPC back into cartridge mode. Now the
+	@ flag is cleared when it is used, as the NMI value 2 already was.
+	.thumb_func
+	.global ctr_enter
+	.type ctr_enter, %function
+ctr_enter:
+	movs r3, #0
+	str.w r3, [sb, #0x414]
+	b.w cpc_bus_loop_ctr
