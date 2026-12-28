@@ -310,12 +310,24 @@ export function downloadUrl(path: string): string {
 
 export type Progress = (sent: number, total: number) => void;
 
+/**
+ * Marker of /uploaderr.html, which the ESP (from 3.0.1) sends instead of the
+ * POST's page when the STM32 couldn't write the whole file to the SD card.
+ */
+export const UPLOAD_FAILED = '<!-- m4-upload-failed -->';
+const UPLOAD_FAILED_TEXT =
+  'The file could not be written completely to the SD card (card full, write-protected or a write error). The file on the card is incomplete.';
+
 function post(url: string, form: FormData, onProgress?: Progress): Promise<string> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', url);
     xhr.upload.onprogress = (e) => onProgress?.(e.loaded, e.total);
-    xhr.onload = () => (xhr.status < 400 ? resolve(xhr.responseText) : reject(new HttpError(xhr.status, url)));
+    xhr.onload = () => {
+      if (xhr.status >= 400) reject(new HttpError(xhr.status, url));
+      else if (xhr.responseText.includes(UPLOAD_FAILED)) reject(new Error(UPLOAD_FAILED_TEXT));
+      else resolve(xhr.responseText);
+    };
     xhr.onerror = () => reject(new Error(`${url}: upload failed`));
     xhr.send(form);
   });

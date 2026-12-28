@@ -1068,6 +1068,34 @@ interrupts, works inside the EXTI4 handler.
   * `stm_send_sum: <tag> waited <us> us (<polls> polls) for the STM32 to finish`
     when the wait took 100 ms or more.
 
+**Write errors** (changed in 3.0.1, see [Hand patches](development.md#hand-patches)). Since the
+reply comes before the write, a failed or short `f_write` (card full,
+write error) can't show in it. Before 3.0.1 the upload then simply
+"succeeded" with an incomplete file. Now:
+
+* **STM32.** `esp_msg_wrte_early` keeps a failed `f_write` result, or
+  `FR_DENIED` for a short write, in the FIL's `err` byte (+0x15) if it is
+  still 0. FatFs's `f_write` returns `err` for every later call, so
+  nothing more is written and the file ends where the error happened.
+  `esp_msg_clse` calls `f_close_upload` instead of `f_close`: it closes
+  the file as before, but if `err` was set, it frees the handle's table
+  entry and returns the error. `esp_msg_clse` then sends its failure
+  reply (the handle instead of 0), as it always did when `f_close`
+  failed or the handle wasn't open.
+* **ESP.** `stm_file_close` turns a failure reply into -2, which
+  `httpd_post_finished` ignored. Its first close (`0x4023c145`) now calls
+  `upload_close_checked`: on an error it copies `/uploaderr.html` into
+  the response URI (`0x3fff0748`), so the POST is answered with that page
+  instead of its own, and sets the upload mode to 0, so a failed ROM
+  upload doesn't mark its slot for flashing.
+* **Web interface.** An upload whose answer contains the page's marker
+  comment (`<!-- m4-upload-failed -->`) fails with a message.
+
+An upload whose file couldn't be opened, for example in a folder that
+doesn't exist, now fails the same way: the ESP closes the upload even
+then, and the STM32 has always answered that close with its failure
+reply.
+
 So the reply wait and the busy wait each have their own 2 s limit. The
 worst case before a resend is about 4 s, still below the hardware
 watchdog. During the busy wait the ESP doesn't resend, so a slow write is

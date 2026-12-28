@@ -7607,7 +7607,7 @@ loc_0800c608:
 loc_0800c638:
 	adds r0, r6, #1                         @ 0800c638
 	add r0, r8                              @ 0800c63a
-	bl f_close                              @ 0800c63c
+	bl f_close_upload                       @ 0800c63c  @ upload errors: was bl f_close
 	cmp r0, #0                              @ 0800c640
 	bne loc_0800c608                        @ 0800c642
 	strb.w r0, [r8, r6]                     @ 0800c644
@@ -42802,9 +42802,22 @@ esp_msg_wrte_early:
 	mla r0, ip, r3, r0
 	adds r1, #9                             @ data, r2 = len
 	sub sp, #8
-	add r3, sp, #4                          @ bytes written (unused)
+	add r3, sp, #4                          @ bytes written
+	mov r4, r0                              @ FIL
+	mov r5, r2                              @ len
 	bl f_write
-	add sp, #8
+	@ upload errors: the reply has gone, so keep a failed or short write
+	@ in the FIL's err (+0x15). f_write then refuses every later chunk,
+	@ and f_close_upload reports it at CLSE.
+	ldr r1, [sp, #4]
+	cbnz r0, 5f
+	cmp r1, r5
+	beq 6f
+	movs r0, #7                             @ short write (card full): FR_DENIED
+5:	ldrb r1, [r4, #0x15]
+	cbnz r1, 6f                             @ keep the first error
+	strb r0, [r4, #0x15]
+6:	add sp, #8
 	movs r0, #0
 	str.w r0, [r6, #0x1fc]                  @ done: not busy
 	pop {r4, r5, r6, pc}
@@ -43109,3 +43122,23 @@ version_current_args:
 	movs r3, #VPAT
 	str r3, [sp, #12]
 	bx lr
+
+	@ Hand patch (docs/internals.md "ESP uploads"): CLSE reports a write error.
+	@ esp_msg_wrte_early replies before f_write and keeps a failure in the
+	@ FIL's err (+0x15), which f_close doesn't look at. This closes the file
+	@ like before; if it had a write error, it frees the handle's table
+	@ entry (byte before the FIL) as the success path does and returns the
+	@ error, so esp_msg_clse sends the failure reply (the handle, not 0).
+	.balign 2
+	.global f_close_upload
+	.thumb_func
+f_close_upload:
+	push {r4, r5, r6, lr}
+	mov r5, r0
+	ldrb r4, [r0, #0x15]                    @ write error before the close
+	bl f_close
+	cbnz r0, 1f                             @ close failed: as before
+	cbz r4, 1f                              @ no write error: r0 = 0
+	strb r0, [r5, #-1]                      @ free the table entry
+	mov r0, r4
+1:	pop {r4, r5, r6, pc}

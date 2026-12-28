@@ -10,6 +10,7 @@ builds the files and creates the release. See the
 Not released yet.
 
 * The version is taken from the file `VERSION`; all places in both firmwares follow it.
+* Uploads that couldn't be written completely to the SD card (card full, write error, or a folder that doesn't exist) now fail with a message, instead of leaving an incomplete file without notice. A failed ROM upload no longer marks its slot for flashing. Update both firmwares together.
 
 ## 3.0.0
 

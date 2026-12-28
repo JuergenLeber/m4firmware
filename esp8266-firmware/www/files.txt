@@ -16,3 +16,4 @@ files.shtml
 upload.html
 classic.shtml
 running.shtml
+uploaderr.html

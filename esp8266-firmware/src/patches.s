@@ -619,3 +619,40 @@ stm_send_sum_patched:                       # (tag, len, data, hdr[3]) -> u16 re
 	l32i a8, a1, 64
 	sub a7, a7, a8
 	ret.n
+
+# Upload write errors (docs/internals.md "ESP uploads"). The STM32 replies to
+# each WRTE before it writes, so a failed or short f_write can't show in
+# that reply. It records the error in the file and reports it in the CLSE
+# reply instead, which stm_file_close turns into a non-zero result. The
+# original httpd_post_finished ignored that result. Its first close
+# (0x4023c145) now calls upload_close_checked: on an error it answers the
+# POST with /uploaderr.html instead of the upload's page, and clears the
+# upload mode, so a failed ROM upload doesn't mark its slot for flashing.
+	.align 4
+lit_uc_uri:
+	.word 0x3fff0748                        # the POST's response URI (128 bytes)
+lit_uc_err:
+	.word uploaderr_uri
+lit_uc_strcpy:
+	.word 0x40002a88                        # ROM copy, as post_begin uses it
+lit_uc_state:
+	.word 0x3fff07e4                        # upload state: mode, slot, ...
+uploaderr_uri:
+	.asciz "/uploaderr.html"
+	.align 4
+	.global upload_close_checked
+upload_close_checked:
+	addi a1, a1, -16
+	s32i.n a0, a1, 12
+	call0 stm_file_close
+	beqz a2, 1f
+	l32r a2, lit_uc_uri
+	l32r a3, lit_uc_err
+	l32r a0, lit_uc_strcpy
+	callx0 a0
+	l32r a2, lit_uc_state
+	movi.n a3, 0
+	s32i.n a3, a2, 0                        # mode 0: no ROM slot entry
+1:	l32i.n a0, a1, 12
+	addi a1, a1, 16
+	ret.n

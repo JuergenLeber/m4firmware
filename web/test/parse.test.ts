@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { cgiPath, findStartFile, insideImage, parentDir, parseDir, parseRoms, parseSettings } from '../src/api';
+import { UPLOAD_FAILED, cgiPath, findStartFile, insideImage, parentDir, parseDir, parseRoms, parseSettings } from '../src/api';
 
 const wwwDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'esp8266-firmware', 'www');
 const www = (f: string) => readFileSync(join(wwwDir, f), 'utf8');
@@ -129,5 +129,12 @@ describe('findStartFile', () => {
     expect(pick('A.BAS', 'B.BAS')).toBeUndefined();
     expect(pick('A.BIN', 'B.BIN', 'C.SCR')).toBeUndefined();
     expect(pick()).toBeUndefined();
+  });
+});
+
+describe('uploaderr.html', () => {
+  it('carries the marker the upload checks for, and the normal pages do not', () => {
+    expect(www('uploaderr.html')).toContain(UPLOAD_FAILED);
+    for (const page of ['upload.html', 'roms.shtml']) expect(www(page)).not.toContain(UPLOAD_FAILED);
   });
 });

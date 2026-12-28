@@ -41477,7 +41477,7 @@ httpd_post_finished:
 	call0 pp_soft_wdt_feed                  # 4023c13d
 	l32r a2, dat_4023bdf4                   # 4023c140
 	l32i.n a2, a2, 0                        # 4023c143
-	call0 stm_file_close                    # 4023c145
+	call0 upload_close_checked              # 4023c145  upload errors: was call0 stm_file_close
 	l32r a14, dat_4023bd28                  # 4023c148
 	l32i.n a2, a14, 0                       # 4023c14b
 	bnei a2, 1, loc_4023c189                # 4023c14d
