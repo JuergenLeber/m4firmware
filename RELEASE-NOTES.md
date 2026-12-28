@@ -5,14 +5,51 @@ Releases](https://github.com/JuergenLeber/m4firmware/releases), together with th
 builds the files and creates the release. See the
 [README](README.md#installing) for how to install.
 
-## 3.0.1 (in progress)
+## 3.0.1
 
-Not released yet.
+Released on 28 December 2026.
 
-* The version is taken from the file `VERSION`; all places in both firmwares follow it.
-* Web uploads no longer sometimes repeat the file's last part at its end. This made firmware updates through the web interface fail now and then: the board skipped the damaged file without a message.
-* The web interface's Overview shows the M4's current folder (the one `|CD` set), not the folder the Files tab listed last. Its link opens Files at that folder. The STM32 writes the folder to `/m4/cwd.txt` at every change.
-* Uploads that couldn't be written completely to the SD card (card full, write error, or a folder that doesn't exist) now fail with a message, instead of leaving an incomplete file without notice. A failed ROM upload no longer marks its slot for flashing. Update both firmwares together.
+3.0.1 fixes web uploads and makes the web interface show the M4's current folder.
+
+### What changed
+
+CPC side (`M4FIRM.BIN`):
+
+* Web uploads no longer sometimes repeat the file's last part at its end. After the last chunk, the ESP's close arrived while the STM32 was still writing; the STM32 dropped it but handled the old chunk again and wrote it once more, up to three times. Firmware updates through the web interface failed now and then because of this: the board skipped the damaged file without a message. See [ESP uploads](docs/internals.md#esp-uploads).
+* An upload that can't be written completely to the SD card (card full, write error, or a folder that doesn't exist) is reported when the file is closed, instead of leaving an incomplete file without notice.
+* The STM32 writes the M4's current folder (the one `|CD` set, with the disc image when inside one) to `/m4/cwd.txt` at every change, wherever it comes from. See [Firmware CPC commands](docs/internals.md#firmware-cpc-commands).
+
+ESP side (`ESPFIRM.BIN`):
+
+* A failed upload is answered with an "Upload failed" page, and a failed ROM upload no longer marks its slot for flashing.
+* Web interface: uploads show that error; the Overview shows the M4's current folder, its link opens Files there, and Refresh reads it again; the firmware update compares sizes the way the board's file list shows them (in K); in 3.0.0 it always reported a size difference.
+
+Both:
+
+* The version comes from the file `VERSION`. All places in both firmwares follow it: `|VERSION`, the start banner, `report.txt`, `|UPGRADE` and the web interface.
+
+Details and addresses are in [Hand patches](docs/development.md#hand-patches).
+
+### Tested
+
+On the tester's 6128: version 3.0.1 shown everywhere; firmware update through the web interface (upload, check, install); the Overview's M4 folder after `|CD` on the CPC, and its Refresh. Not yet tested on the board: the "Upload failed" page (full card or a missing folder).
+
+### Installing
+
+Copy `M4FIRM.BIN` and `ESPFIRM.BIN` to the root of the SD card and restart the M4, or use `|UPGRADE` or the web interface's firmware update. **Update both together.** With 3.0.0, a web upload can still repeat its last chunk, so if the web update reports a size difference, install from the SD card instead.
+
+| file | size | SHA-256 |
+|---|---|---|
+| `M4FIRM.BIN` | 118636 | `6560a7235ff3cc8378ba2e7168755e74fe09f84aa5826c73b59fe34c04d6a67e` |
+| `ESPFIRM.BIN` | 541396 | `b2ed69c718096febba4425abe56eac846acee8c90ded5d32abfc8c9471b18066` |
+| `version.bin` | 8 | `bba1d6f00170e3eca7eb303ea3b36b6c245a2491b32a9b7731cb3207ae337cd5` |
+
+Built from tag `v3.0.1` with `make dist`.
+
+### Known limits
+
+* While a program stops reading without restarting, the ESP still asks for free space every 125–250 ms, holding the CPC briefly each time. Since 3.0.0 these holds do no harm, and a backoff would slow down programs that read in bursts, so it stays as it is.
+* The other limits of 3.0.0 still apply.
 
 ## 3.0.0
 
