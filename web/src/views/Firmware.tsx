@@ -80,7 +80,7 @@ export function Firmware() {
         setPhase('Waiting for the ESP to be flashed…');
         const gone = await waitForBoardGone(30000);
         setPhase(gone ? 'Flashing the ESP, this takes about a minute…' : 'Waiting for the board…');
-        if (!(await waitForBoard(gone ? 240000 : 60000))) throw new Error("The board didn't come back. Power-cycle it and check /m4/report.txt.");
+        if (!(await waitForBoard(gone ? 240000 : 60000))) throw new Error("The board didn't come back. Power-cycle it and check report.txt on the card.");
       } else if (!(await waitForBoard(60000))) {
         throw new Error("The board didn't come back. Power-cycle it.");
       }

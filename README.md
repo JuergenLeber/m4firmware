@@ -19,7 +19,7 @@ The firmware sources are GNU assembler, made from Duke's binaries. Every code re
 
 ## Installing
 
-Download `M4FIRM.BIN` and `ESPFIRM.BIN` from the [latest release][latest], or build them with `make dist`. Copy both to the root of the SD card and restart the M4. The board installs them at start and deletes them; the ESP's result is written to `/m4/report.txt`. Always update both together.
+Download `M4FIRM.BIN` and `ESPFIRM.BIN` from the [latest release][latest], or build them with `make dist`. Copy both to the root of the SD card and restart the M4. The board installs them at start and deletes them; the ESP's result is written to `report.txt` in the root. Always update both together.
 
 From 3.0.0 on there are two easier ways:
 

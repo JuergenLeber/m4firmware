@@ -417,10 +417,13 @@ export async function waitForBoardGone(timeoutMs: number): Promise<boolean> {
   return false;
 }
 
-/** The STM32's start-up report (/m4/report.txt, written when it found an ESPFIRM.BIN). */
+/**
+ * The STM32's start-up report, written when it found an ESPFIRM.BIN. It
+ * opens "report.txt" relative to the folder at start-up, which is the root.
+ */
 export async function readReport(): Promise<string | null> {
   try {
-    return (await get('/sd/m4/report.txt')).trim();
+    return (await get('/sd/report.txt')).trim();
   } catch {
     return null;
   }
