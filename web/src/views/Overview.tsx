@@ -12,12 +12,19 @@ export function Overview({ settings, error, onReload }: { settings: Settings | n
   const { run, busy } = useUi();
   const s = settings;
   const [dir, setDir] = useState<string | null | undefined>(undefined);
-  useEffect(() => {
+  const readFolder = () => {
+    setDir(undefined);
     m4Folder().then(setDir);
-  }, []);
+  };
+  useEffect(readFolder, []);
+  // Refresh reads the settings and the M4 folder again.
+  const reload = () => {
+    onReload();
+    readFolder();
+  };
   return (
     <div class="grid">
-      <Card title="Board" actions={<button class="btn ghost" onClick={onReload} disabled={!!busy}>Refresh</button>}>
+      <Card title="Board" actions={<button class="btn ghost" onClick={reload} disabled={!!busy}>Refresh</button>}>
         {error && !s && <p class="error">Couldn't read the settings: {error}</p>}
         {!s && !error && <p class="muted">Loading…</p>}
         {s && (
