@@ -34639,7 +34639,7 @@ loc_0801bdea:
 	bl LL_GPIO_Init                         @ 0801be30
 	mov.w r3, #0x80000                      @ 0801be34
 	str r3, [r6, #0x18]                     @ 0801be38
-	bl m4_fs_reset_noted                    @ 0801be3a  @ M4 folder: was bl m4_fs_reset
+	bl m4_fs_restore                        @ 0801be3a  @ M4 folder kept over restarts: was bl m4_fs_reset
 	bl roms_update                          @ 0801be3e
 	ldr r0, dat_0801bfa8                    @ 0801be42
 	bl cpr_flash                            @ 0801be44
@@ -43221,3 +43221,64 @@ cwd_file:
 	.asciz "/m4/cwd.txt"
 cwd_slash:
 	.asciz "/"
+
+	@ Hand patch (docs/internals.md "Firmware CPC commands"): keep the M4
+	@ folder over a restart. Start-up calls this instead of m4_fs_reset: it
+	@ resets as before, then reads /m4/cwd.txt and, unless that is "/" or
+	@ empty, changes there with m4_chdir like the web's CHGD does (absolute
+	@ path, from the reset state). m4_chdir reports through its second
+	@ argument: 0 on success, else 0xFF or a FatFs error. If it fails (the
+	@ folder or image is gone), the state is reset to "/" and FatFs goes
+	@ back to "/" as well. cwd_note then writes what the M4 really has.
+	.balign 2
+	.global m4_fs_restore
+	.thumb_func
+m4_fs_restore:
+	push {r4, r5, lr}
+	sub sp, sp, #0x33c                      @ [sp] count, [sp+4] status,
+	bl m4_fs_reset                          @ sp+8 FIL, sp+0x238 path (256)
+	add r0, sp, #8
+	ldr r1, =cwd_file
+	movs r2, #1                             @ FA_READ
+	bl f_open
+	cbnz r0, 8f                             @ no file: stay at /
+	add r0, sp, #8
+	add.w r1, sp, #0x238
+	movs r2, #0xff
+	mov r3, sp
+	bl f_read
+	mov r4, r0
+	add r0, sp, #8
+	bl f_close
+	cbnz r4, 8f
+	ldr r3, [sp]                            @ bytes read
+	add.w r5, sp, #0x238
+	movs r2, #0
+	strb r2, [r5, r3]
+1:	cbz r3, 8f                              @ empty
+	subs r3, #1
+	ldrb r2, [r5, r3]
+	cmp r2, #0x20
+	bhi 2f
+	movs r2, #0
+	strb r2, [r5, r3]                       @ drop CR, LF, spaces at the end
+	b 1b
+2:	ldrb r2, [r5]
+	cmp r2, #0x2f
+	bne 3f
+	ldrb r2, [r5, #1]
+	cbz r2, 8f                              @ just "/"
+3:	add r1, sp, #4
+	movs r2, #0xff
+	strb r2, [r1]                           @ status: failed unless it says 0
+	mov r0, r5
+	bl m4_chdir
+	ldrb r0, [sp, #4]
+	cbz r0, 8f
+	bl m4_fs_reset                          @ couldn't go there: back to /
+	ldr r0, =cwd_slash
+	bl f_chdir
+8:	bl cwd_note
+	add sp, sp, #0x33c
+	pop {r4, r5, pc}
+	.ltorg

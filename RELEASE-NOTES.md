@@ -9,6 +9,7 @@ builds the files and creates the release. See the
 
 Not released yet.
 
+* The M4 keeps its folder over a restart: at start-up it changes back to the folder in `/m4/cwd.txt`, or to `/` if that folder or disc image is gone, and updates the file.
 * `|UPGRADE` on a board with a 3.0.0 STM32 downloaded an `M4FIRM.BIN` with its last part repeated, which the board skipped: after the upgrade the CPC still showed 3.0.0 while the web interface showed the new ESP version. The ESP now waits for the STM32 to finish writing before it closes the file. A board on 3.0.0 needs two `|UPGRADE` runs (with a restart in between): the first installs the new ESP, the second then gets an intact `M4FIRM.BIN`.
 * `report.txt` is read from the card's root in the web interface's firmware update (it never showed before).
 

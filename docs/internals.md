@@ -411,6 +411,17 @@ is missing). It skips `C_GETPATH`'s clean-up (`\` to `/`, `//` to `/`),
 which the web page does itself. The write costs one small file write
 per folder change, while the CPC is held anyway.
 
+**The M4 folder is kept over a restart** (3.0.2). Start-up calls
+`m4_fs_restore` instead of `m4_fs_reset` (`0x0801be3a`). It resets as
+before, reads `/m4/cwd.txt` and, unless that says `/`, changes there with
+`m4_chdir` from the reset state, the way the web's `CHGD` does with an
+absolute path. `m4_chdir` reports through the byte its second argument
+points to: 0 on success, otherwise 0xFF or a FatFs error. If the folder or
+image is gone, the state goes back to `/` and FatFs's current folder too
+(`f_chdir("/")`). Then `cwd_note` writes what the M4 really has, so the
+file and the M4 always agree. `RRUN` still resets to `/` with
+`m4_fs_reset`, because it changes to the program's folder right after.
+
 The CPC talks to the firmware with the command packets of Duke's M4 ROM.
 The command names are Duke's own and come from three places:
 
