@@ -595,10 +595,10 @@ loc_080086c2:
 	bl f_open                               @ 080086d0
 	ldr r3, dat_0800890c                    @ 080086d4
 	str r3, [sp, #4]                        @ 080086d6
-	movs r3, #0                             @ 080086d8  @ version 3.0.0: was #8
+	movs r3, #VPAT                          @ 080086d8  @ version from VERSION (VMAJ.VMIN.VPAT): was #8
 	str r3, [sp]                            @ 080086da
-	movs r2, #3                             @ 080086dc  @ version 3.0.0: was #2
-	mov r3, r6                              @ 080086de
+	movs r2, #VMAJ                          @ 080086dc  @ version from VERSION (VMAJ.VMIN.VPAT): was #2
+	movs r3, #VMIN                          @ 080086de  @ version from VERSION (VMAJ.VMIN.VPAT): was mov r3, r6 (0)
 	ldr r1, dat_08008910                    @ 080086e0
 	ldr r0, dat_080088fc                    @ 080086e2
 	bl f_printf                             @ 080086e4
@@ -3640,11 +3640,11 @@ cmd_version:
 	ubfx r2, r3, #8, #8                     @ 0800a16e
 	str r2, [sp, #8]                        @ 0800a172
 	ubfx r3, r3, #0x10, #8                  @ 0800a174
-	movs r2, #0                             @ 0800a178  @ version 3.0.0: was #8
+	movs r2, #VPAT                          @ 0800a178  @ version from VERSION (VMAJ.VMIN.VPAT): was #8
 	strd r2, r3, [sp]                       @ 0800a17a
 	adds r0, r5, #3                         @ 0800a17e
-	movs r3, #0                             @ 0800a180
-	movs r2, #3                             @ 0800a182  @ version 3.0.0: was #2
+	movs r3, #VMIN                          @ 0800a180  @ version from VERSION (VMAJ.VMIN.VPAT): was #0
+	movs r2, #VMAJ                          @ 0800a182  @ version from VERSION (VMAJ.VMIN.VPAT): was #2
 	bl siprintf                             @ 0800a184
 	adds r0, #3                             @ 0800a188
 	uxtb r3, r0                             @ 0800a18a
@@ -3712,7 +3712,7 @@ dat_0800a214:
 	.word url_version                        @ 0800a214  @ update URL: was dat_0801ec14 (spinpoint.org)
 	.global dat_0800a218
 dat_0800a218:
-	.word 0x00030000                         @ 0800a218  @ version 3.0.0: was 0x00020008
+	.word (VMAJ << 16) | (VMIN << 8) | VPAT  @ 0800a218  @ version from VERSION (VMAJ.VMIN.VPAT): was 0x00020008
 	.global dat_0800a21c
 dat_0800a21c:
 	.word dat_0801ec38                       @ 0800a21c
@@ -6031,8 +6031,8 @@ loc_0800b922:
 	ldr r3, [sp, #0x240]                    @ 0800b92e
 	cmp r3, #0                              @ 0800b930
 	ble loc_0800b558                        @ 0800b932
-	strd r7, r7, [sp, #8]                   @ 0800b936  @ version 3.0.0: was strd r7, sb (0, 8)
-	movs r3, #3                             @ 0800b93a  @ version 3.0.0: was #2
+	bl version_current_args                 @ 0800b936  @ version from VERSION (VMAJ.VMIN.VPAT): was strd r7, sb (0, 8)
+	movs r3, #VMAJ                          @ 0800b93a  @ version from VERSION (VMAJ.VMIN.VPAT): was #2
 	str r3, [sp, #4]                        @ 0800b93c
 	ldr.w r2, [sl]                          @ 0800b93e
 	ldr sb, dat_0800bc04                    @ 0800b942
@@ -42601,10 +42601,14 @@ sub_0801f2e8:
 	.word 0x00000000                         @ 080209e0
 	.global z80_m4rom
 z80_m4rom:
-	@ version 3.0.0: the M4 ROM's start-up banner " M4 Board v2.0.8" (ROM
-	@ offset 0x275) now says v3.0.0; the rest of the ROM is unchanged
+	@ version: the M4 ROM's start-up banner " M4 Board v2.0.8" (ROM offset
+	@ 0x275) shows VMAJ.VMIN.VPAT; the rest of the ROM is unchanged. The
+	@ banner has room for one digit each.
+	.if VMAJ > 9 || VMIN > 9 || VPAT > 9
+	.error "the M4 ROM banner has room for single-digit version numbers only"
+	.endif
 	.incbin "z80_m4rom.bin", 0, 0x27f          @ 080209e4..08020c63
-	.ascii "3.0.0"                             @ 08020c63 (was "2.0.8")
+	.byte 0x30 + VMAJ, 0x2e, 0x30 + VMIN, 0x2e, 0x30 + VPAT  @ 08020c63 (was "2.0.8")
 	.incbin "z80_m4rom.bin", 0x284             @ 08020c68..080249e4
 	.word 0x1e1f1c1f                         @ 080249e4
 	.word 0x1f1f1e1f                         @ 080249e8
@@ -43091,3 +43095,17 @@ lit_cr_gpiod:
 	.word 0x40020c00
 lit_cr_send:
 	.word 0x00100000                        @ send wait, about 60 ms
+
+	@ Hand patch (docs/development.md "Version and update URL"): the current
+	@ version's minor and patch for "Downloaded M4 firmware v%d.%d.%d
+	@ (%d.%d.%d)" in cmd_upgrade, which had them in r7 (0) and sb (8). r3 is
+	@ set to the major right after the call. lr is free there.
+	.balign 2
+	.global version_current_args
+	.thumb_func
+version_current_args:
+	movs r3, #VMIN
+	str r3, [sp, #8]
+	movs r3, #VPAT
+	str r3, [sp, #12]
+	bx lr

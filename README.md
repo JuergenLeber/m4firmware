@@ -40,7 +40,7 @@ make disasm     # regenerate src/ from the originals (overwrites edits!)
 make symbols    # regenerate the generated name lists (downloads into .sdk/)
 ```
 
-Outputs: `stm32-bootloader/build/m4board_bootloader.bin`, `stm32-firmware/build/M4FIRM.BIN`, `esp8266-firmware/build/ESPFIRM.BIN`. Each subproject has its own `Makefile` with the same targets. `make dist` builds both firmwares with a version (`make dist VERSION=3.0.0`) and writes `M4FIRM.BIN`, `ESPFIRM.BIN` and `version.bin` to `dist/cpc/`. Pushing a tag `v<version>` does the same on GitHub ([release.yml](.github/workflows/release.yml)) and creates the release with these files and the version's section of the release notes.
+Outputs: `stm32-bootloader/build/m4board_bootloader.bin`, `stm32-firmware/build/M4FIRM.BIN`, `esp8266-firmware/build/ESPFIRM.BIN`. Each subproject has its own `Makefile` with the same targets. `make dist` builds both firmwares with the version in [`VERSION`](VERSION) (`make dist VERSION=…` overrides it) and writes `M4FIRM.BIN`, `ESPFIRM.BIN` and `version.bin` to `dist/cpc/`. Pushing a tag `v<version>` does the same on GitHub ([release.yml](.github/workflows/release.yml)) and creates the release with these files and the version's section of the release notes.
 
 The ESP's start page `esp8266-firmware/www/index.shtml` is built from `web/` (see [ESP web interface](docs/internals.md#esp-web-interface), new web interface) and committed, so `make` doesn't need Node.js. After changing `web/`, rebuild it with Node.js 20 or later and then run `make`:
 

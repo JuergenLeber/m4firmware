@@ -1,6 +1,6 @@
 # M4 board firmware - top level
 SUBDIRS := stm32-bootloader stm32-firmware esp8266-firmware
-VERSION ?= 3.0.0
+VERSION ?= $(shell cat VERSION)
 DIST    := dist/cpc
 
 all verify clean disasm:

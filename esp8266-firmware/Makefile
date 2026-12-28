@@ -3,11 +3,16 @@ XTENSA  ?= $(HOME)/.platformio/packages/toolchain-xtensa/bin/xtensa-lx106-elf-
 PYTHON  ?= python3
 TOP     := ..
 ORIG    := $(TOP)/m4hardware/ESPFIRM.BIN
-VERSION ?= 3.0.0
+VERSION ?= $(shell cat $(TOP)/VERSION)
+# the version digits for the code (--defsym VMAJ/VMIN/VPAT); a stamp per
+# version, so a different VERSION= rebuilds the objects
+VPARTS  := $(subst ., ,$(VERSION))
+VDEFS   := --defsym VMAJ=$(word 1,$(VPARTS)) --defsym VMIN=$(word 2,$(VPARTS)) --defsym VPAT=$(word 3,$(VPARTS))
+VSTAMP  := build/version-$(VERSION)
 BUILD   := build
 # --no-transform: assemble exactly what is written (no relaxation, no
 # instruction widening/narrowing, no automatic literal handling)
-ASFLAGS := --no-transform -I $(BUILD) -I src
+ASFLAGS := --no-transform -I $(BUILD) -I src $(VDEFS)
 
 SRCS    := dram0_0 dram0_1 iram0_2 iram0_3 irom0 patches
 OBJS    := $(SRCS:%=$(BUILD)/%.o)
@@ -21,7 +26,7 @@ $(BUILD)/webfs.bin: www/files.txt $(WWW) | $(BUILD)
 
 $(BUILD)/irom0.o: $(BUILD)/webfs.bin
 
-$(BUILD)/%.o: src/%.s | $(BUILD)
+$(BUILD)/%.o: src/%.s $(VSTAMP) | $(BUILD)
 	$(XTENSA)as $(ASFLAGS) -o $@ $<
 
 $(BUILD)/espfirm.elf: $(OBJS) link.ld
@@ -39,6 +44,10 @@ $(BUILD)/ESPFIRM.BIN: $(BUILD)/espfirm.bin
 
 $(BUILD):
 	mkdir -p $@
+
+$(VSTAMP): | $(BUILD)
+	rm -f $(BUILD)/version-*
+	touch $@
 
 verify: $(BUILD)/ESPFIRM.BIN
 	cmp $< $(ORIG) && echo "ESPFIRM.BIN: identical to original"

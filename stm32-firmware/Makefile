@@ -3,13 +3,18 @@ PREFIX  ?= arm-none-eabi-
 PYTHON  ?= python3
 TOP     := ..
 ORIG    := $(TOP)/m4hardware/M4FIRM.BIN
-VERSION ?= 3.0.0
+VERSION ?= $(shell cat $(TOP)/VERSION)
+# the version digits for the code (--defsym VMAJ/VMIN/VPAT); a stamp per
+# version, so a different VERSION= rebuilds the objects
+VPARTS  := $(subst ., ,$(VERSION))
+VDEFS   := --defsym VMAJ=$(word 1,$(VPARTS)) --defsym VMIN=$(word 2,$(VPARTS)) --defsym VPAT=$(word 3,$(VPARTS))
+VSTAMP  := build/version-$(VERSION)
 BUILD   := build
-ASFLAGS := -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -I src
+ASFLAGS := -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -I src $(VDEFS)
 
 all: $(BUILD)/M4FIRM.BIN
 
-$(BUILD)/%.o: src/%.s $(wildcard src/*.bin) | $(BUILD)
+$(BUILD)/%.o: src/%.s $(wildcard src/*.bin) $(VSTAMP) | $(BUILD)
 	$(PREFIX)as $(ASFLAGS) -o $@ $<
 
 $(BUILD)/m4firm.elf: $(BUILD)/m4firm.o link.ld
@@ -24,6 +29,10 @@ $(BUILD)/M4FIRM.BIN: $(BUILD)/m4firm.bin
 
 $(BUILD):
 	mkdir -p $@
+
+$(VSTAMP): | $(BUILD)
+	rm -f $(BUILD)/version-*
+	touch $@
 
 verify: $(BUILD)/M4FIRM.BIN
 	cmp $< $(ORIG) && echo "M4FIRM.BIN: identical to original"

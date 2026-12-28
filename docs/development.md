@@ -124,19 +124,22 @@ The header's version is only printed ("ESP firmware v%d.%d.%d found."). Copy
 `build/ESPFIRM.BIN` to the root of the SD card and restart the board.
 `M4FIRM.BIN` is installed the same way, by the bootloader.
 
-**Version and update URL.** The patched builds are **3.0.0**, so they can
-be told apart from Duke's 2.0.8. The version is hard-coded in several
-places. `make VERSION=…` (default 3.0.0) sets only the container header:
+**Version and update URL.** The version is in the file `VERSION` at the top
+of the repository, so the patched builds can be told apart from Duke's
+2.0.8. The Makefiles read it (`make VERSION=…` overrides it), write it into
+the container header and pass its digits to the assembler as `VMAJ`,
+`VMIN` and `VPAT` (`--defsym`). The code uses those symbols where 2.0.8 had
+the digits built in:
 
-| firmware | where | original | now |
+| firmware | where | 2.0.8 | now |
 |---|---|---|---|
-| STM32 | `cmd_version` (`C_VERSION`, "M4 v%d.%d.%d"): `movs` at `0x0800a178`, `0x0800a182` | 2, 0, 8 | 3, 0, 0 |
-| STM32 | start-up line in `report.txt` ("M4 Firmware version %d.%d.%d%s"): `movs` at `0x080086d8`, `0x080086dc`. The minor is `r6`, which is 0 there | 2, 0, 8 | 3, 0, 0 |
-| STM32 | `cmd_upgrade`'s comparison word at `0x0800a218` | `0x00020008` | `0x00030000` |
-| STM32 | "Downloaded M4 firmware v… (current)": `movs` at `0x0800b93a` and `strd r7, sb` at `0x0800b936` (`sb` is 8 there, `r7` 0) | 2, 0, 8 | 3, 0, 0 (`strd r7, r7`) |
-| STM32 | the M4 ROM's start-up banner " M4 Board v2.0.8" (Z80 ROM offset 0x275), shown on the CPC at boot: the `.incbin` of `z80_m4rom.bin` is split around the 5 digits at 0x27f. A `/M4ROM.BIN` on the SD card replaces the whole built-in ROM at start (`m4rom_load_file`), banner included | `2.0.8` | `3.0.0` |
-| ESP | `stm_send_version` (`EVER` reply, shown by `C_VERSION`): bytes at `0x40220cc8`, `0x40220cd8` | `08 00 02 00` | `00 00 03 00` |
-| ESP | the web interface's `ver` tag: `movi` at `0x4023b13a`, `0x4023b140` | 2, 0, 8 | 3, 0, 0 |
+| STM32 | `cmd_version` (`C_VERSION`, "M4 v%d.%d.%d"): `movs` at `0x0800a178`, `0x0800a180`, `0x0800a182` | 8, 0, 2 | `VPAT`, `VMIN`, `VMAJ` |
+| STM32 | start-up line in `report.txt` ("M4 Firmware version %d.%d.%d%s"): `movs` at `0x080086d8`, `0x080086dc`; the minor came from `r6` (0 there), so `mov r3, r6` at `0x080086de` became `movs r3, #VMIN` | 8, 2, `r6` | `VPAT`, `VMAJ`, `VMIN` |
+| STM32 | `cmd_upgrade`'s comparison word at `0x0800a218` | `0x00020008` | `VMAJ<<16 \| VMIN<<8 \| VPAT` |
+| STM32 | "Downloaded M4 firmware v%d.%d.%d (%d.%d.%d)": `movs` at `0x0800b93a` (major); minor and patch came from `strd r7, sb` at `0x0800b936` (0 and 8 there), now `bl version_current_args`, which stores them | 2; `r7`, `sb` | `VMAJ`; `VMIN`, `VPAT` |
+| STM32 | the M4 ROM's start-up banner " M4 Board v2.0.8" (Z80 ROM offset 0x275), shown on the CPC at boot: the `.incbin` of `z80_m4rom.bin` is split around the 5 characters at 0x27f, so each number has one digit (the build stops otherwise). A `/M4ROM.BIN` on the SD card replaces the whole built-in ROM at start (`m4rom_load_file`), banner included | `2.0.8` | the digits |
+| ESP | `stm_send_version` (`EVER` reply, shown by `C_VERSION`): `movi.n` at `0x40220cc8`, `0x40220cd0`, `0x40220cd8`. Byte 3 reused the minor's register (0), so the `memw` at `0x40220ce0` became `movi a2, 0` | `08 00 02 00` | `VPAT VMIN VMAJ 00` |
+| ESP | the web interface's `ver` tag: `movi` at `0x4023b13a`, `0x4023b13d`, `0x4023b140` | 8, 0, 2 | `VPAT`, `VMIN`, `VMAJ` |
 
 The online upgrade (`C_UPGRADE`, `cmd_upgrade`) asks the ESP's `http_get`
 for `version.bin`. It sends `GET /<path> HTTP/1.0` with a `Host:` header,
@@ -163,9 +166,9 @@ GitHub answers plain HTTP with a redirect to HTTPS, and the ESP has no TLS
 and doesn't follow redirects. So each release's files are also copied to
 `leber.dev/cpc/`.
 
-`make dist` (top level, `VERSION=3.0.0` by default) builds both firmwares
-with that version and writes the three files to `dist/cpc/`. `tools/versionbin.py` writes `version.bin`. For 3.0.0
-that is `00 00 03 00 00 00 03 00`.
+`make dist` (top level) builds both firmwares with that version and writes
+the three files to `dist/cpc/`. `tools/versionbin.py` writes `version.bin`.
+For 3.0.0 that is `00 00 03 00 00 00 03 00`.
 
 | commit | file | change | bytes that differ from the original |
 |---|---|---|---|
@@ -187,6 +190,7 @@ that is `00 00 03 00 00 00 03 00`.
 | `fix(stm32): …close the sockets when the CPC restarts…` | `stm32-firmware/src/m4firm.s` | `C_CONFIG` from the M4 ROM's init (size 22, offset 0) first closes every socket the ESP has reported on, with time limits, and clears the socket state (see [Firmware socket buffer](internals.md#firmware-socket-buffer)) | the `C_CONFIG` entry of `m4_command`'s `tbh` table, `cmd_config_restart` and `esp_send_bounded` appended (about 420 bytes), the header |
 | `fix(stm32): …C_NETRECV…` | `stm32-firmware/src/m4firm.s` | `C_NETRECV` runs with interrupts off, so `NDAT` can't change the socket buffer during it (see [Firmware socket buffer](internals.md#firmware-socket-buffer)) | the `C_NETRECV` entry of `m4_command`'s `tbh` table, 8 bytes appended (`cmd_netrecv_locked`), the M4FIRM header size and CRC |
 | `feat: …3.0.0…` | `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s`, both `Makefile`s | version 3.0.0 and the update URLs on leber.dev (see "Version and update URL" above) | STM32: 6 instructions, 5 literal words, 88 bytes appended, the header; ESP: 4 instructions, the header |
+| `build: …VERSION…` | `VERSION`, both firmware `Makefile`s, `stm32-firmware/src/m4firm.s`, `esp8266-firmware/src/irom0.s` | all version places use `VMAJ`/`VMIN`/`VPAT` from `VERSION` (see "Version and update URL" above) | built as 3.0.0: STM32 `0x080086de` (`movs r3, #0`), the `bl` at `0x0800b936`, 8 bytes appended, the header; ESP: the `movi` at `0x40220ce0`, the header |
 | `feat(esp): …web interface…` | `esp8266-firmware/src/irom0.s`, `esp8266-firmware/link.ld`, `esp8266-firmware/www/`, `web/` | new start page `index.shtml` built from `web/`, Duke's start page kept as `classic.shtml`, web file system moved behind the code (see [ESP web interface](internals.md#esp-web-interface), new web interface) | not a hand patch: the web file system is rebuilt and placed after irom0's code, the pointer at `0x402215e4`, the M4 header size and CRC |
 
 New code goes into `src/patches.s`, in section `.irom0.text.patch`, which

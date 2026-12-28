@@ -29,16 +29,19 @@ jobs:
 
       - name: Build
         run: |
-          if [ "$GITHUB_REF_TYPE" = tag ]; then VERSION="${GITHUB_REF_NAME#v}"; else VERSION=$(sed -n 's/^VERSION ?= //p' Makefile); fi
+          VERSION=$(cat VERSION)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "::error::tag $GITHUB_REF_NAME, but VERSION says $VERSION"; exit 1
+          fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           make all
-          make dist VERSION="$VERSION"
-          # the version text in the firmware is hard-coded, not set by VERSION
+          make dist
           grep -q -a "M4 Board v$VERSION" dist/cpc/M4FIRM.BIN || { echo "::error::M4FIRM.BIN doesn't say v$VERSION"; exit 1; }
           cmp stm32-bootloader/build/m4board_bootloader.bin m4hardware/m4board_bootloader.bin
           (cd dist/cpc && sha256sum M4FIRM.BIN ESPFIRM.BIN version.bin | tee SHA256SUMS)
 
       - name: Release notes
+        if: github.ref_type == 'tag'
         run: python3 tools/releasenotes.py "$VERSION" --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" --check dist/cpc > notes.md
 
       - uses: actions/upload-artifact@v4
