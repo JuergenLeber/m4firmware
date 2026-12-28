@@ -1,0 +1,57 @@
+# Builds the firmware files for a tag v<version> and creates the GitHub
+# release with them and the version's section of RELEASE-NOTES.md.
+# Run by hand (Actions, "Run workflow"), it only builds and keeps the
+# files as an artifact.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install the toolchains
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y binutils-arm-none-eabi
+          pipx install platformio
+          pio pkg install --global --tool "platformio/toolchain-xtensa@2.100300.220621"
+
+      - name: Build
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then VERSION="${GITHUB_REF_NAME#v}"; else VERSION=$(sed -n 's/^VERSION ?= //p' Makefile); fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          make all
+          make dist VERSION="$VERSION"
+          # the version text in the firmware is hard-coded, not set by VERSION
+          grep -q -a "M4 Board v$VERSION" dist/cpc/M4FIRM.BIN || { echo "::error::M4FIRM.BIN doesn't say v$VERSION"; exit 1; }
+          cmp stm32-bootloader/build/m4board_bootloader.bin m4hardware/m4board_bootloader.bin
+          (cd dist/cpc && sha256sum M4FIRM.BIN ESPFIRM.BIN version.bin | tee SHA256SUMS)
+
+      - name: Release notes
+        run: python3 tools/releasenotes.py "$VERSION" --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" --check dist/cpc > notes.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m4firmware-${{ env.VERSION }}
+          path: |
+            dist/cpc/
+            notes.md
+
+      - name: Create the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$VERSION" --notes-file notes.md \
+            dist/cpc/M4FIRM.BIN dist/cpc/ESPFIRM.BIN dist/cpc/version.bin dist/cpc/SHA256SUMS
