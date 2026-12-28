@@ -27,7 +27,7 @@ ESP side (`ESPFIRM.BIN`):
 
 ### Known issue
 
-A running cartridge is still disturbed by work the STM32 does for the web interface: listings, file reads and uploads can cause graphic errors, false key presses or a restart of the cartridge. Pages the ESP serves alone (such as Settings) don't disturb it. Outside cartridge mode this doesn't happen.
+While the STM32 works for a web request (a listing, a file read or an upload), it stops the CPC, for up to about 20 ms at a time during a listing (measured with a logic analyzer). Normal programs and games carry on afterwards, also from a cartridge. Code that depends on exact screen timing can crash from such a pause: the cracker's intro of a Lemmings version (the menu with the star background) restarted when the web interface was used, while the game itself was fine. Pages the ESP serves alone (such as Settings) don't pause the CPC.
 
 ### Tested
 
