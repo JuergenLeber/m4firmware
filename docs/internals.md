@@ -1101,6 +1101,17 @@ Now `esp_msg_wrte_early` clears the frame's tag after the write. A second
 look at the frame finds no tag and answers `FF FF FF FF`, and
 `stm_send_wait`, which retries until the tag matches, sends `CLSE` again.
 
+[M] The same happened to `|UPGRADE`: `cmd_upgrade` downloads both files
+with `esp_http_get` mode 0 (`0x0800b542`, `0x0800b580`), in which the
+ESP's `http_get` writes the file itself with `OPEN`, `WRTE` and `CLSE`. On
+a 3.0.0 STM32 the downloaded `M4FIRM.BIN` had its last 646 bytes once
+more at the end, so the bootloader skipped it, while the ESP's installer
+accepted its file. So in 3.0.2 the ESP also waits: `stm_file_close`
+(`0x40220f43`) calls `stm_send_wait_idle`, which raises CS and clocks
+single bytes until the STM32 no longer answers 0x01 (at most 2 s, like
+the wait before `WRTE`), then calls `stm_send_wait` as before. With that,
+a 3.0.0 STM32 gets intact files too, once its ESP is updated.
+
 **Write errors** (changed in 3.0.1, see [Hand patches](development.md#hand-patches)). Since the
 reply comes before the write, a failed or short `f_write` (card full,
 write error) can't show in it. Before 3.0.1 the upload then simply

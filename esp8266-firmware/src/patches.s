@@ -656,3 +656,71 @@ upload_close_checked:
 1:	l32i.n a0, a1, 12
 	addi a1, a1, 16
 	ret.n
+
+# CLSE waits for the STM32 (docs/internals.md "ESP uploads"). The STM32
+# replies to a WRTE before it writes the chunk; a frame sent during that
+# write is dropped. stm_send_sum_patched waits before WRTE frames, but
+# stm_file_close sends CLSE with stm_send_wait, which doesn't, so the close
+# after the last chunk landed in its write. A 3.0.0 STM32 then wrote that
+# chunk a second time (3.0.1 clears the frame instead and the ESP resends).
+# This hit web uploads and |UPGRADE / |HTTPGET to a file (http_get writes
+# with OPEN/WRTE/CLSE), so a 3.0.0 board's upgrade got an M4FIRM.BIN with
+# its last chunk repeated, which the bootloader skips. stm_file_close now
+# calls stm_send_wait_idle: CS high, then single bytes until the answer
+# isn't 0x01 (the first answer is from the last transfer), at most
+# STM_REPLY_TIMEOUT_US, then stm_send_wait as before (args a2..a5).
+	.align 4
+lit_ci_send_wait:
+	.word stm_send_wait
+lit_ci_wdt_stop:
+	.word pp_soft_wdt_stop
+	.align 4
+	.global stm_send_wait_idle
+stm_send_wait_idle:
+	addi a1, a1, -32
+	s32i a0, a1, 28
+	s32i a2, a1, 0
+	s32i a3, a1, 4
+	s32i a4, a1, 8
+	s32i a5, a1, 12
+	s32i a12, a1, 16
+	s32i a13, a1, 20
+	l32r a0, lit_ci_wdt_stop
+	callx0 a0                               # as stm_send_wait does first
+	l32r a2, lit_ss_gpio_out
+	l32r a3, lit_ss_e0000
+	memw
+	s32i.n a3, a2, 0                        # 8-bit transfers
+	l32r a2, lit_ss_cs
+	movi.n a5, 0
+	mov.n a4, a2
+	mov.n a3, a5
+	l32r a0, lit_ss_gpio_output_set
+	callx0 a0                               # CS high: the STM32 holds the CPC
+	l32r a9, lit_ss_wdev_now
+	memw
+	l32i a13, a9, 0                         # wait start
+	movi.n a12, 0                           # polls
+1:	movi.n a2, 0
+	l32r a0, lit_ss_spi_xfer
+	callx0 a0
+	extui a2, a2, 0, 8
+	addi.n a12, a12, 1
+	bltui a12, 2, 1b                        # 1st answer is from the last byte
+	bnei a2, 1, 2f
+	l32r a9, lit_ss_wdev_now
+	memw
+	l32i a2, a9, 0
+	sub a2, a2, a13
+	l32r a6, lit_ss_timeout
+	bgeu a6, a2, 1b
+2:	l32i a2, a1, 0
+	l32i a3, a1, 4
+	l32i a4, a1, 8
+	l32i a5, a1, 12
+	l32i a12, a1, 16
+	l32i a13, a1, 20
+	l32i a0, a1, 28
+	addi a1, a1, 32
+	l32r a6, lit_ci_send_wait
+	jx a6                                   # returns to stm_file_close

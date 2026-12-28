@@ -34656,8 +34656,9 @@ stm_file_close:
 	mov.n a5, a1                            # 40220f3d
 	mov.n a4, a1                            # 40220f3f
 	s32i.n a0, a1, 28                       # 40220f41
-	l32r a0, dat_40220d20                   # 40220f43
-	callx0 a0                               # 40220f46
+	# CLSE waits for the STM32 (src/patches.s); was l32r a0, dat_40220d20 / callx0 a0
+	call0 stm_send_wait_idle                # 40220f43
+	nop                                     # 40220f46
 	movi.n a3, -1                           # 40220f49
 	bltz a2, loc_40220f5e                   # 40220f4b
 	l8ui a2, a1, 0                          # 40220f4e
