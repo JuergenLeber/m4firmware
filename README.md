@@ -2,7 +2,7 @@
 
 The firmware of the M4 board, Duke's SD card and Wi-Fi expansion for the Amstrad CPC. It holds the sources of all three programs on the board, a new web interface, and the tools that build the files the board installs.
 
-**Current release: [3.0.0][latest]** ([release notes](RELEASE-NOTES.md)), which fixes crashes of the CPC 6128 during network traffic and several smaller problems, and has a new web interface.
+**Current release: [3.0.4][latest]** ([release notes](RELEASE-NOTES.md)), with a login for the web interface and the M4 Browser, a CPC ROM (`|M4`) that browses the SD card and starts discs, files and cartridges.
 
 ## What's in it
 
@@ -27,7 +27,7 @@ From 3.0.0 on there are two easier ways:
 * `|UPGRADE` on the CPC downloads a newer release by itself.
 * The web interface (Control, Firmware update) checks the files, uploads them and restarts the board.
 
-The M4 Browser (`M4BROWSE.ROM`, in the release and in `dist/cpc/`) is optional. Upload it in the web interface's ROMs page to a free slot (1 to 7 on a CPC 464) and restart the M4. `|M4` then shows the SD card in 80 columns: the cursor keys move, ENTER opens a folder or a disc image or runs a file (a `.cpr` is flashed and booted), S starts a disc image's likely loader at once, DEL goes up, ESC goes back to BASIC.
+The M4 Browser is optional. Install it in the web interface's ROMs page (M4 Browser, Install; use a slot from 1 to 7 on a CPC 464) and restart the M4. `M4BROWSE.ROM` from the release can also be uploaded to a slot like any ROM. `|M4` then shows the SD card in 80 columns: the cursor keys move, ENTER opens a folder or a disc image or runs a file (a `.cpr` is flashed and booted), S starts a disc image's likely loader at once, DEL goes up, ESC goes back to BASIC.
 
 To go back, install Duke's 2.0.8 files from [`m4hardware/`](m4hardware/) the same way.
 

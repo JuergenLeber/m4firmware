@@ -1279,9 +1279,12 @@ there is no file, so no login.
 `cpc-rom/` is a background ROM for the CPC, the M4 Browser: `|M4`
 shows the M4's current folder in mode 2 and starts what you pick, like the
 web interface's Files page. The source is hand-written Z80
-(`cpc-rom/src/m4browse.s`, SDCC's `sdasz80`), not a disassembly. It is
-installed like any other ROM: upload `M4BROWSE.ROM` in the web
-interface's ROMs page to a free slot. On a CPC 464 the firmware starts
+(`cpc-rom/src/m4browse.s`, SDCC's `sdasz80`), not a disassembly. A copy is
+built into the ESP's web file system (`esp8266-firmware/www/m4browse.rom`,
+refreshed with `make -C cpc-rom install`; `make dist` stops if it is
+stale). The ROMs page's M4 Browser card fetches `/m4browse.rom` and
+uploads it to the chosen slot as `M4 Browser`, like a ROM upload; a slot
+whose name starts with `M4 Browser` counts as installed. On a CPC 464 the firmware starts
 only ROMs in slots 1 to 7 [D], so use one of those there; the 664 and 6128
 use 0 to 15.
 

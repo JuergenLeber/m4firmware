@@ -7,6 +7,11 @@ BUILD = build
 
 all verify: $(BUILD)/M4BROWSE.ROM
 
+# the copy built into the ESP's web file system (the ROMs page installs it);
+# committed, so building the ESP doesn't need SDCC
+install: $(BUILD)/M4BROWSE.ROM
+	cp $< ../esp8266-firmware/www/m4browse.rom
+
 # hand-written source: nothing to disassemble
 disasm:
 
@@ -28,4 +33,4 @@ $(BUILD)/M4BROWSE.ROM: $(BUILD)/m4browse.ihx
 	dd if=$(BUILD)/m4browse.64k of=$@ bs=16384 skip=3 count=1 2>/dev/null
 	@ls -l $@
 
-.PHONY: all verify disasm clean
+.PHONY: all verify install disasm clean

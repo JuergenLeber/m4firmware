@@ -8,9 +8,11 @@ all verify clean disasm:
 
 # files for the online upgrade (C_UPGRADE), to serve as http://<host>/cpc/
 dist:
+	$(MAKE) -C cpc-rom
+	@cmp cpc-rom/build/M4BROWSE.ROM esp8266-firmware/www/m4browse.rom || \
+		{ echo "esp8266-firmware/www/m4browse.rom is stale: run make -C cpc-rom install"; exit 1; }
 	$(MAKE) -C stm32-firmware VERSION=$(VERSION)
 	$(MAKE) -C esp8266-firmware VERSION=$(VERSION)
-	$(MAKE) -C cpc-rom
 	mkdir -p $(DIST)
 	cp stm32-firmware/build/M4FIRM.BIN esp8266-firmware/build/ESPFIRM.BIN cpc-rom/build/M4BROWSE.ROM $(DIST)/
 	python3 tools/versionbin.py --m4 $(VERSION) --esp $(VERSION) -o $(DIST)/version.bin

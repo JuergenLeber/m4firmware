@@ -479,6 +479,17 @@ export async function uploadRom(file: File, slot: number, name: string, onProgre
   return parseRoms(await post('/roms.shtml', form, onProgress));
 }
 
+/** The M4 Browser ROM (cpc-rom/), built into the ESP's web file system. */
+export const BROWSER_NAME = 'M4 Browser';
+
+/** Installs the built-in M4 Browser ROM into a slot, like an upload. */
+export async function installBrowser(slot: number, onProgress?: Progress): Promise<RomConfig> {
+  const r = await fetch('/m4browse.rom', { cache: 'no-store' });
+  if (!r.ok) throw new HttpError(r.status, '/m4browse.rom');
+  const file = new File([await r.blob()], 'M4BROWSE.ROM');
+  return uploadRom(file, slot, BROWSER_NAME, onProgress);
+}
+
 // ---- control ----------------------------------------------------------------
 
 /** The control buttons; the values are the old buttons' labels. */

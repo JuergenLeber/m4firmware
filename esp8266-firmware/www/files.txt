@@ -17,3 +17,4 @@ upload.html
 classic.shtml
 running.shtml
 uploaderr.html
+m4browse.rom

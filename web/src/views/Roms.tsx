@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { control, loadRoms, removeRom, setRomOption, uploadRom, type RomConfig } from '../api';
+import { BROWSER_NAME, control, installBrowser, loadRoms, removeRom, setRomOption, uploadRom, type RomConfig } from '../api';
 import { Card, Field, Progress, Toggle, formatSize, useUi } from '../ui';
 
 const CARTRIDGE = 48;
@@ -64,6 +64,30 @@ export function Roms() {
     }
   };
 
+  // The M4 Browser: where it is, and a free slot for it (1-6 first: a 464
+  // starts only ROMs 1-7, and 7 is AMSDOS on a 664/6128).
+  const slotCount = cfg ? (cfg.only16 ? 16 : 32) : 0;
+  const browserSlot = cfg ? cfg.slots.findIndex((n, i) => i < slotCount && n.startsWith(BROWSER_NAME)) : -1;
+  const freeSlots = cfg
+    ? [...Array(slotCount).keys()].filter((i) => i > 0 && !cfg.slots[i] && String(i) !== cfg.m4Slot)
+    : [];
+  const [browserTarget, setBrowserTarget] = useState<number | null>(null);
+  const chosen = browserTarget !== null && freeSlots.includes(browserTarget) ? browserTarget : (freeSlots.find((i) => i <= 6) ?? freeSlots[0]);
+
+  const install = async (slot: number | undefined) => {
+    if (slot === undefined) return;
+    setUpload({ slot, name: BROWSER_NAME, sent: 0, total: 0x4000 });
+    try {
+      setCfg(await installBrowser(slot, (sent, total) => setUpload({ slot, name: BROWSER_NAME, sent, total })));
+      notify('ok', `${BROWSER_NAME} installed in slot ${slot}. Restart the M4, then type |M4 on the CPC.`);
+      setPending(true);
+    } catch (e) {
+      notify('error', `Installing failed: ${e instanceof Error ? e.message : e}`);
+    } finally {
+      setUpload(null);
+    }
+  };
+
   const remove = (slot: number) => {
     if (!cfg || !confirm(`Remove "${cfg.slots[slot]}" from slot ${slot}?`)) return;
     apply(run('Removing', () => removeRom(slot), `Slot ${slot} removed.`).then((c) => (c && setPending(true), c)));
@@ -117,6 +141,31 @@ export function Roms() {
       <Card title="Cartridge" actions={<button class="btn small" disabled={!!busy || !!upload} onClick={() => chooseFile(CARTRIDGE)}>Upload</button>}>
         <p class="muted">A 256 KB or 512 KB cartridge image, saved as <span class="mono">CARTIMG.BIN</span>. Start it from Control.</p>
       </Card>
+
+      {cfg && (
+        <Card title={BROWSER_NAME}>
+          <p class="muted">A ROM for the CPC: <span class="mono">|M4</span> browses the SD card in 80 columns and starts discs, files and cartridges. On a CPC 464 use a slot from 1 to 7.</p>
+          {browserSlot >= 0 ? (
+            <div class="input-row">
+              <span>Installed in slot {browserSlot}.</span>
+              <button class="btn small" disabled={!!busy || !!upload} onClick={() => install(browserSlot)}>Update</button>
+              <button class="btn small ghost danger" disabled={!!busy || !!upload} onClick={() => remove(browserSlot)}>Remove</button>
+            </div>
+          ) : freeSlots.length ? (
+            <div class="input-row">
+              <label>
+                Slot{' '}
+                <select value={chosen} onChange={(e) => setBrowserTarget(Number(e.currentTarget.value))} disabled={!!busy || !!upload}>
+                  {freeSlots.map((i) => <option key={i} value={i}>{i}</option>)}
+                </select>
+              </label>
+              <button class="btn small" disabled={!!busy || !!upload} onClick={() => install(chosen)}>Install</button>
+            </div>
+          ) : (
+            <p class="muted">No free slot.</p>
+          )}
+        </Card>
+      )}
 
       {upload && (
         <Progress
