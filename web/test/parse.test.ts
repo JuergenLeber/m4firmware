@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { UPLOAD_FAILED, cgiPath, listedSize, normalizeFolder, findStartFile, insideImage, parentDir, parseDir, parseRoms, parseSettings } from '../src/api';
+import { UPLOAD_FAILED, cartridgeLoader, cgiPath, listedSize, normalizeFolder, findStartFile, insideImage, parentDir, parseDir, parseRoms, parseSettings } from '../src/api';
 
 const wwwDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'esp8266-firmware', 'www');
 const www = (f: string) => readFileSync(join(wwwDir, f), 'utf8');
@@ -156,5 +156,29 @@ describe('normalizeFolder', () => {
     expect(normalizeFolder('//ELITE.DSK')).toBe('/ELITE.DSK/');
     expect(normalizeFolder('/GAMES/ELITE.DSK\r\n')).toBe('/GAMES/ELITE.DSK/');
     expect(normalizeFolder('\\GAMES\\')).toBe('/GAMES/');
+  });
+});
+
+describe('cartridgeLoader', () => {
+  it('tokenizes |CD, |CTRUP and |CTR with an AMSDOS header', () => {
+    const f = cartridgeLoader('/games/x.cpr');
+    const prog = f.slice(128);
+    const rsx = (n: string) => [0x7c, 0, ...[...n].map((c, i) => c.charCodeAt(0) | (i === n.length - 1 ? 0x80 : 0))];
+    const str = (s: string) => [0x22, ...[...s].map((c) => c.charCodeAt(0)), 0x22];
+    const tokens = [...rsx('CD'), 0x2c, ...str('/games'), 0x01, ...rsx('CTRUP'), 0x2c, ...str('/games/x.cpr'), 0x01, ...rsx('CTR')];
+    expect([...prog]).toEqual([tokens.length + 5, 0, 10, 0, ...tokens, 0, 0, 0]);
+    expect(String.fromCharCode(...f.slice(1, 12))).toBe('CART    BAS');
+    expect(f[0x15] | (f[0x16] << 8)).toBe(0x170);
+    expect(f[0x18] | (f[0x19] << 8)).toBe(prog.length);
+    expect(f[0x40] | (f[0x41] << 8)).toBe(prog.length);
+    const sum = [...f.slice(0, 0x43)].reduce((a, b) => a + b, 0);
+    expect(f[0x43] | (f[0x44] << 8)).toBe(sum & 0xffff);
+  });
+  it('uses / for a cartridge in the root', () => {
+    expect([...cartridgeLoader('/x.cpr').slice(128 + 9, 128 + 12)]).toEqual([0x22, 0x2f, 0x22]);
+  });
+  it('refuses paths BASIC cannot hold', () => {
+    expect(() => cartridgeLoader('/a"b.cpr')).toThrow();
+    expect(() => cartridgeLoader('/' + 'a'.repeat(240) + '.cpr')).toThrow();
   });
 });

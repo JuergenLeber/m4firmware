@@ -326,6 +326,76 @@ export const deletePath = (path: string) => cgi('config', { rm: path });
 export const makeDir = (path: string) => cgi('config', { mkdir: path });
 /** Runs a file on the CPC (the ESP then resets the CPC). */
 export const runFile = (path: string) => cgi('config', { run2: path });
+/** Where startCartridge writes its BASIC loader. */
+export const CART_LOADER = '/m4/cart.bas';
+
+/**
+ * A tokenized BASIC program with an AMSDOS header:
+ * 10 |CD,"<folder>":|CTRUP,"<path>":|CTR
+ * (|CD with an absolute path needs firmware 3.0.3 or later.)
+ * |CTRUP flashes the .cpr into the M4's cartridge flash and |CTR boots it,
+ * like typing both on the CPC. Throws if the path can't go in a BASIC string.
+ */
+export function cartridgeLoader(path: string): Uint8Array<ArrayBuffer> {
+  if (!/^[\x20-\x7e]+$/.test(path) || path.includes('"')) throw new Error('the path has characters BASIC strings cannot hold');
+  const rsx = (name: string) => [0x7c, 0x00, ...[...name].map((c, i) => c.charCodeAt(0) | (i === name.length - 1 ? 0x80 : 0))];
+  const str = (s: string) => [0x22, ...[...s].map((c) => c.charCodeAt(0)), 0x22];
+  const tokens = [...rsx('CD'), 0x2c, ...str(cgiPath(parentDir(path)) || '/'), 0x01, ...rsx('CTRUP'), 0x2c, ...str(path), 0x01, ...rsx('CTR')];
+  const lineLen = 4 + tokens.length + 1;
+  if (lineLen > 255) throw new Error('the path is too long for a BASIC line');
+  const prog = [lineLen & 0xff, lineLen >> 8, 10, 0, ...tokens, 0x00, 0x00, 0x00];
+  const h = new Uint8Array(128);
+  h.set([...'CART    BAS'].map((c) => c.charCodeAt(0)), 1);
+  h[0x12] = 0; // BASIC
+  h[0x15] = 0x70; h[0x16] = 0x01; // load address 0x0170
+  h[0x18] = prog.length & 0xff; h[0x19] = prog.length >> 8;
+  h[0x40] = prog.length & 0xff; h[0x41] = prog.length >> 8;
+  let sum = 0;
+  for (let i = 0; i <= 0x42; i++) sum += h[i];
+  h[0x43] = sum & 0xff; h[0x44] = (sum >> 8) & 0xff;
+  const out = new Uint8Array(128 + prog.length);
+  out.set(h);
+  out.set(prog, 128);
+  return out;
+}
+
+/** Waits until the STM32 serves the SD card again (the ESP answers during an M4 reset as well). */
+export async function waitForCard(timeoutMs: number): Promise<boolean> {
+  const end = Date.now() + timeoutMs;
+  await new Promise((r) => setTimeout(r, 2000));
+  while (Date.now() < end) {
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 2500);
+      const r = await fetch('/sd/m4/cwd.txt', { cache: 'no-store', signal: ctl.signal });
+      clearTimeout(t);
+      if (r.ok) return true;
+    } catch {
+      /* not back yet */
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  return false;
+}
+
+/**
+ * Writes the loader for a .cpr file and runs it: the CPC flashes the
+ * cartridge, then boots it. A running cartridge keeps the M4 in cartridge
+ * mode, where a CPC reset boots that cartridge again, so the M4 is reset
+ * first (that leaves the mode; the M4 folder is kept).
+ */
+export async function startCartridge(path: string): Promise<void> {
+  const loader = cartridgeLoader(path);
+  try {
+    await control.m4Reset();
+  } catch {
+    /* the reset can cut off the answer */
+  }
+  if (!(await waitForCard(30000))) throw new Error("the M4 didn't come back after its reset");
+  await uploadFile(new File([loader], 'cart.bas'), CART_LOADER);
+  await runFile(CART_LOADER);
+}
+
 /** Sets the CPC's current folder. */
 export const cdOnCpc = (dir: string) => cgi('config', { cd: cgiPath(dir) });
 

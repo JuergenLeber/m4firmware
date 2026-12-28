@@ -5,6 +5,27 @@ Releases](https://github.com/JuergenLeber/m4firmware/releases), together with th
 builds the files and creates the release. See the
 [README](README.md#installing) for how to install.
 
+## 3.0.3
+
+Not released yet.
+
+3.0.3 starts cartridges from the web interface and fixes `|CD` with absolute paths.
+
+### What changed
+
+CPC side (`M4FIRM.BIN`):
+
+* `|CD` with an absolute path only worked from the root: from `/m4`, `|CD,"/GAMES"` looked for `/m4/GAMES` and said "Unknown directory". An absolute path now always starts from `/`, and if the folder doesn't exist the M4 stays where it was. See [Firmware CPC commands](docs/internals.md#firmware-cpc-commands).
+* Running a file from the web did nothing when it was in a folder with a name of 1 or 2 characters, such as `/m4`: the M4 took the folder for a cartridge image and went back to `/`. See [Firmware CPC commands](docs/internals.md#firmware-cpc-commands).
+
+ESP side (`ESPFIRM.BIN`):
+
+* Web interface: Files has a Start button for `.cpr` cartridges. It restarts the M4 (which also ends a running cartridge), then writes a small BASIC loader `/m4/cart.bas` that runs `|CTRUP` and `|CTR`, so the M4 flashes the cartridge and boots it. The loader's `|CD` needs the new `M4FIRM.BIN`.
+
+### Tested
+
+On the tester's 6128: Start on a `.cpr` flashes and boots it, also while another cartridge is running; Run of a file in `/m4` works; the web's CD with absolute, short and missing folders.
+
 ## 3.0.2
 
 Released on 28 December 2026.

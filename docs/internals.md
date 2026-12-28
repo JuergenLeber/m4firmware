@@ -422,6 +422,29 @@ image is gone, the state goes back to `/` and FatFs's current folder too
 file and the M4 always agree. `RRUN` still resets to `/` with
 `m4_fs_reset`, because it changes to the program's folder right after.
 
+**Absolute folder paths** (3.0.3). `m4_chdir` adds an ordinary folder
+path to the current folder; only `/` itself is treated specially. From
+the root, `"/" + "/GAMES"` became `//GAMES`, which the path clean-up
+(`0x080111c0`) turns into `/GAMES`. From any other folder, `|CD,"/GAMES"`
+looked for `/m4/GAMES` and failed with "Unknown directory". The wrapper
+`m4_chdir_noted` now handles a path that starts with `/` or `\` (and is
+longer than that) from `/`: it saves the folder, sets it to `/`, calls
+`m4_chdir`, and on failure puts the folder back and calls `f_chdir` on
+it. Inside a disc image it works as before. `m4_chdir` gets the
+wrapper's own status byte, which is copied to the caller's at the end:
+`CHGD` passes the path itself as the status pointer.
+
+**Short paths** (3.0.3). `m4_chdir` tests a path of 4 characters or
+fewer for `.CPR` from 4 characters before its end, which for `/m4` is one
+byte before the string. The compare (`strncasecmp`, `0x08017940`) treats
+an empty first string as equal. In `RRUN`'s frame the byte before the
+path is 0, so `/m4` was taken for a cartridge image, failed, and the M4
+ended in `/`; a web Run of a file in `/m4` (or any folder of 1 or 2
+characters) started nothing. Such a path can't be an image name
+(`X.CPR` has 5 characters), so the two branches at `0x08008b7e` and
+`0x08008c88` now go straight to the folder code (`0x08008ba8`), as wide
+branches to keep every address.
+
 The CPC talks to the firmware with the command packets of Duke's M4 ROM.
 The command names are Duke's own and come from three places:
 
@@ -889,7 +912,7 @@ sends the same CGIs and uploads as Duke's pages.
 | Section | Reads | Sends |
 |---|---|---|
 | Overview | `settings.shtml` (version, IP, MAC, time); `/sd/m4/cwd.txt` (the M4 folder, from 3.0.1; its link opens Files there) | `config.cgi?mres=`, `cres=` |
-| Files | `/sd/m4/dir.txt` after `config.cgi?ls=` | `ls`, `cd`, `mkdir`, `rm`, `run2` (Start on a `.dsk` lists the image and runs `DISC`/`DISK`, else `MENU`, `START`, `RUN`, `LOADER`, `BOOT` or `GO`, else its only `.BAS`, `.BIN` or file, else a file named like the image); uploads to `/upload.html` (field `file`, filename = target path); downloads from `/sd/…` |
+| Files | `/sd/m4/dir.txt` after `config.cgi?ls=` | `ls`, `cd`, `mkdir`, `rm`, `run2` (Start on a `.dsk` lists the image and runs `DISC`/`DISK`, else `MENU`, `START`, `RUN`, `LOADER`, `BOOT` or `GO`, else its only `.BAS`, `.BIN` or file, else a file named like the image); Start on a `.cpr` resets the M4 (`mres`, which ends cartridge mode), waits until `/sd/m4/cwd.txt` answers, writes `/m4/cart.bas`, a tokenized BASIC line `\|CD,"<folder>":\|CTRUP,"<file>":\|CTR` with an AMSDOS header, and runs it; uploads to `/upload.html` (field `file`, filename = target path); downloads from `/sd/…` |
 | ROMs | `roms.shtml` (options and 32 slots) | `checkbox2.cgi`, `checkbox3.cgi`, `checkbox4.cgi`, `config.cgi?m4=`/`m4rb=`/`lwsl=`; `roms.shtml?rmsl=N`; uploads to `/roms.shtml` (`slotnum`, `slotname`, `uploadedfile`; cartridge = slot 48) |
 | Control | — | `config.cgi?mres=`, `cres=`, `chlt=`, `cnmi=`, `cctr=`, `run=`, `cd2=` |
 | Control, firmware update | `/sd/m4/dir.txt` after `config.cgi?ls=/`; `/sd/report.txt` | uploads to `/upload.html` as `/M4FIRM.BIN` and `/ESPFIRM.BIN`; `config.cgi?mres=` |

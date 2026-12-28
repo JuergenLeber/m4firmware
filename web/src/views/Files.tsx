@@ -1,7 +1,7 @@
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  cdOnCpc, cgiPath, deletePath, downloadUrl, findStartFile, insideImage, listDir, loadDir, makeDir, openDirKey, parentDir, runFile, uploadFile,
+  cdOnCpc, cgiPath, deletePath, downloadUrl, findStartFile, insideImage, listDir, loadDir, makeDir, openDirKey, parentDir, runFile, startCartridge, uploadFile,
   type DirEntry, type Listing,
 } from '../api';
 import { Card, Progress, formatSize, useUi } from '../ui';
@@ -79,6 +79,12 @@ export function Files() {
       setListing(r.inner);
       notify('info', `${e.name} has no clear start file. Pick one and press Run.`);
     }
+  };
+
+  // Flashes the .cpr into the M4's cartridge flash and boots it (|CTRUP and |CTR on the CPC).
+  const startCart = (e: DirEntry) => {
+    if (!confirm(`Flash ${e.name} as the cartridge and start it? The M4 restarts first, and the cartridge in its flash is replaced.`)) return;
+    run(`Starting ${e.name}`, () => startCartridge(dir + e.name), `${e.name} is being flashed; the CPC starts it when done.`);
   };
 
   const mkdir = () => {
@@ -163,6 +169,11 @@ export function Files() {
                   <td class="act">
                     {e.isImage && /\.dsk$/i.test(e.name) && (
                       <button class="btn small" disabled={!!busy} onClick={() => start(e)} title="Runs the disc's loader (DISC, a menu, or its only program)">
+                        Start
+                      </button>
+                    )}
+                    {e.isImage && /\.cpr$/i.test(e.name) && !inImage && (
+                      <button class="btn small" disabled={!!busy} onClick={() => startCart(e)} title="Flashes the cartridge into the M4 and boots it (|CTRUP and |CTR)">
                         Start
                       </button>
                     )}
