@@ -3935,7 +3935,7 @@ loc_0800a42e:
 cmd_cd:
 	adds r1, r5, #3                         @ 0800a440
 	adds r0, #3                             @ 0800a442
-	bl m4_chdir                             @ 0800a444
+	bl m4_chdir_noted                       @ 0800a444  @ M4 folder: was bl m4_chdir
 	b loc_08009db2                          @ 0800a448
 cmd_eof:
 	ldr r3, dat_0800a568                    @ 0800a44a
@@ -7988,7 +7988,7 @@ esp_msg_rrun:
 	movs r2, #1                             @ 0800c934
 	bic r5, r3, #1                          @ 0800c936
 	bl f_mount                              @ 0800c93a
-	bl m4_fs_reset                          @ 0800c93e
+	bl m4_fs_reset_noted                    @ 0800c93e  @ M4 folder: was bl m4_fs_reset
 	ldr.w sl, [r8]                          @ 0800c942
 	add.w r0, sl, #6                        @ 0800c946
 	bl strlen                               @ 0800c94a
@@ -8029,7 +8029,7 @@ loc_0800c964:
 	bl memcpy                               @ 0800c9a4
 	add r1, sp, #4                          @ 0800c9a8
 	adds r0, r4, #6                         @ 0800c9aa
-	bl m4_chdir                             @ 0800c9ac
+	bl m4_chdir_noted                       @ 0800c9ac  @ M4 folder: was bl m4_chdir
 	b loc_0800c9e2                          @ 0800c9b0
 loc_0800c9b2:
 	ldr r0, dat_0800ca28                    @ 0800c9b2
@@ -8179,7 +8179,7 @@ loc_0800cab0:
 	strb r4, [r5, #0xa]                     @ 0800cac2
 	strb r4, [r5, #0xb]                     @ 0800cac4
 	strb r4, [r5, #0xd]                     @ 0800cac6
-	bl m4_chdir                             @ 0800cac8
+	bl m4_chdir_noted                       @ 0800cac8  @ M4 folder: was bl m4_chdir
 	ldr r3, [r6, #4]                        @ 0800cacc
 	strb r4, [r3]                           @ 0800cace
 	ldr r3, [r6, #4]                        @ 0800cad0
@@ -14180,7 +14180,7 @@ dsk_extract:
 	mov r5, r2                              @ 0800feac
 	cbnz r3, loc_0800feca                   @ 0800feae
 	mov r1, r2                              @ 0800feb0
-	bl m4_chdir                             @ 0800feb2
+	bl m4_chdir_noted                       @ 0800feb2  @ M4 folder: was bl m4_chdir
 	ldr r3, [r4, #8]                        @ 0800feb6
 	cmp r3, #1                              @ 0800feb8
 	bne loc_08010080                        @ 0800feba
@@ -14336,7 +14336,7 @@ loc_0801003e:
 loc_0801004c:
 	mov r1, r5                              @ 0801004c
 	ldr r0, dat_080100b0                    @ 0801004e
-	bl m4_chdir                             @ 08010050
+	bl m4_chdir_noted                       @ 08010050  @ M4 folder: was bl m4_chdir
 	movs r3, #1                             @ 08010054
 	strb r3, [r5]                           @ 08010056
 	ldr r3, dat_0801009c                    @ 08010058
@@ -34639,7 +34639,7 @@ loc_0801bdea:
 	bl LL_GPIO_Init                         @ 0801be30
 	mov.w r3, #0x80000                      @ 0801be34
 	str r3, [r6, #0x18]                     @ 0801be38
-	bl m4_fs_reset                          @ 0801be3a
+	bl m4_fs_reset_noted                    @ 0801be3a  @ M4 folder: was bl m4_fs_reset
 	bl roms_update                          @ 0801be3e
 	ldr r0, dat_0801bfa8                    @ 0801be42
 	bl cpr_flash                            @ 0801be44
@@ -43150,3 +43150,74 @@ f_close_upload:
 	strb r0, [r5, #-1]                      @ free the table entry
 	mov r0, r4
 1:	pop {r4, r5, r6, pc}
+
+	@ Hand patch (docs/internals.md "Firmware CPC commands"): the M4 folder
+	@ for the web interface. The ESP can't ask the STM32 for it, so every
+	@ change (m4_chdir: |CD, the web's CHGD and RRUN, |DSKX; m4_fs_reset:
+	@ start-up and RRUN) now also writes it to /m4/cwd.txt, which the web
+	@ interface reads through /sd/. Same text as C_GETPATH, without its
+	@ clean-up (\ to /, // to /): the folder (state +0x0c), and "/" and the
+	@ image name (+0x10c) while inside a disc image (+0x08 = 1).
+	.balign 2
+	.global m4_chdir_noted
+	.thumb_func
+m4_chdir_noted:
+	push {r4, lr}
+	bl m4_chdir
+	mov r4, r0
+	bl cwd_note
+	mov r0, r4
+	pop {r4, pc}
+
+	.balign 2
+	.global m4_fs_reset_noted
+	.thumb_func
+m4_fs_reset_noted:
+	push {r4, lr}
+	bl m4_fs_reset
+	bl cwd_note
+	pop {r4, pc}
+
+	.balign 2
+	.global cwd_note
+	.thumb_func
+cwd_note:
+	push {r4, lr}
+	sub sp, sp, #0x238                      @ [sp] bytes written, sp+8 FIL (0x22c)
+	add r0, sp, #8
+	ldr r1, =cwd_file
+	movs r2, #0x0a                          @ FA_CREATE_ALWAYS | FA_WRITE
+	bl f_open
+	cbnz r0, 9f                             @ no card or no /m4: leave it
+	ldr r4, =0x200069b0                     @ path state, as cmd_getpath
+	add.w r0, r4, #0x0c
+	bl strlen
+	mov r2, r0
+	add.w r1, r4, #0x0c
+	add r0, sp, #8
+	mov r3, sp
+	bl f_write
+	ldr r3, [r4, #8]
+	cmp r3, #1
+	bne 8f
+	ldr r1, =cwd_slash
+	movs r2, #1
+	add r0, sp, #8
+	mov r3, sp
+	bl f_write
+	add.w r0, r4, #0x10c
+	bl strlen
+	mov r2, r0
+	add.w r1, r4, #0x10c
+	add r0, sp, #8
+	mov r3, sp
+	bl f_write
+8:	add r0, sp, #8
+	bl f_close
+9:	add sp, sp, #0x238
+	pop {r4, pc}
+	.ltorg
+cwd_file:
+	.asciz "/m4/cwd.txt"
+cwd_slash:
+	.asciz "/"

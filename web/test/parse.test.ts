@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { UPLOAD_FAILED, cgiPath, listedSize, findStartFile, insideImage, parentDir, parseDir, parseRoms, parseSettings } from '../src/api';
+import { UPLOAD_FAILED, cgiPath, listedSize, normalizeFolder, findStartFile, insideImage, parentDir, parseDir, parseRoms, parseSettings } from '../src/api';
 
 const wwwDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'esp8266-firmware', 'www');
 const www = (f: string) => readFileSync(join(wwwDir, f), 'utf8');
@@ -146,5 +146,15 @@ describe('listedSize', () => {
     expect(listedSize(540836)).toBe('528K');
     expect(listedSize(1023 * 1024)).toBe('1M');
     expect(listedSize(5 * 1024 * 1024 + 5)).toBe('5M');
+  });
+});
+
+describe('normalizeFolder', () => {
+  it('turns cwd.txt into a folder path', () => {
+    expect(normalizeFolder('/')).toBe('/');
+    expect(normalizeFolder('/GAMES')).toBe('/GAMES/');
+    expect(normalizeFolder('//ELITE.DSK')).toBe('/ELITE.DSK/');
+    expect(normalizeFolder('/GAMES/ELITE.DSK\r\n')).toBe('/GAMES/ELITE.DSK/');
+    expect(normalizeFolder('\\GAMES\\')).toBe('/GAMES/');
   });
 });

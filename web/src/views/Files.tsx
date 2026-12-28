@@ -1,7 +1,7 @@
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  cdOnCpc, cgiPath, deletePath, downloadUrl, findStartFile, insideImage, listDir, loadDir, makeDir, parentDir, runFile, uploadFile,
+  cdOnCpc, cgiPath, deletePath, downloadUrl, findStartFile, insideImage, listDir, loadDir, makeDir, openDirKey, parentDir, runFile, uploadFile,
   type DirEntry, type Listing,
 } from '../api';
 import { Card, Progress, formatSize, useUi } from '../ui';
@@ -25,7 +25,9 @@ export function Files() {
   };
 
   useEffect(() => {
-    loadDir().then(setListing, (e) => setError(String(e)));
+    const wanted = sessionStorage.getItem(openDirKey);
+    sessionStorage.removeItem(openDirKey);
+    (wanted ? listDir(wanted) : loadDir()).then(setListing, (e) => setError(String(e)));
   }, []);
 
   const dir = listing?.dir ?? '/';

@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'preact/hooks';
-import { cgiPath, control, lastDir, type Settings } from '../api';
+import { cgiPath, control, m4Folder, openDirKey, type Settings } from '../api';
 import { Card, useUi } from '../ui';
 
 const openFiles = () => (location.hash = '#/files');
+const openFolder = (dir: string) => {
+  sessionStorage.setItem(openDirKey, dir);
+  openFiles();
+};
 
 export function Overview({ settings, error, onReload }: { settings: Settings | null; error: string | null; onReload: () => void }) {
   const { run, busy } = useUi();
   const s = settings;
   const [dir, setDir] = useState<string | null | undefined>(undefined);
   useEffect(() => {
-    lastDir().then(setDir);
+    m4Folder().then(setDir);
   }, []);
   return (
     <div class="grid">
@@ -34,9 +38,19 @@ export function Overview({ settings, error, onReload }: { settings: Settings | n
             {dir === undefined ? (
               <span class="muted">reading…</span>
             ) : dir === null ? (
-              <span class="muted">none listed yet</span>
+              <span class="muted">unknown (needs firmware 3.0.1 or later)</span>
             ) : (
-              <a href="#/files" class="mono">{cgiPath(dir) || '/'}</a>
+              <a
+                href="#/files"
+                class="mono"
+                title="Open in Files"
+                onClick={(e) => {
+                  e.preventDefault();
+                  openFolder(dir);
+                }}
+              >
+                {cgiPath(dir) || '/'}
+              </a>
             )}
           </dd>
         </dl>

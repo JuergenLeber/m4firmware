@@ -248,14 +248,28 @@ export async function listDir(dir: string): Promise<Listing> {
   return parseDir(await get('/sd/m4/dir.txt'));
 }
 
-/** The folder the file manager showed last (first line of /m4/dir.txt), without listing anything. */
-export async function lastDir(): Promise<string | null> {
+/**
+ * The M4's current folder, the one |CD set (with the disc image, when it is
+ * inside one). The STM32 writes it to /m4/cwd.txt at every change, from
+ * firmware 3.0.1 on; null if the file isn't there.
+ */
+export async function m4Folder(): Promise<string | null> {
   try {
-    return parseDir(await get('/sd/m4/dir.txt')).dir;
+    return normalizeFolder(await get('/sd/m4/cwd.txt'));
   } catch {
     return null;
   }
 }
+
+/** cwd.txt as a folder path: / separators, no doubled /, with a trailing /. */
+export function normalizeFolder(text: string): string {
+  let d = text.trim().replace(/\\/g, '/').replace(/\/{2,}/g, '/');
+  if (!d.startsWith('/')) d = '/' + d;
+  return d.endsWith('/') ? d : d + '/';
+}
+
+/** Lets another view open the file manager at a given folder. */
+export const openDirKey = 'm4.openDir';
 
 // ---- starting disc images ---------------------------------------------------
 

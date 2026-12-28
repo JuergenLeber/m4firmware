@@ -399,6 +399,18 @@ See the [3.0.0 release notes](../RELEASE-NOTES.md#300).
 
 ## Firmware CPC commands
 
+**The M4 folder file** (3.0.1). `m4_chdir` (`0x08008b54`) keeps the M4's
+position in a state block at `0x200069b0`: the folder at +0x0c, the
+disc image's name at +0x10c, and +0x08 = 1 while it is inside that image.
+`C_GETPATH` builds its answer from these. All five calls of `m4_chdir`
+(`C_CD`, the web's `CHGD` and `RRUN`, twice in `|DSKX`) and both calls of
+`m4_fs_reset` (start-up, `RRUN`) now go through wrappers that then call
+`cwd_note`. It writes the folder, and `/` plus the image name while
+inside one, to `/m4/cwd.txt` (created or overwritten; nothing if `/m4`
+is missing). It skips `C_GETPATH`'s clean-up (`\` to `/`, `//` to `/`),
+which the web page does itself. The write costs one small file write
+per folder change, while the CPC is held anyway.
+
 The CPC talks to the firmware with the command packets of Duke's M4 ROM.
 The command names are Duke's own and come from three places:
 
@@ -865,7 +877,7 @@ sends the same CGIs and uploads as Duke's pages.
 
 | Section | Reads | Sends |
 |---|---|---|
-| Overview | `settings.shtml` (version, IP, MAC, time); the first line of `/sd/m4/dir.txt` (the folder the file manager listed last) | `config.cgi?mres=`, `cres=` |
+| Overview | `settings.shtml` (version, IP, MAC, time); `/sd/m4/cwd.txt` (the M4 folder, from 3.0.1; its link opens Files there) | `config.cgi?mres=`, `cres=` |
 | Files | `/sd/m4/dir.txt` after `config.cgi?ls=` | `ls`, `cd`, `mkdir`, `rm`, `run2` (Start on a `.dsk` lists the image and runs `DISC`/`DISK`, else `MENU`, `START`, `RUN`, `LOADER`, `BOOT` or `GO`, else its only `.BAS`, `.BIN` or file, else a file named like the image); uploads to `/upload.html` (field `file`, filename = target path); downloads from `/sd/…` |
 | ROMs | `roms.shtml` (options and 32 slots) | `checkbox2.cgi`, `checkbox3.cgi`, `checkbox4.cgi`, `config.cgi?m4=`/`m4rb=`/`lwsl=`; `roms.shtml?rmsl=N`; uploads to `/roms.shtml` (`slotnum`, `slotname`, `uploadedfile`; cartridge = slot 48) |
 | Control | — | `config.cgi?mres=`, `cres=`, `chlt=`, `cnmi=`, `cctr=`, `run=`, `cd2=` |
@@ -899,9 +911,12 @@ back. ROM changes take effect at the next M4 start, so the ROMs section
 offers "Restart M4 now". `roms.shtml` is always loaded completely: an
 aborted load would leave the `romn` counter in the middle (see above).
 
-The board can't tell the web page the CPC's current folder (the one `|CD`
-sets): listing a folder for the page (`CDIR`) uses `f_opendir` and doesn't
-change it, and no ESP message asks for it.
+**The M4 folder** (the one `|CD` sets, changed in 3.0.1). Listing a
+folder for the page (`CDIR`) uses `f_opendir` and doesn't change it, and
+no ESP message asks for the current folder. So the STM32 writes it to
+`/m4/cwd.txt` whenever it changes (see [Firmware CPC commands](#firmware-cpc-commands)), and the
+Overview reads that file. Before 3.0.1 it showed the folder the file
+manager had listed last.
 
 `|CPM` from a disc image is not offered: it doesn't work [M: `|CD` into
 a `.dsk`, then `|CPM`, on a 6128]. The M4 ROM doesn't register

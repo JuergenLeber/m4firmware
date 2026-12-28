@@ -11,6 +11,7 @@ Not released yet.
 
 * The version is taken from the file `VERSION`; all places in both firmwares follow it.
 * Web uploads no longer sometimes repeat the file's last part at its end. This made firmware updates through the web interface fail now and then: the board skipped the damaged file without a message.
+* The web interface's Overview shows the M4's current folder (the one `|CD` set), not the folder the Files tab listed last. Its link opens Files at that folder. The STM32 writes the folder to `/m4/cwd.txt` at every change.
 * Uploads that couldn't be written completely to the SD card (card full, write error, or a folder that doesn't exist) now fail with a message, instead of leaving an incomplete file without notice. A failed ROM upload no longer marks its slot for flashing. Update both firmwares together.
 
 ## 3.0.0
