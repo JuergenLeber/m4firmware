@@ -5,6 +5,12 @@ Releases](https://github.com/JuergenLeber/m4firmware/releases), together with th
 builds the files and creates the release. See the
 [README](README.md#installing) for how to install.
 
+## 3.0.1 (in progress)
+
+Not released yet.
+
+* The version is taken from the file `VERSION`; all places in both firmwares follow it.
+
 ## 3.0.0
 
 Released on 28 December 2026.
