@@ -7,9 +7,7 @@ builds the files and creates the release. See the
 
 ## 3.0.3
 
-Not released yet.
-
-3.0.3 starts cartridges from the web interface and fixes `|CD` with absolute paths.
+3.0.3 starts cartridges from the web interface, runs files while a cartridge is running, and fixes `|CD` with absolute paths and uploads and listings of the disc image the CPC is in.
 
 ### What changed
 
@@ -33,7 +31,22 @@ A running cartridge is still disturbed by work the STM32 does for the web interf
 
 ### Tested
 
-On the tester's 6128: Start on a `.cpr` flashes and boots it, also while another cartridge is running; Run of a file in `/m4` works; `|CD,"/Games"` typed in `/m4`; the web's CD with absolute, short and missing folders.
+On the tester's 6128: Start on a `.cpr` flashes and boots it, also while another cartridge is running; Start on a `.dsk` while a cartridge is running, also after Control's "Start Cart"; Run of a file in `/m4` works; `|CD,"/Games"` typed in `/m4`; the web's CD with absolute, short and missing folders; uploading a disc image over the one the CPC is in; listing the disc image the CPC is in; downloads.
+
+### Installing
+
+Copy `M4FIRM.BIN` and `ESPFIRM.BIN` to the root of the SD card and restart the M4, or use the web interface's firmware update or `|UPGRADE`.
+
+* **From 3.0.1 or 3.0.2:** one `|UPGRADE` installs both.
+* **From 3.0.0:** run `|UPGRADE`, restart, and run `|UPGRADE` again, then restart (see 3.0.2). Or install from the SD card.
+
+| file | size | SHA-256 |
+|---|---|---|
+| `M4FIRM.BIN` | 119392 | `f8b13cc714abe4b728fb74d507b56050c88c1f3d9c45b45cab841094ac34effb` |
+| `ESPFIRM.BIN` | 542820 | `f45d9a1f8cad0aa8b3b85701e8abda51cc59380d1d2bf3f2c891cd05af643339` |
+| `version.bin` | 8 | `3370a625f0f52881435d3b13ab5341a00b73bafe030271198bea74b758ec4d30` |
+
+Built from tag `v3.0.3` with `make dist`.
 
 ## 3.0.2
 
