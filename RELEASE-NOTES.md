@@ -5,7 +5,51 @@ Releases](https://github.com/JuergenLeber/m4firmware/releases), together with th
 builds the files and creates the release. See the
 [README](README.md#installing) for how to install.
 
+## 3.0.4
+
+3.0.4 adds a login for the web interface and the M4 Browser, a CPC ROM that browses the SD card and starts discs, files and cartridges from the CPC itself.
+
+### What changed
+
+ESP side (`ESPFIRM.BIN`):
+
+* The web interface can ask for a user name and password. Set them in Settings, Web login; Turn off removes the login. The login covers every page, upload and file of the web server. The SD card keeps only a salted hash (`/m4/webauth.txt`), not the password. Forgot the login? Delete `/m4/webauth.txt` on the SD card. The browser sends the login with every request over plain HTTP, so it keeps out other users of the network, not someone who can read its traffic. See [ESP web login](docs/internals.md#esp-web-login).
+
+New: the M4 Browser (`M4BROWSE.ROM`):
+
+* An optional CPC ROM, built into the ESP firmware. Install it with the ROMs page's M4 Browser card, which offers a free slot (1 to 7 on a CPC 464) and updates it later, and restart the M4. `M4BROWSE.ROM` can also be uploaded to a slot like any ROM. `|M4` shows the M4's current folder in 80 columns: the cursor keys move and page, ENTER opens a folder or a disc image or runs a file, DEL goes up, ESC goes back to BASIC. In a disc image the likely loader is selected; S starts it at once. A `.cpr` is written to the cartridge flash and booted. It uses 160 bytes of memory. See [CPC browser ROM](docs/internals.md#cpc-browser-rom).
+
+CPC side (`M4FIRM.BIN`): only the version.
+
+### Known issue
+
+As in 3.0.3: while the STM32 works for a web request (a listing, a file read or an upload), it stops the CPC, for up to about 20 ms at a time during a listing. Code that depends on exact screen timing can crash from such a pause, such as the cracker's intro of a Lemmings version. Pages the ESP serves alone (such as Settings) don't pause the CPC.
+
+### Tested
+
+On the tester's 6128: setting a login, logging in, changing the user, Turn off, and getting in again after deleting `/m4/webauth.txt`; the M4 Browser installed and updated from the ROMs page; in slot 5: moving and paging, folders and DEL, opening a disc image with the loader selected and starting it with S, running files, flashing and booting a `.cpr`, ESC back to BASIC. The M4 Browser hasn't been tried on a 464 yet; it uses only firmware calls the 464 has.
+
+### Installing
+
+Copy `M4FIRM.BIN` and `ESPFIRM.BIN` to the root of the SD card and restart the M4, or use the web interface's firmware update or `|UPGRADE`.
+
+* **From 3.0.1 to 3.0.3:** one `|UPGRADE` installs both.
+* **From 3.0.0:** run `|UPGRADE`, restart, and run `|UPGRADE` again, then restart (see 3.0.2). Or install from the SD card.
+
+After the upgrade, install the M4 Browser in the ROMs page.
+
+| file | size | SHA-256 |
+|---|---|---|
+| `M4FIRM.BIN` | 119392 | `07526ae889900b91b01a175f4a05d3c21e7e36f249e6ac0b01fc0172a7ba2e15` |
+| `ESPFIRM.BIN` | 565648 | `5f79239335fc42b35cc748a18762c225834c5f624118e9a6b14bfdf5ff2afac2` |
+| `version.bin` | 8 | `88f1e42f2536917ae7ab9eab298ee0f44e118a0025a7f012114819a55ebcd7a0` |
+| `M4BROWSE.ROM` | 16384 | `22f7f6ceb8fa097d2392ae34273ffb03aa8fa5946f7e14fef8fddbe5378c76a4` |
+
+Built from tag `v3.0.4` with `make dist`.
+
 ## 3.0.3
+
+Released on 28 December 2026.
 
 3.0.3 starts cartridges from the web interface, runs files while a cartridge is running, and fixes `|CD` with absolute paths and uploads and listings of the disc image the CPC is in.
 
