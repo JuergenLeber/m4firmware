@@ -2,8 +2,8 @@
 
 What was found out about the bootloader, the STM32 firmware and the ESP8266
 firmware while naming and fixing them: the libraries they were built
-from, the CPC bus, the commands and messages, the web server and the
-uploads. Addresses are those of the 2.0.8 images, which the 3.0.0 code
+from, the CPC bus, the commands and messages, the web server, the
+uploads and the browser ROM. Addresses are those of the 2.0.8 images, which the 3.0.0 code
 keeps (see [Hand patches](development.md#hand-patches)).
 
 [M] = measured, [D] = documented, [H] = hypothesis.
@@ -1273,6 +1273,52 @@ is kept.
 with every request, so anyone who can read the network traffic can read
 the login. The hash only protects the SD card's file. Without an SD card
 there is no file, so no login.
+
+## CPC browser ROM
+
+`cpc-rom/` is a background ROM for the CPC, the M4 Browser: `|M4`
+shows the M4's current folder in mode 2 and starts what you pick, like the
+web interface's Files page. The source is hand-written Z80
+(`cpc-rom/src/m4browse.s`, SDCC's `sdasz80`), not a disassembly. It is
+installed like any other ROM: upload `M4BROWSE.ROM` in the web
+interface's ROMs page to a free slot. On a CPC 464 the firmware starts
+only ROMs in slots 1 to 7 [D], so use one of those there; the 664 and 6128
+use 0 to 15.
+
+**Memory.** At start-up the ROM reserves 160 bytes at the top of memory, so it
+also fits on a 464.
+It keeps no folder in RAM: each page is read from the M4 when it is drawn,
+once for the folders and once for the files (`C_DIRSETARGS` with an empty
+pattern, then `C_READDIR` until status 2).
+
+**Talking to the M4.** It sends the M4 ROM's command packets (see
+[Firmware CPC commands](#firmware-cpc-commands)): `C_GETPATH`,
+`C_READDIR`, `C_DIRSETARGS`, `C_CD`, `C_CMDRBTRUN` to run a file (the M4
+stores the name, resets the CPC and the M4 ROM runs it at start-up), and
+`C_CTRUPLOAD` and `C_CTRBOOT` for a `.cpr`. It finds the M4 ROM's slot with
+`KL FIND COMMAND` on `CTRUP`. The answers appear at `0xE800` inside the M4
+ROM, so a routine copied into the reserved RAM selects the M4 ROM
+(`KL ROM SELECT`), copies the answer and selects the browser again
+(`KL ROM RESTORE`).
+
+**Selecting the browser again.** After `KL ROM RESTORE`, the CPC still
+read the M4 ROM at `0xC000`: the return into the browser landed in the M4
+ROM's jump block (`|VERSION` ran and printed the ESP version) [M]. Why the
+M4 misses that ROM select is not known [H: the STM32 is still busy with
+the command when the CPC writes the port]. So the routine checks the
+browser's header (`0xC004`, the low byte of its name table, `0x0C`; the
+M4 ROM has `0x93`) and writes the ROM select port itself until the browser
+is there.
+
+**Names.** The ROM's title is `BROWSER M4`, not `M4 BROWSER`: with a title
+starting with `M4`, typing `|M4` ran the title's entry (the start-up code)
+[M], as the firmware compared only the typed name's length.
+
+**Disc images.** Enter on a `.dsk` changes into it (`C_CD`) and selects
+the likely loader; S starts that loader at once. The guess, in this order:
+a file named `DISC` or `DISK`, then one named `MENU`, `START`, `RUN`,
+`LOADER`, `BOOT` or `GO`, then the only `.BAS`, the only `.BIN`, the only
+file. `.$$$`, `.BAK`, `.SUB`, `.COM` and `.SYS` files are skipped.
 
 ## Firmware RTC
 
