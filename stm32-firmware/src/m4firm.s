@@ -1130,7 +1130,7 @@ m4_chdir:
 	cmp r3, #0                              @ 08008b76
 	bne loc_08008c8c                        @ 08008b78
 	cmp r0, #4                              @ 08008b7c
-	bls loc_08008da6                        @ 08008b7e
+	bls.w loc_08008ba8                      @ 08008b7e  @ fix: was bls loc_08008da6, see m4_chdir_noted
 	sub.w r8, r0, #4                        @ 08008b82
 	add r8, r5                              @ 08008b86
 	ldr r1, dat_08008e68                    @ 08008b88
@@ -1249,7 +1249,7 @@ loc_08008c82:
 	ldr r7, dat_08008e64                    @ 08008c82
 	ldr r3, [r7, #8]                        @ 08008c84
 	cmp r3, #0                              @ 08008c86
-	beq loc_08008da6                        @ 08008c88
+	beq.w loc_08008ba8                      @ 08008c88  @ fix: was beq loc_08008da6, see m4_chdir_noted
 loc_08008c8c:
 	movs r3, #0xff                          @ 08008c8c
 	strb r3, [r6]                           @ 08008c8e
@@ -43162,12 +43162,65 @@ f_close_upload:
 	.global m4_chdir_noted
 	.thumb_func
 m4_chdir_noted:
-	push {r4, lr}
+	@ Hand patch: absolute paths. m4_chdir appends every folder path to
+	@ the current folder (only "/" itself is special), so from /m4 a
+	@ |CD,"/GAMES" looked for /m4/GAMES. A path starting with / or \\ (and
+	@ longer than that) now starts from "/": the folder at +0x0c is saved,
+	@ set to "/", and put back (with f_chdir) if m4_chdir fails. Inside a
+	@ disc image (+0x08) it stays as before. m4_chdir gets its own status
+	@ byte, copied to the caller's at the end: CHGD passes the path itself
+	@ as the status pointer.
+	@ Also (the two branches marked "see m4_chdir_noted"): m4_chdir tested
+	@ paths of up to 4 characters for ".CPR" from before their start; an
+	@ empty "string" there compares equal, so RRUN's "/m4" (byte 0 before
+	@ it) was taken for a cartridge image and failed. A path that short
+	@ can't be an image name, so it goes straight to the folder code.
+	push {r4, r5, r6, r7, lr}
+	sub sp, sp, #0x104                      @ sp: the saved folder (0x100), sp+0x100: status
+	mov r5, r0
+	mov r6, r1
+	ldrb r3, [r6]
+	strb.w r3, [sp, #0x100]
+	movs r7, #0                             @ 1 = started from "/"
+	ldrb r3, [r0]
+	cmp r3, #0x2f
+	beq 1f
+	cmp r3, #0x5c
+	bne 2f
+1:	ldrb r3, [r0, #1]
+	cbz r3, 2f
+	ldr r4, =0x200069b0                     @ path state
+	ldr r3, [r4, #8]
+	cbnz r3, 2f
+	mov r0, sp
+	add.w r1, r4, #0x0c
+	mov.w r2, #0x100
+	bl memcpy
+	movs r3, #0x2f
+	strh r3, [r4, #0x0c]                    @ "/"
+	movs r3, #0xff
+	strb.w r3, [sp, #0x100]                 @ failed unless m4_chdir says 0
+	movs r7, #1
+2:	mov r0, r5
+	add r1, sp, #0x100
 	bl m4_chdir
-	mov r4, r0
-	bl cwd_note
-	mov r0, r4
-	pop {r4, pc}
+	mov r5, r0
+	ldrb.w r3, [sp, #0x100]
+	strb r3, [r6]
+	cbz r7, 3f
+	cbz r3, 3f
+	ldr r4, =0x200069b0
+	add.w r0, r4, #0x0c
+	mov r1, sp
+	mov.w r2, #0x100
+	bl memcpy
+	add.w r0, r4, #0x0c
+	bl f_chdir
+3:	bl cwd_note
+	mov r0, r5
+	add sp, sp, #0x104
+	pop {r4, r5, r6, r7, pc}
+	.ltorg
 
 	.balign 2
 	.global m4_fs_reset_noted
