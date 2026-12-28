@@ -185,6 +185,20 @@ export interface Listing {
 
 const imageRe = /\.(dsk|cpr)$/i;
 
+/**
+ * A file's size the way the board's folder listing (/m4/dir.txt) shows it:
+ * bytes >> 10, at least 1, in K; from 1000 on in M, then G, the same way.
+ * The listing has no exact byte count.
+ */
+export function listedSize(bytes: number): string {
+  let n = Math.max(1, Math.floor(bytes / 1024));
+  for (const unit of ['K', 'M']) {
+    if (n < 1000) return `${n}${unit}`;
+    n = Math.max(1, Math.floor(n / 1024));
+  }
+  return `${n}G`;
+}
+
 export function parseDir(text: string): Listing {
   const lines = text.split('\n').map((l) => l.replace(/\r$/, ''));
   const dir = lines.shift() || '/';

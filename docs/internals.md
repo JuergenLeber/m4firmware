@@ -880,7 +880,9 @@ matches the file, the CRC (`src/firmware.ts`, the same STM32 CRC as
 a `M4FIRM.BIN` has to end below sector 6 (at most `0x38000` bytes), because
 the bootloader erases as many sectors as the file needs. The file is
 uploaded under the name the board looks for, whatever it was called. Then
-the page lists the root and compares the sizes. After "Restart M4 to
+the page lists the root and compares the sizes. The listing only has
+kilobytes (`size >> 10`, at least 1; M from 1000K on), so this catches
+a difference only when it changes that number. After "Restart M4 to
 install" it waits for the board; with an `ESPFIRM.BIN`, first until it goes
 offline and then until it is back. Then it checks the root until both files
 are gone, because the board deletes them at every start, installed or not

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
-import { control, listDir, loadSettings, readReport, uploadFile, waitForBoard, waitForBoardGone } from '../api';
+import { control, listDir, listedSize, loadSettings, readReport, uploadFile, waitForBoard, waitForBoardGone } from '../api';
 import { checkFirmware, type FirmwareCheck } from '../firmware';
 import { Card, Progress, formatSize, useUi } from '../ui';
 
@@ -57,7 +57,8 @@ export function Firmware() {
         const name = check.target!.slice(1);
         const e = root.entries.find((x) => !x.isDir && x.name.toUpperCase() === name);
         if (!e) wrong.push(`${name} is not on the card.`);
-        else if (Number(e.size) !== file.size) wrong.push(`${name} has ${e.size} bytes on the card instead of ${file.size}.`);
+        else if (e.size.toUpperCase() !== listedSize(file.size))
+          wrong.push(`${name} is ${e.size} on the card instead of ${listedSize(file.size)} (${file.size} bytes).`);
       }
       if (wrong.length) throw new Error(wrong.join(' ') + ' Upload it again.');
       setStep('uploaded');

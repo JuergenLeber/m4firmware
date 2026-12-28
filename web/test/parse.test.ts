@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { UPLOAD_FAILED, cgiPath, findStartFile, insideImage, parentDir, parseDir, parseRoms, parseSettings } from '../src/api';
+import { UPLOAD_FAILED, cgiPath, listedSize, findStartFile, insideImage, parentDir, parseDir, parseRoms, parseSettings } from '../src/api';
 
 const wwwDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'esp8266-firmware', 'www');
 const www = (f: string) => readFileSync(join(wwwDir, f), 'utf8');
@@ -136,5 +136,15 @@ describe('uploaderr.html', () => {
   it('carries the marker the upload checks for, and the normal pages do not', () => {
     expect(www('uploaderr.html')).toContain(UPLOAD_FAILED);
     for (const page of ['upload.html', 'roms.shtml']) expect(www(page)).not.toContain(UPLOAD_FAILED);
+  });
+});
+
+describe('listedSize', () => {
+  it('rounds like the board listing', () => {
+    expect(listedSize(0)).toBe('1K');
+    expect(listedSize(118476)).toBe('115K');
+    expect(listedSize(540836)).toBe('528K');
+    expect(listedSize(1023 * 1024)).toBe('1M');
+    expect(listedSize(5 * 1024 * 1024 + 5)).toBe('5M');
   });
 });
