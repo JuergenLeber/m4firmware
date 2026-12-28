@@ -34,7 +34,7 @@ disasm:
 
 # regenerate symbols-lib.txt: newlib/libgcc by exact match, names shared with
 # the bootloader by masked match, Cube LL drivers, StdPeriph 1.8.0 and FatFs
-# R0.13b by similarity + link order (see tools/stm32libs.sh, README)
+# R0.13b by similarity + link order (see tools/stm32libs.sh, docs/internals.md)
 SDK    := $(TOP)/.sdk/stm32
 GCCLIB := $(SDK)/gcc/arm-none-eabi/lib/thumb/v7e-m/nofp
 LIBGCC := $(SDK)/gcc/lib/gcc/arm-none-eabi/10.3.1/thumb/v7e-m/nofp/libgcc.a

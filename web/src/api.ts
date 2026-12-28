@@ -1,6 +1,6 @@
 // Access to the M4's web server, using only what the old web interface
 // uses: the five CGIs, the .shtml pages (read for their current values),
-// /sd/m4/dir.txt and the two POST upload handlers. See the README section
+// /sd/m4/dir.txt and the two POST upload handlers. See docs/internals.md, section
 // "ESP web interface" for what each one does on the ESP and the STM32.
 //
 // Everything that reaches the STM32 (ROM page, file list, uploads) holds

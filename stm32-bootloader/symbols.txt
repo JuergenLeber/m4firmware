@@ -3,7 +3,7 @@
 # Vector table handlers are named automatically (STM32F40x).
 0x08000000  g_pfnVectors
 
-# FatFs R0.11a (read-only build, see README): static helpers that GCC placed
+# FatFs R0.11a (read-only build, see docs/internals.md): static helpers that GCC placed
 # differently from the reference build, identified by callers and code
 0x08000614  pattern_matching     # recursive, upper-cases; called by f_findnext
 0x08000704  get_ldnumber         # called by find_volume, f_chdrive path parsing
@@ -31,7 +31,7 @@
 # 2015 - ST's stm324x9i_eval_sdio_sd.c V1.0.3 plus FIXED multi-block
 # variants and FatFs glue), with Duke's board code. Matched function by
 # function (similarity in brackets; GCC emitted them in a different order,
-# so armfuzzy's order alignment does not apply). See README.
+# so armfuzzy's order alignment does not apply). See docs/internals.md.
 0x08001700  CmdResp2Error              # (0.90)
 0x08001730  IsCardProgramming          # (0.98) called by SD_Erase
 0x08001890  CmdResp1Error              # (0.98) after nearly every SDIO_SendCommand

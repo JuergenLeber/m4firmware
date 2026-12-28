@@ -5,13 +5,13 @@
 # built-in web file system (see tools/webfs.py), rebuilt from www/ by the Makefile
 0x40221920  webfs                blob  0x17f78
 
-# Time to the STM32 (see README "Firmware RTC"); names guessed
+# Time to the STM32 (see docs/internals.md "Firmware RTC"); names guessed
 0x40107524  stm_send                             # (tag, len, data): sends the 4-byte tag, 16-bit length, then the bytes
-0x40220cfc  stm_send_time                        # stm_send("TIME", 36, its own stack): see README, the time arrives by accident
+0x40220cfc  stm_send_time                        # stm_send("TIME", 36, its own stack): see docs/internals.md, the time arrives by accident
 0x4023d07c  ntp_recv_cb                          # espconn recv callback of the 48-byte NTP request: gmtime(transmit time - 2208988800) into ntp_tm (0x3fff0a08), + time zone hours (config +136), tm_eu_dst, os_printf, stm_send_time
 0x4023d2d8  tm_eu_dst                            # (tm): EU summer time; +1 hour and tm_isdst = 1 on the last Sundays of March and October; original switched at 02:00 (March) and 01:00 (October) local standard time instead of 01:00 UTC (hand-patched in src: dst_switch_secs)
 
-# Messages to the STM32 (see README "Firmware ESP messages"); names guessed.
+# Messages to the STM32 (see docs/internals.md "Firmware ESP messages"); names guessed.
 # Each sender sits right after the literal pool that holds its tag.
 0x401075e4  stm_send_sum                         # (tag, len, data, ...): stm_send plus a 16-bit byte sum, checked by the STM32 (HDAT NDAT NPEK WRTE); resends after 600000 polls without a reply (replaced by stm_send_sum_patched in src/patches.s)
 0x40220cc0  stm_send_version                     # 'EVER' 08 00 02 00 (v2.0.8)
@@ -40,13 +40,13 @@
 0x4023c7d4  sock_accept_cb                       # lwIP accept callback set by the ACCP request: 'SCKS' socket state to the STM32
 0x4023c9b8  sock_recv_cb                         # lwIP recv callback: 'NDAT' data and 'NPEK' free-space queries, tcp_recved; waits in 240 ms steps while the STM32 is full (replaced by sock_recv_nowait in src/patches.s, still used for p = NULL)
 
-# Requests from the STM32 (see README "ESP request handlers"); names guessed
+# Requests from the STM32 (see docs/internals.md "ESP request handlers"); names guessed
 # unless marked. The STM32 signals on GPIO; the ESP (HSPI master) clocks in
 # 0x55 <tag> <len> <type> <u16 arg> <data> and switches on the tag.
 0x40220c44  stm_isr_init                         # ets_isr_attach(4 = GPIO, stm_request_isr), unmask
 0x40106f60  stm_request_isr                      # reads the frame into 0x3ffefd50 (tag, len) / 0x3ffefe1c (type, arg, data), compare tree over 15 tags
 0x4010706a  req_http_get                         # 'HGET': size, offset and mode to 0x3ffe9788/84/8c, http_get(url)
-0x401070e5  req_setnetwork                       # 'SETN': memcpy(0x3ffefd58 + arg * 196, data); type 1: wifi_apply_config, httpd_init, ntp_request (original: arg * 196, see README; hand-patched in src)
+0x401070e5  req_setnetwork                       # 'SETN': memcpy(0x3ffefd58 + arg * 196, data); type 1: wifi_apply_config, httpd_init, ntp_request (original: arg * 196, see docs/internals.md; hand-patched in src)
 0x40107260  stm_request_done                     # acknowledges the GPIO interrupt, unmasks
 0x401074f4  spi_read                             # (buf, len): clocks len bytes in through HSPI W0
 0x40107284  spi_xfer                             # (byte): one full-duplex HSPI byte through W0
@@ -86,14 +86,14 @@
 0x4024a19c  tcp_connect                          # req_net_connect, http_get: (pcb, ip, port, connected)
 0x4024b808  tcp_write                            # req_net_send: (pcb, data, len, apiflags), then tcp_output
 
-# Web interface (see README "ESP web interface"): lwIP 1.4's contrib httpd
+# Web interface (see docs/internals.md "ESP web interface"): lwIP 1.4's contrib httpd
 # (whose agent string still says "lwIP/1.3.1"), CGI, SSI and POST handlers
 # and the file system by Duke. lwIP's own names where the function matches
 # its httpd.c; Duke's names guessed.
 0x4023a4d0  http_send_data                       # lwIP httpd: the SSI parser (<!--# ... -->, get_tag_insert inlined; unknown tags become <b>tag</b>)
 0x4023af98  http_set_ssi_handler                 # lwIP httpd: (handler, tags, num_tags) into 0x3ffe97a0/98/9c
 0x4023afac  http_set_cgi_handlers                # lwIP httpd: (cgis, num_cgis)
-0x4023aff0  ssi_handler                          # (index, insert, len): switch over the 23 ssi_tags (ssi_handler_cases), see README "SSI tags"; returns the insert's length
+0x4023aff0  ssi_handler                          # (index, insert, len): switch over the 23 ssi_tags (ssi_handler_cases), see docs/internals.md "SSI tags"; returns the insert's length
 0x4023d278  ssi_time                             # (insert): ntp_request, then ntp_tm as "%02d:%02d:%02d %04d-%02d-%02d" (nothing before the first NTP answer); the 'time' tag
 0x4023b99c  ssi_init                             # http_set_ssi_handler(ssi_handler, ssi_tags, 23)
 0x4023b9d0  cgi_init                             # copies the five tCGI entries to 0x3fff0810 (config, checkbox, checkbox2, 3, 4), http_set_cgi_handlers(.., 5)
@@ -120,7 +120,7 @@
 0x4023a428  http_handle_post_finished            # httpd_post_finished(conn, uri, 127), http_find_file
 0x4023a460  http_post_rxpbuf                     # counts down the content length, httpd_post_receive_data
 
-# Uploads (see README "ESP uploads"): Duke's httpd_post_* callbacks. Uploads
+# Uploads (see docs/internals.md "ESP uploads"): Duke's httpd_post_* callbacks. Uploads
 # to /roms.shtml are ROM or cartridge uploads ("ROM mode"), all others file
 # uploads. State at 0x3fff07e4: mode, slot, status byte and 32-byte name.
 0x4023bd38  httpd_post_begin                     # (conn, uri, request, len): response page = uri, ROM mode for /roms.shtml (slot 15), Content-Length minus the closing boundary

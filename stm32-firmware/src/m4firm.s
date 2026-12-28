@@ -42699,7 +42699,7 @@ z80_m4rom:
 	.word 0xffffffff                         @ 08024b4c
 	.word 0x00000000                         @ 08024b50
 
-	@ Hand patch (README "Firmware socket buffer"): C_NETRECV with interrupts
+	@ Hand patch (docs/internals.md "Firmware socket buffer"): C_NETRECV with interrupts
 	@ off. The bus loop calls m4_command with interrupts on, so EXTI4 ('NDAT',
 	@ esp_msg_ndat) could append to the socket buffer in the middle of
 	@ cmd_netrecv's copy, shift and counter updates. The bus loop turns them
@@ -42711,7 +42711,7 @@ cmd_netrecv_locked:
 	cpsid i
 	b.w cmd_netrecv
 
-	@ Hand patch (README "Version and update URL"): C_UPGRADE downloads from
+	@ Hand patch (docs/development.md "Version and update URL"): C_UPGRADE downloads from
 	@ here instead of spinpoint.org:80/cpc. esp_http_get passes the string to
 	@ the ESP's http_get as "host:port/path" (plain HTTP/1.0 with a Host header).
 	.balign 4
@@ -42722,7 +42722,7 @@ url_m4firm:
 url_espfirm:
 	.asciz "leber.dev:80/cpc/ESPFIRM.BIN"
 
-	@ Hand patch (README "ESP uploads"): reply to 'WRTE' before writing to
+	@ Hand patch (docs/internals.md "ESP uploads"): reply to 'WRTE' before writing to
 	@ the SD card. The EXTI4 handler jumps here instead of calling
 	@ esp_msg_wrte, in its own frame (push {r4, r5, r6, lr}, r5 = 0x20001124,
 	@ busy flag [0x200001fc] = 1). It checks the sum like esp_msg_wrte, arms
@@ -42806,7 +42806,7 @@ esp_msg_wrte_early:
 	pop {r4, r5, r6, pc}
 	.ltorg
 
-	@ Hand patch (README "Firmware bus loop"): ask for the bus during the
+	@ Hand patch (docs/internals.md "Firmware bus loop"): ask for the bus during the
 	@ read, not after it. The Z80 samples /BUSRQ at the rising edge of the
 	@ last T state of a machine cycle. For a memory read (not M1) /RD only
 	@ goes high at the falling edge of T3, after that sample. The original
@@ -42836,7 +42836,7 @@ bus_read_end:
 	bne.w loc_0800e7b0                      @ /BUSRQ high: back to wfe
 	b.w loc_0800e6fe                        @ /BUSRQ low: hold the CPC
 
-	@ Hand patch (README "Firmware bus loop"): poll the bus instead of
+	@ Hand patch (docs/internals.md "Firmware bus loop"): poll the bus instead of
 	@ sleeping in wfe. The loop slept until an EXTI event on /RD (PB1) or
 	@ /WR (PB2) falling, then read GPIOB. EXTI edge detection and the wake
 	@ from sleep come before the first instruction, and on the 6128s (SGS
@@ -42873,12 +42873,12 @@ bus_wait_next:                              @ entry when no cycle was handled
 4:	ldrh.w r1, [r0, #0xc10]
 	b.w loc_0800e7d6                        @ straight to the I/O write path
 
-	@ Hand patch (README "Firmware bus loop"): give the bus back without
+	@ Hand patch (docs/internals.md "Firmware bus loop"): give the bus back without
 	@ letting the control lines float. The original released A0-A15,
 	@ /IORQ, /RD, /WR (PB0-2) and /MREQ (PC0) to inputs and only then
 	@ raised /BUSRQ. Until the Z80 drives them again, one or two clocks
 	@ later, nothing but the STM32's 40k pull-ups held them (a precaution:
-	@ the captures showed no glitch on them, see README). Now the
+	@ the captures showed no glitch on them, see docs/internals.md). Now the
 	@ control lines stay driven high until /BUSAK (PA2) goes high, and are
 	@ released right after it, /MREQ first: the Z80 drives them high from
 	@ that edge and pulls /MREQ low about half a clock later. A0-A15 also
@@ -42910,7 +42910,7 @@ bus_release:
 	b.w bus_wait_next                       @ no cycle handled: the Z80's
 	                                        @ first one may already be on
 
-	@ Hand patch (README "Firmware socket buffer"): close the CPC's sockets
+	@ Hand patch (docs/internals.md "Firmware socket buffer"): close the CPC's sockets
 	@ when the CPC restarts. The M4 gets no reset signal when the CPC
 	@ restarts by a jump to 0, so an open connection kept delivering data:
 	@ with nobody reading, the ESP re-offered it every 125 ms, each time

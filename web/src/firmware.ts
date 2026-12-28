@@ -1,5 +1,5 @@
 // Checks an M4FIRM.BIN or ESPFIRM.BIN in the browser before it is uploaded,
-// the same way the board checks it at start-up (README "File formats").
+// the same way the board checks it at start-up (docs/development.md "File formats").
 //
 // Container: 0x200-byte header, then the payload.
 //   0x00 CRC32 (STM32 hardware CRC over the whole file with this field zeroed)

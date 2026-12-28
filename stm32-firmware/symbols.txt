@@ -10,7 +10,7 @@
 # .data initialiser (copied by Reset_Handler to RAM 0x20001000..0x2000697c)
 0x0801f1d4  _sidata
 
-# Identified by hand (library code the matchers cannot place, see README)
+# Identified by hand (library code the matchers cannot place, see docs/internals.md)
 0x0801c0b4  malloc               # newlib-nano: _malloc_r(_impure_ptr, n); byte-identical to free but for the callee
 0x0801c0c4  free                 # newlib-nano: _free_r(_impure_ptr, p)
 0x080157f4  ff_memalloc          # FatFs option/syscall.c (_USE_LFN 3): b malloc
@@ -61,7 +61,7 @@
 0x08011e18  TM_FATFS_SD_disk_write
 0x080084e4  get_fattime          # Duke's: packs rtc_get_datetime's result (year since 2000 + 20); called by f_open, f_sync, f_mkdir, ...
 
-# FatFs R0.13b (see README): functions the generated list misses or misplaces
+# FatFs R0.13b (see docs/internals.md): functions the generated list misses or misplaces
 # (GCC placed static functions in another order than GCC 10 does).
 # Similarity against tools/stm32libs.sh's R0.13b objects, or other evidence.
 0x08011f1c  pattern_matching     # 0.97, recursive
@@ -85,7 +85,7 @@
 0x08015514  f_puts               # 0.66
 0x08015548  f_printf             # 0.75
 
-# CPC command interface (see README "Firmware CPC commands"). The Z80 ROM sends
+# CPC command interface (see docs/internals.md "Firmware CPC commands"). The Z80 ROM sends
 # <size> <cmd lo> <cmd hi> <data...> to DATAPORT 0xFE00 and kicks ACKPORT
 # 0xFC00; the bus loop calls m4_command with interrupts enabled, which answers
 # in the M4 ROM's RAM copy (0x20002810 = Z80 0xC000): the response pointer at
@@ -107,7 +107,7 @@
 0x08009c12  cmd_netbind          # C_NETBIND 0x4338
 0x08009c28  cmd_netrssi          # C_NETRSSI 0x4337
 0x08009c36  cmd_nethostip        # C_NETHOSTIP 0x4336
-0x08009c5e  cmd_netrecv          # C_NETRECV 0x4335: copies from the socket buffer, no ESP request; raced with NDAT (README "Firmware socket buffer"), hand-patched in src to run with interrupts off
+0x08009c5e  cmd_netrecv          # C_NETRECV 0x4335: copies from the socket buffer, no ESP request; raced with NDAT (docs/internals.md "Firmware socket buffer"), hand-patched in src to run with interrupts off
 0x08009cf4  cmd_netaccept        # C_NETACCEPT 0x433A
 0x08009d46  cmd_netlisten        # C_NETLISTEN 0x4339
 0x08009d50  cmd_netsend          # C_NETSEND 0x4334
@@ -157,7 +157,7 @@
 0x0800ab26  cmd_snaflat          # C_SNAFLAT 0x4317: unpack a compressed SNA
 0x0800ab8e  cmd_netstat          # C_NETSTAT 0x4323
 0x0800aba6  cmd_setnetwork       # C_SETNETWORK 0x4321
-0x0800e694  cpc_bus_loop         # polls the CPC bus GPIOs with interrupts off; holds the CPC with /BUSRQ (PB15, /BUSAK PA2) while the ESP's PA4 or the CHLT flag is high and around m4_command (README "Firmware bus loop")
+0x0800e694  cpc_bus_loop         # polls the CPC bus GPIOs with interrupts off; holds the CPC with /BUSRQ (PB15, /BUSAK PA2) while the ESP's PA4 or the CHLT flag is high and around m4_command (docs/internals.md "Firmware bus loop")
 0x0800e9f4  cpc_bus_loop_ctr     # the same loop entered for C_CTRBOOT (cartridge mode)
 
 # Helpers behind the commands. Names guessed from use.
@@ -193,7 +193,7 @@
 0x0800fe9c  dsk_extract          # |DSKX: copies every file of a DSK image to a folder, " - OK" / " - FAIL"
 0x08011764  cpc_reset            # PB8/PB9 low as outputs, delay_ticks(100) = 1 s
 
-# ESP messages (see README "Firmware ESP messages"). The ESP raises EXTI4
+# ESP messages (see docs/internals.md "Firmware ESP messages"). The ESP raises EXTI4
 # (PD4) after it has clocked a frame <0x55> <tag> <len> <data...> into the
 # SPI DMA buffer (0x20001124: +0 rx frame, +4 tx frame, +8 transfer state).
 # EXTI4_IRQHandler binary-searches the 32-bit tag and re-arms the DMA with
@@ -204,7 +204,7 @@
 0x0800d552  esp_msg_reply        # sets the DMA length to the reply's + 0x214 and clears EXTI_PR
 0x0800d646  esp_msg_answer       # CSOK NCON NCLS NSND BIND LIST ACCP HOIP RSSI NETS GETN: copy into the waiting esp_net_* buffer, set the flag at 0x2000c960
 0x0800d72c  esp_msg_rearm        # PD4 high: only re-arm the DMA
-0x0800d808  esp_msg_time         # 'TIME': rtc_set_datetime (README "Firmware RTC")
+0x0800d808  esp_msg_time         # 'TIME': rtc_set_datetime (docs/internals.md "Firmware RTC")
 0x0800d856  esp_msg_cres         # 'CRES': CPC reset from the web interface
 0x0800d8a2  esp_msg_cera         # 'CERA': f_unlink
 0x0800d8c4  esp_msg_ever         # 'EVER': stores the ESP version word at 0x2000e8a0 (shown by C_VERSION)
@@ -235,10 +235,10 @@
 0x0800d438  esp_msg_scks         # 'SCKS' (socket, state, ...): updates the M4 ROM's sockinfo (Z80 0xFF06)
 0x0800fe80  drive_eject          # (drive 0..3): clears the drive's mounted flag; 0xff if none
 
-# ESP firmware install (see README "Hand patches"). Names guessed.
+# ESP firmware install (see docs/development.md "Hand patches"). Names guessed.
 0x080086a0  esp_flash_file       # (path): ESP into ROM bootloader, hardware CRC of the file vs header word 0, flash from 0x200, init data, read-back CRC, report.txt, f_unlink(path); no version check
 
-# RTC (see README "Firmware RTC"): Duke's code on the LL RTC driver, set up
+# RTC (see docs/internals.md "Firmware RTC"): Duke's code on the LL RTC driver, set up
 # like ST's StdPeriph example RTC/RTC_LSI (LSI clock, frequency measured with
 # TIM5 CH4 input capture). Names guessed unless marked. RAM: 0x2001966c
 # LL_RTC_InitTypeDef, 0x20019668 LL_RTC_DateTypeDef, 0x20019678
@@ -260,7 +260,7 @@
 # SDIO_ConfigData/SDIO_ReadFIFO, LL_GPIO, LL_DMA; CLKEN/DMAEN via bit-band).
 # disk_read/disk_write call the FIXED variants, as in Majerle's revisions of
 # Feb-Mar 2015. Matched against the named bootloader driver (similarity in
-# brackets) and by SD command numbers / DMA direction. See README.
+# brackets) and by SD command numbers / DMA direction. See docs/internals.md.
 0x0801591c  IsCardProgramming          # (0.98) called by SD_Erase
 0x08015a90  CmdResp1Error              # (1.00)
 0x08015b84  FindSCR                    # CMD16, CMD55, ACMD51 + FIFO read; called by SDEnWideBus, SD_HighSpeed
