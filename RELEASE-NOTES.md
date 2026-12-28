@@ -5,13 +5,41 @@ Releases](https://github.com/JuergenLeber/m4firmware/releases), together with th
 builds the files and creates the release. See the
 [README](README.md#installing) for how to install.
 
-## 3.0.2 (in progress)
+## 3.0.2
 
-Not released yet.
+Released on 28 December 2026.
 
-* The M4 keeps its folder over a restart: at start-up it changes back to the folder in `/m4/cwd.txt`, or to `/` if that folder or disc image is gone, and updates the file.
-* `|UPGRADE` on a board with a 3.0.0 STM32 downloaded an `M4FIRM.BIN` with its last part repeated, which the board skipped: after the upgrade the CPC still showed 3.0.0 while the web interface showed the new ESP version. The ESP now waits for the STM32 to finish writing before it closes the file. A board on 3.0.0 needs two `|UPGRADE` runs (with a restart in between): the first installs the new ESP, the second then gets an intact `M4FIRM.BIN`.
-* `report.txt` is read from the card's root in the web interface's firmware update (it never showed before).
+3.0.2 makes `|UPGRADE` work from 3.0.0 and keeps the M4's folder over a restart.
+
+### What changed
+
+CPC side (`M4FIRM.BIN`):
+
+* The M4 keeps its folder over a restart: at start-up it changes back to the folder saved in `/m4/cwd.txt`, or to `/` if that folder or disc image is gone, and updates the file, so the web interface always shows where the M4 really is. See [Firmware CPC commands](docs/internals.md#firmware-cpc-commands).
+
+ESP side (`ESPFIRM.BIN`):
+
+* `|UPGRADE` on a board with a 3.0.0 STM32 downloaded an `M4FIRM.BIN` with its last part repeated, which the bootloader skipped without a message: after the upgrade the CPC still showed 3.0.0 while the web interface showed the new version. `|UPGRADE` writes the file the same way as a web upload, and on a 3.0.0 STM32 the duplicated-chunk bug fixed in 3.0.1 still hit it. The ESP now waits for the STM32 to finish writing before it closes a file, which avoids the bug on any STM32. See [ESP uploads](docs/internals.md#esp-uploads).
+* Web interface: the firmware update shows `report.txt`, which it looked for in `/m4/` instead of the card's root.
+
+### Tested
+
+On the tester's 6128: `|UPGRADE` from a 3.0.0 STM32 with this ESP downloads an intact `M4FIRM.BIN` (compared byte for byte with the 3.0.1 release), and after a power cycle the CPC shows the new version; the folder is restored after a restart by button and by power, also inside a disc image, and a folder that is gone falls back to `/`.
+
+### Installing
+
+Copy `M4FIRM.BIN` and `ESPFIRM.BIN` to the root of the SD card and restart the M4, or use the web interface's firmware update or `|UPGRADE`.
+
+* **From 3.0.1:** one `|UPGRADE` installs both.
+* **From 3.0.0:** run `|UPGRADE`, restart, and run `|UPGRADE` again, then restart. The first run installs the new ESP (the STM32 file arrives damaged and is skipped), the second gets an intact `M4FIRM.BIN`. Or install from the SD card.
+
+| file | size | SHA-256 |
+|---|---|---|
+| `M4FIRM.BIN` | 118764 | `0a96e45b3d39d70e2f7203b4b9db47b953e26e98a3ae95f1232da2c3804bfed5` |
+| `ESPFIRM.BIN` | 541540 | `a4cfe4aacb201b85c3d3b4418e61b02ff2fe944056fa8f83f8e902f54f6ef2fa` |
+| `version.bin` | 8 | `709b7e0395777362e7b21f53cf118b603a0f3085d0796c3f3f1bc74d9981677e` |
+
+Built from tag `v3.0.2` with `make dist`.
 
 ## 3.0.1
 
