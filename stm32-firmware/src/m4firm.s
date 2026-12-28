@@ -42818,7 +42818,15 @@ esp_msg_wrte_early:
 	cbnz r1, 6f                             @ keep the first error
 	strb r0, [r4, #0x15]
 6:	add sp, #8
+	@ duplicate chunks: a frame the ESP sends during the write (CLSE
+	@ doesn't wait for the busy flag) is answered with 0x01 and dropped,
+	@ but its end still raises EXTI4, which handled this WRTE frame a
+	@ second time and wrote the chunk again. Clear its tag, so a second
+	@ look finds an unknown tag (FF FF FF FF reply, the ESP resends).
+	ldr r1, =0x20001124
+	ldr r1, [r1]                            @ frame 0x2000ca70
 	movs r0, #0
+	str r0, [r1]
 	str.w r0, [r6, #0x1fc]                  @ done: not busy
 	pop {r4, r5, r6, pc}
 	.ltorg

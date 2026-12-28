@@ -1070,6 +1070,22 @@ interrupts, works inside the EXTI4 handler.
   * `stm_send_sum: <tag> waited <us> us (<polls> polls) for the STM32 to finish`
     when the wait took 100 ms or more.
 
+**Duplicated last chunk** (fixed in 3.0.1). [M] Firmware files uploaded
+with 3.0.0 through the web interface sometimes came out too long: the
+whole file, followed by one to three more copies of its last chunk (787
+bytes twice after `ESPFIRM.BIN`, 366 bytes three times after
+`M4FIRM.BIN`, in one upload). The bootloader and the ESP installer then
+skip the file because of its CRC, without a message. [H] Cause: after
+the last `WRTE` the ESP sends `CLSE` with `stm_send_wait`, which doesn't
+wait for the busy flag, so it arrives while the STM32 still writes that
+chunk. The SPI1 handler answers it with 0x01 and doesn't store it, but its
+end still raises EXTI4, and the handler finds the old `WRTE` frame in the
+receive buffer and writes the chunk again. Its reply is a `WRTE` reply, so
+the ESP resends `CLSE`, which can meet the next copy's write, and so on.
+Now `esp_msg_wrte_early` clears the frame's tag after the write. A second
+look at the frame finds no tag and answers `FF FF FF FF`, and
+`stm_send_wait`, which retries until the tag matches, sends `CLSE` again.
+
 **Write errors** (changed in 3.0.1, see [Hand patches](development.md#hand-patches)). Since the
 reply comes before the write, a failed or short `f_write` (card full,
 write error) can't show in it. Before 3.0.1 the upload then simply
