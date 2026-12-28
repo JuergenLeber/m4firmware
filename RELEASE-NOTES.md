@@ -17,17 +17,18 @@ CPC side (`M4FIRM.BIN`):
 
 * `|CD` with an absolute path only worked from the root: from `/m4`, `|CD,"/GAMES"` looked for `/m4/GAMES` and said "Unknown directory". An absolute path now always starts from `/`, and if the folder doesn't exist the M4 stays where it was. See [Firmware CPC commands](docs/internals.md#firmware-cpc-commands).
 * Running a file from the web did nothing when it was in a folder with a name of 1 or 2 characters, such as `/m4`: the M4 took the folder for a cartridge image and went back to `/`. See [Firmware CPC commands](docs/internals.md#firmware-cpc-commands).
+* A Run from the web interface (Files' Run and Start, Control's Run) now also works while a cartridge is running: the M4 leaves cartridge mode for it. Before, the CPC only booted the cartridge again.
 * After Control's "Start Cart", an M4 reset no longer goes back into cartridge mode at the next web request (the flag was never cleared and survived the reset).
 * Uploading over the disc image the M4 is in (after `|CD` into it, a web Start, or a restart, which goes back into it) killed the M4: the open image blocked the upload's file, and the M4 then wrote to random memory. Now the M4 leaves the image (to its folder) and the upload works. Any other upload whose file can't be opened shows "Upload failed" instead of crashing, and reads and seeks on a file that couldn't be opened return nothing instead of reading random memory.
 * The web interface couldn't show the contents of the disc image the CPC was in (after `|CD` into it or a Start): the M4's open image blocked the listing. Now it lists it, and the CPC stays in the image.
 
 ESP side (`ESPFIRM.BIN`):
 
-* Web interface: Files has a Start button for `.cpr` cartridges. It restarts the M4 (which also ends a running cartridge), then writes a small BASIC loader `/m4/cart.bas` that runs `|CTRUP` and `|CTR`, so the M4 flashes the cartridge and boots it. The loader's `|CD` needs the new `M4FIRM.BIN`.
+* Web interface: Files has a Start button for `.cpr` cartridges. It writes a small BASIC loader `/m4/cart.bas` that runs `|CTRUP` and `|CTR`, so the M4 flashes the cartridge and boots it. The loader's `|CD` needs the new `M4FIRM.BIN`.
 
 ### Tested
 
-On the tester's 6128: Start on a `.cpr` flashes and boots it, also while another cartridge is running; Run of a file in `/m4` works; the web's CD with absolute, short and missing folders.
+On the tester's 6128: Start on a `.cpr` flashes and boots it, also while another cartridge is running; Run of a file in `/m4` works; `|CD,"/Games"` typed in `/m4`; the web's CD with absolute, short and missing folders.
 
 ## 3.0.2
 

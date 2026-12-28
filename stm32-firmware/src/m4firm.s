@@ -7987,7 +7987,7 @@ esp_msg_rrun:
 	movs r2, #1                             @ 0800c934
 	bic r5, r3, #1                          @ 0800c936
 	bl f_mount                              @ 0800c93a
-	bl m4_fs_reset_noted                    @ 0800c93e  @ M4 folder: was bl m4_fs_reset
+	bl rrun_note                            @ 0800c93e  @ M4 folder: was bl m4_fs_reset; see rrun_note
 	ldr.w sl, [r8]                          @ 0800c942
 	add.w r0, sl, #6                        @ 0800c946
 	bl strlen                               @ 0800c94a
@@ -9795,7 +9795,8 @@ loc_0800d84c:
 	add.w r6, r0, #0x214                    @ 0800d850
 	b esp_msg_reply                         @ 0800d854
 esp_msg_cres:
-	mov.w r3, #0x10000000                   @ 0800d856
+	b.w cres_leave_ctr                      @ 0800d856  @ fix: was mov.w r3, #0x10000000, see cres_leave_ctr
+loc_0800d85a:                               @ label added for cres_leave_ctr
 	str.w r6, [r3, #0x410]                  @ 0800d85a
 	bl cpc_reset                            @ 0800d85e
 	ldr r3, [r5, #4]                        @ 0800d862
@@ -11701,8 +11702,7 @@ loc_0800e880:
 	ldrb.w r2, [sl, #2]                     @ 0800e8ba
 	cmp r2, #0x43                           @ 0800e8be
 	bne loc_0800e8c8                        @ 0800e8c0
-	ldr r3, dat_0800e9ec                    @ 0800e8c2
-	bx r3                                   @ 0800e8c4
+	b.w ctr_enter                           @ 0800e8c2  @ fix: was ldr r3, dat_0800e9ec; bx r3, see ctr_enter
 	.byte 0x00, 0xbf
 loc_0800e8c8:
 	push.w {r0, r1, r2, r3, r4, r5, r6, r7, r8, sb, sl, fp, ip, lr}@ 0800e8c8
@@ -11875,7 +11875,7 @@ loc_0800ea78:
 	ldr.w r2, [sb, #0x410]                  @ 0800ea98
 	cmp r2, #0                              @ 0800ea9c
 	beq loc_0800eaac                        @ 0800ea9e
-	mov.w r2, #0                            @ 0800eaa0
+	b.w ctr_reset                           @ 0800eaa0  @ fix: was mov.w r2, #0, see ctr_reset
 	str.w r2, [sb, #0x410]                  @ 0800eaa4
 	b loc_0800ea30                          @ 0800eaa8
 	.byte 0x00, 0xbf
@@ -43355,7 +43355,68 @@ m4_fs_restore:
 ctr_enter:
 	movs r3, #0
 	str.w r3, [sb, #0x414]
+	movs r3, #1
+	str.w r3, [sb, #0x418]                  @ in cartridge mode, see ctr_reset
 	b.w cpc_bus_loop_ctr
+
+	@ Hand patch: leave cartridge mode on a Run, without an M4 reset.
+	@ In cartridge mode a CPC reset used to boot the cartridge again, so
+	@ the web interface reset the whole M4 before every Run (two resets).
+	@ [0x10000418] (CCM, unused before): 1 = cartridge mode (ctr_enter,
+	@ for both CCTR and |CTR), 2 = a Run is pending (rrun_note). The Run's
+	@ CPC reset (CRES) then rebuilds the normal ROM table while the CPC is
+	@ still held, the way |ROMUPD (cmd_romsupdate) and the start-up do,
+	@ and the cartridge loop goes back to the normal bus loop. A CPC reset
+	@ without a Run still boots the cartridge again. Outside cartridge
+	@ mode the value is never read (a stale one after an M4 reset is
+	@ harmless: ctr_enter sets it again).
+	.thumb_func
+	.global rrun_note
+	.type rrun_note, %function
+rrun_note:
+	mov.w r3, #0x10000000
+	ldr.w r2, [r3, #0x418]
+	cmp r2, #1
+	itt eq
+	moveq r2, #2
+	streq.w r2, [r3, #0x418]
+	b.w m4_fs_reset_noted                   @ tail call, returns to esp_msg_rrun
+
+	.thumb_func
+	.global cres_leave_ctr
+	.type cres_leave_ctr, %function
+cres_leave_ctr:
+	mov.w r3, #0x10000000
+	ldr.w r2, [r3, #0x418]
+	cmp r2, #2
+	bne 2f
+	push {r0, r1, r4, r5, r6, ip}           @ r3 and lr are not needed after this
+	movs r2, #0
+	str.w r2, [r3, #0x408]                  @ CPC's own lower ROM
+	movs r1, #0xa0
+1:	subs r1, #1
+	str.w r2, [r3, r1, lsl #2]              @ ROMs 0-159 unmapped (cartridge pages before)
+	bne 1b
+	bl romconfig_load
+	bl roms_update
+	bl m4rom_on
+	pop {r0, r1, r4, r5, r6, ip}
+	mov.w r3, #0x10000000
+2:	b.w loc_0800d85a
+
+	.thumb_func
+	.global ctr_reset
+	.type ctr_reset, %function
+ctr_reset:
+	movs r2, #0
+	str.w r2, [sb, #0x410]
+	ldr.w r2, [sb, #0x418]
+	cmp r2, #2
+	beq 1f
+	b.w loc_0800ea30                        @ as before: boot the cartridge again
+1:	movs r2, #0
+	str.w r2, [sb, #0x418]
+	b.w loc_0800e69a                        @ the normal bus loop, ROM table rebuilt by cres_leave_ctr
 
 	@ Hand patch: uploading over the disc image the M4 is in. Inside an
 	@ image (|CD into it, a web Start, or the folder restored at start-up)

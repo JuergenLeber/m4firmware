@@ -83,7 +83,7 @@ export function Files() {
 
   // Flashes the .cpr into the M4's cartridge flash and boots it (|CTRUP and |CTR on the CPC).
   const startCart = (e: DirEntry) => {
-    if (!confirm(`Flash ${e.name} as the cartridge and start it? The M4 restarts first, and the cartridge in its flash is replaced.`)) return;
+    if (!confirm(`Flash ${e.name} as the cartridge and start it? The cartridge in the M4's flash is replaced.`)) return;
     run(`Starting ${e.name}`, () => startCartridge(dir + e.name), `${e.name} is being flashed; the CPC starts it when done.`);
   };
 

@@ -324,7 +324,11 @@ function likeImage(files: DirEntry[], imageName: string): DirEntry | undefined {
 
 export const deletePath = (path: string) => cgi('config', { rm: path });
 export const makeDir = (path: string) => cgi('config', { mkdir: path });
-/** Runs a file on the CPC (the ESP then resets the CPC). */
+/**
+ * Runs a file on the CPC (the ESP then resets the CPC). From firmware
+ * 3.0.3 on, the M4 leaves cartridge mode for it; older firmware boots a
+ * running cartridge again instead.
+ */
 export const runFile = (path: string) => cgi('config', { run2: path });
 /** Where startCartridge writes its BASIC loader. */
 export const CART_LOADER = '/m4/cart.bas';
@@ -359,39 +363,9 @@ export function cartridgeLoader(path: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-/** Waits until the STM32 serves the SD card again (the ESP answers during an M4 reset as well). */
-export async function waitForCard(timeoutMs: number): Promise<boolean> {
-  const end = Date.now() + timeoutMs;
-  await new Promise((r) => setTimeout(r, 2000));
-  while (Date.now() < end) {
-    try {
-      const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), 2500);
-      const r = await fetch('/sd/m4/cwd.txt', { cache: 'no-store', signal: ctl.signal });
-      clearTimeout(t);
-      if (r.ok) return true;
-    } catch {
-      /* not back yet */
-    }
-    await new Promise((r) => setTimeout(r, 1000));
-  }
-  return false;
-}
-
-/**
- * Writes the loader for a .cpr file and runs it: the CPC flashes the
- * cartridge, then boots it. A running cartridge keeps the M4 in cartridge
- * mode, where a CPC reset boots that cartridge again, so the M4 is reset
- * first (that leaves the mode; the M4 folder is kept).
- */
+/** Writes the loader for a .cpr file and runs it: the CPC flashes the cartridge, then boots it. */
 export async function startCartridge(path: string): Promise<void> {
   const loader = cartridgeLoader(path);
-  try {
-    await control.m4Reset();
-  } catch {
-    /* the reset can cut off the answer */
-  }
-  if (!(await waitForCard(30000))) throw new Error("the M4 didn't come back after its reset");
   await uploadFile(new File([loader], 'cart.bas'), CART_LOADER);
   await runFile(CART_LOADER);
 }
