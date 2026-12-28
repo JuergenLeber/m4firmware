@@ -6,6 +6,8 @@
 // Everything that reaches the STM32 (ROM page, file list, uploads) holds
 // the CPC while it runs, so nothing here polls on its own.
 
+import { hex, hmacSha1 } from './sha1';
+
 export class HttpError extends Error {
   constructor(public status: number, url: string) {
     super(`${url}: HTTP ${status}`);
@@ -415,6 +417,54 @@ export async function uploadFile(file: File, path: string, onProgress?: Progress
   form.append('file', file, path);
   await post('/upload.html', form, onProgress);
 }
+
+// ---- web login ----------------------------------------------------------------
+
+/**
+ * The ESP (from 3.0.4) asks for a login (HTTP Basic auth) while this file
+ * exists. It holds no password, only
+ * "<salt>:<HMAC-SHA1(salt, user:password)>:<user>" (32 + 1 + 40 characters,
+ * then the user name for this page; the ESP checks only the first part); a
+ * file in any other form lets nobody in. "user:password" may have at most
+ * 63 bytes. Deleting the file turns the login off.
+ */
+export const WEB_LOGIN_FILE = '/m4/webauth.txt';
+
+/** Why `user`/`password` can't be the login, or null if they can. */
+export function webLoginProblem(user: string, password: string): string | null {
+  if (!user) return 'Enter a user name.';
+  if (!password) return 'Enter a password.';
+  if (user.includes(':')) return 'The user name can\'t contain ":".';
+  if (/[\r\n]/.test(user + password)) return 'No line breaks, please.';
+  if (new TextEncoder().encode(`${user}:${password}`).length > 63) return 'User and password together: at most 62 characters.';
+  return null;
+}
+
+export function setWebLogin(user: string, password: string) {
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+  const enc = new TextEncoder();
+  const mac = hex(hmacSha1(enc.encode(salt), enc.encode(`${user}:${password}`)));
+  return uploadFile(new File([`${salt}:${mac}:${user}\n`], 'webauth.txt'), WEB_LOGIN_FILE);
+}
+
+export interface WebLogin {
+  on: boolean;
+  /** Empty for a file without the user name. */
+  user: string;
+}
+
+/** Reads the login file (through the STM32, like every /sd/ file). */
+export async function getWebLogin(): Promise<WebLogin> {
+  try {
+    const line = (await get('/sd' + WEB_LOGIN_FILE)).split(/\r?\n/)[0];
+    return { on: true, user: line.split(':').slice(2).join(':') };
+  } catch (e) {
+    if (e instanceof HttpError && e.status === 404) return { on: false, user: '' };
+    throw e;
+  }
+}
+
+export const clearWebLogin = () => deletePath(WEB_LOGIN_FILE);
 
 /**
  * Uploads a ROM into slot 0-31 (flashed at the next M4 start), or a

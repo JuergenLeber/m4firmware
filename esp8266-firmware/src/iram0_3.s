@@ -218,7 +218,7 @@ dat_40106f28:
 	.align 4
 	.global dat_40106f2c
 dat_40106f2c:
-	.word httpd_init                        # 40106f2c
+	.word httpd_init_hook                   # 40106f2c  web login (src/patches.s): was httpd_init
 	.align 4
 	.global dat_40106f30
 dat_40106f30:

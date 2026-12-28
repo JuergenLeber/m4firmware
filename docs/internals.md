@@ -1214,6 +1214,66 @@ then serves `roms.shtml`.
 * **Built-in files:** all other paths come from the built-in web file
   system (magic `DUKE`).
 
+## ESP web login
+
+From 3.0.4, the web server asks for a login (HTTP Basic auth) while
+`/m4/webauth.txt` exists on the SD card. Without the file, nothing changes.
+The login covers every request to the web server: pages, CGIs, uploads
+and `/sd/` files. The code is in `esp8266-firmware/src/patches.s`.
+
+**The file.** Settings writes one line:
+
+```
+<salt>:<HMAC-SHA1(key = salt, "user:password") in hex>:<user>
+```
+
+The salt is 32 random hex characters and the HMAC 40, so the ESP reads the
+first 73 characters, which must be followed by `:` or the line end. The
+user name at the end is only for Settings, which reads the file to show
+it. The password is never stored. A file that doesn't fit this form lets
+nobody in. `user:password` may have at most 63 bytes. The page computes
+the HMAC itself (`web/src/sha1.ts`): browsers have no `crypto.subtle` on
+plain HTTP.
+
+**The check.** `auth_gate` is called in `http_recv` once the request line
+is parsed (`0x4023acb2`, in place of `beqz a5, loc_4023ae01`, which chose
+between GET and POST). It searches the received data for
+`Authorization: Basic <token>`:
+
+* **The login matches:** the request goes on as before (GET to
+  `http_find_file`, POST to `httpd_post_begin`).
+* **The login doesn't match, or there is none:** a `401` with
+  `WWW-Authenticate: Basic realm="M4 Board"` is sent with `tcp_write`, and
+  the connection is closed through the original error path
+  (`loc_4023ac89`).
+
+The ESP decodes the token and computes the HMAC with the boot ROM's
+`hmac_sha1` (`0x4000ba28`, which the SDK's `wpa_eapol_key_mic` also
+calls). The last accepted token is kept, so later requests with the same
+header only compare it.
+
+**State.** The state, salt, HMAC and the accepted token sit in RTC user
+memory at `0x60001300` (144 bytes, 32-bit accesses only), because the DRAM
+segments can't grow. RTC memory keeps its contents over a software reset,
+so `httpd_init_hook` clears the state: the IRAM literal at `0x40106f2c`,
+through which `req_setnetwork` calls `httpd_init`, points to it. The file
+is read (`OPEN`, `SIZE`, `READ`, `CLSE`) at the first request, and again
+after:
+
+* any upload (`upload_close_checked`);
+* a request whose URI contains `webauth` (the delete through
+  `config.cgi?rm=`);
+* every refused request.
+
+A file deleted on a PC therefore counts at the next reload. If the STM32
+doesn't answer while the file is read, the request gets a `503` and nothing
+is kept.
+
+**Limits.** Basic auth over plain HTTP sends `user:password` base64-coded
+with every request, so anyone who can read the network traffic can read
+the login. The hash only protects the SD card's file. Without an SD card
+there is no file, so no login.
+
 ## Firmware RTC
 
 `get_fattime` (`0x080084e4`) gets the date and time from Duke's RTC code

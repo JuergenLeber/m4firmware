@@ -38738,7 +38738,7 @@ loc_4023ac9c:
 	movi.n a3, 0                            # 4023acab
 	s32i.n a2, a1, 44                       # 4023acad
 	s8i a3, a2, 0                           # 4023acaf
-	beqz a5, loc_4023ae01                   # 4023acb2
+	call0 auth_gate                         # 4023acb2  web login (src/patches.s): was beqz a5, loc_4023ae01
 	addi.n a2, a13, 1                       # 4023acb5
 	sub a4, a15, a2                         # 4023acb7
 	l32r a3, dat_4023a0d0                   # 4023acba
