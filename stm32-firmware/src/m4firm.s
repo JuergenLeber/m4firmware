@@ -6511,7 +6511,7 @@ loc_0800bd56:
 	add r0, r6                              @ 0800bd68
 	ldrb r2, [r3, #6]                       @ 0800bd6a
 	add r1, r3                              @ 0800bd6c
-	bl f_open                               @ 0800bd6e
+	bl f_open_unlocked                      @ 0800bd6e  @ fix: was bl f_open, see f_open_unlocked
 	cmp r0, #0                              @ 0800bd72
 	bne loc_0800bcf2                        @ 0800bd74
 loc_0800bd76:
@@ -7570,10 +7570,9 @@ esp_msg_clse:
 	movge r3, #0                            @ 0800c5e2
 	and r5, r5, #0x7f                       @ 0800c5e4
 	str.w r3, [r7, #0x104]                  @ 0800c5e8
-	subs r3, r5, #1                         @ 0800c5ec
-	uxtb r2, r3                             @ 0800c5ee
-	cmp r2, #9                              @ 0800c5f0
-	bhi loc_0800c608                        @ 0800c5f2
+	b.w clse_check                          @ 0800c5ec  @ fix: was subs r3, r5, #1; uxtb r2, r3, see clse_check
+	nop.w                                   @ 0800c5f0  @ was cmp r2, #9; bhi loc_0800c608
+loc_0800c5f4:                               @ label added for clse_check
 	movw r6, #0x22d                         @ 0800c5f4
 	ldr r8, dat_0800c658                    @ 0800c5f8
 	mul r6, r3, r6                          @ 0800c5fc
@@ -42795,6 +42794,15 @@ esp_msg_wrte_early:
 4:	movs r4, #1
 	str.w r4, [r6, #0x1fc]                  @ busy: answer 0x01, store nothing
 	ldrb r3, [r1, #6]                       @ handle
+	subs r0, r3, #1                         @ a handle that isn't open (0 after a
+	cmp r0, #9                              @ failed OPEN, the ESP doesn't check):
+	bhi 7f                                  @ write nothing, as for a bad sum
+	movw ip, #0x22d
+	ldr r4, =0x2000d2cc                     @ slot table: byte 0 = handle when open
+	mla r4, ip, r0, r4
+	ldrb r4, [r4]
+	cmp r4, r3
+	bne 7f
 	ldr r0, =0x2000d2cd                     @ FIL table, as esp_msg_wrte
 	movw ip, #0x22d
 	subs r3, #1
@@ -42817,7 +42825,7 @@ esp_msg_wrte_early:
 	cbnz r1, 6f                             @ keep the first error
 	strb r0, [r4, #0x15]
 6:	add sp, #8
-	@ duplicate chunks: a frame the ESP sends during the write (CLSE
+7:	@ duplicate chunks: a frame the ESP sends during the write (CLSE
 	@ doesn't wait for the busy flag) is answered with 0x01 and dropped,
 	@ but its end still raises EXTI4, which handled this WRTE frame a
 	@ second time and wrote the chunk again. Clear its tag, so a second
@@ -43348,3 +43356,53 @@ ctr_enter:
 	movs r3, #0
 	str.w r3, [sb, #0x414]
 	b.w cpc_bus_loop_ctr
+
+	@ Hand patch: uploading over the disc image the M4 is in. Inside an
+	@ image (|CD into it, a web Start, or the folder restored at start-up)
+	@ the image stays open read/write in the FIL at 0x20006bbc, and FatFs
+	@ file locking refused the upload's open (FR_LOCKED). The ESP doesn't
+	@ check the handle: it wrote and closed with handle 0, f_write ran on
+	@ the RAM before the FIL table and the M4 died. Now an open that is
+	@ refused for a locked file while the M4 is inside an image leaves the
+	@ image (to its folder, as |CD ".." would) and tries once more.
+	@ Same arguments and result as f_open.
+	.thumb_func
+	.global f_open_unlocked
+	.type f_open_unlocked, %function
+f_open_unlocked:
+	push {r0, r1, r2, r4, r5, lr}
+	bl f_open
+	cmp r0, #0x10                           @ FR_LOCKED
+	bne 9f
+	ldr r4, =0x200069b0                     @ M4 folder state
+	ldr r5, [r4, #8]
+	cmp r5, #1                              @ inside an image?
+	bne 9f
+	add.w r0, r4, #0x20c
+	bl f_close                              @ the image's FIL
+	movs r5, #0
+	str r5, [r4, #8]                        @ out of the image; +0x0c is its folder
+	add.w r0, r4, #0x0c
+	bl f_chdir
+	bl cwd_note
+	ldmia sp, {r0, r1, r2}
+	bl f_open
+9:	add sp, #12
+	pop {r4, r5, pc}
+	.ltorg
+
+	@ Hand patch: CLSE with a handle that was never opened (0 after a
+	@ failed OPEN) answered 0, "closed fine", so the web showed a failed
+	@ upload as done. It now answers 0xFF, which upload_close_checked on
+	@ the ESP turns into the "Upload failed" page.
+	.thumb_func
+	.global clse_check
+	.type clse_check, %function
+clse_check:
+	subs r3, r5, #1
+	uxtb r2, r3
+	cmp r2, #9
+	bls 1f
+	movs r5, #0xff
+	b.w loc_0800c608
+1:	b.w loc_0800c5f4
