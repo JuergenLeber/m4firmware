@@ -6592,7 +6592,7 @@ esp_msg_read:
 	adds r1, #8                             @ 0800bdfa
 	add r3, sp, #4                          @ 0800bdfc
 	str r5, [sp, #4]                        @ 0800bdfe
-	bl f_read                               @ 0800be00
+	bl f_read_checked                       @ 0800be00  @ fix: was bl f_read, see fil_checked
 	ldr r3, [r4, #4]                        @ 0800be04
 	strb r5, [r3]                           @ 0800be06
 	ldr r3, [r4, #4]                        @ 0800be08
@@ -6643,7 +6643,7 @@ esp_msg_seek:
 	mla r0, r0, r3, r1                      @ 0800be58
 	ldr.w r1, [r2, #7]                      @ 0800be5c
 	str r5, [sp, #4]                        @ 0800be60
-	bl f_lseek                              @ 0800be62
+	bl f_lseek_checked                      @ 0800be62  @ fix: was bl f_lseek, see fil_checked
 	ldr r3, [r4, #4]                        @ 0800be66
 	strb r5, [r3]                           @ 0800be68
 	ldr r3, [r4, #4]                        @ 0800be6a
@@ -43406,3 +43406,36 @@ clse_check:
 	movs r5, #0xff
 	b.w loc_0800c608
 1:	b.w loc_0800c5f4
+
+	@ Hand patch: READ and SEEK from the ESP took the handle unchecked, so
+	@ after a failed OPEN (handle 0, the ESP doesn't check) they ran on the
+	@ RAM before the FIL table, as WRTE did. Now they only call FatFs for
+	@ a FIL of the table (0x2000d2cd + (handle - 1) * 0x22d, 10 slots)
+	@ whose slot is open (its byte before the FIL is the handle, else 0),
+	@ and otherwise return FR_INVALID_OBJECT (9): READ answers 0 bytes.
+	.macro fil_checked fn
+	push {r4, lr}
+	ldr r4, =0x2000d2cd
+	subs r4, r0, r4
+	blo 8f                                  @ below the table (handle 0)
+	movw lr, #0x15c2                        @ 10 * 0x22d
+	cmp r4, lr
+	bhs 8f                                  @ past it
+	ldrb r4, [r0, #-1]
+	cbz r4, 8f                              @ slot not open
+	pop {r4, lr}
+	b.w \fn
+8:	movs r0, #9                             @ FR_INVALID_OBJECT
+	pop {r4, pc}
+	.ltorg
+	.endm
+	.thumb_func
+	.global f_read_checked
+	.type f_read_checked, %function
+f_read_checked:
+	fil_checked f_read
+	.thumb_func
+	.global f_lseek_checked
+	.type f_lseek_checked, %function
+f_lseek_checked:
+	fil_checked f_lseek
