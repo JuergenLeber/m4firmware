@@ -5,6 +5,12 @@ Releases](https://github.com/JuergenLeber/m4firmware/releases), together with th
 builds the files and creates the release. See the
 [README](README.md#installing) for how to install.
 
+## 3.0.2 (in progress)
+
+Not released yet.
+
+* `report.txt` is read from the card's root in the web interface's firmware update (it never showed before).
+
 ## 3.0.1
 
 Released on 28 December 2026.
