@@ -19,6 +19,7 @@ CPC side (`M4FIRM.BIN`):
 * Running a file from the web did nothing when it was in a folder with a name of 1 or 2 characters, such as `/m4`: the M4 took the folder for a cartridge image and went back to `/`. See [Firmware CPC commands](docs/internals.md#firmware-cpc-commands).
 * After Control's "Start Cart", an M4 reset no longer goes back into cartridge mode at the next web request (the flag was never cleared and survived the reset).
 * Uploading over the disc image the M4 is in (after `|CD` into it, a web Start, or a restart, which goes back into it) killed the M4: the open image blocked the upload's file, and the M4 then wrote to random memory. Now the M4 leaves the image (to its folder) and the upload works. Any other upload whose file can't be opened shows "Upload failed" instead of crashing, and reads and seeks on a file that couldn't be opened return nothing instead of reading random memory.
+* The web interface couldn't show the contents of the disc image the CPC was in (after `|CD` into it or a Start): the M4's open image blocked the listing. Now it lists it, and the CPC stays in the image.
 
 ESP side (`ESPFIRM.BIN`):
 

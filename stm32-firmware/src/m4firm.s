@@ -6847,7 +6847,7 @@ loc_0800bfe4:
 	movs r2, #1                             @ 0800bfea
 	adds r1, #6                             @ 0800bfec
 	mov r0, r6                              @ 0800bfee
-	bl f_open                               @ 0800bff0
+	bl f_open_listing                       @ 0800bff0  @ fix: was bl f_open, see f_open_listing
 	mov r7, r0                              @ 0800bff4
 	cmp r0, #0                              @ 0800bff6
 	beq loc_0800c0ee                        @ 0800bff8
@@ -6985,7 +6985,7 @@ loc_0800c0ee:
 	mov sl, r7                              @ 0800c136
 loc_0800c138:
 	mov r0, r6                              @ 0800c138
-	bl f_close                              @ 0800c13a
+	bl f_close_listing                      @ 0800c13a  @ fix: was bl f_close, see f_open_listing
 	mov r0, sb                              @ 0800c13e
 	bl f_close                              @ 0800c140
 	b loc_0800c002                          @ 0800c144
@@ -43439,3 +43439,62 @@ f_read_checked:
 	.type f_lseek_checked, %function
 f_lseek_checked:
 	fil_checked f_lseek
+
+	@ Hand patch: listing the disc image the M4 is in. Inside an image the
+	@ M4 keeps it open read/write (FIL 0x20006bbc), and FatFs file locking
+	@ refused the listing's read-only open (FR_LOCKED): the web couldn't
+	@ show the image while the CPC was in it. Browsing mustn't change the
+	@ CPC's folder, so the listing closes the M4's FIL for the moment and
+	@ f_close_listing opens it again (read/write, as m4_chdir does; the
+	@ M4's disc code seeks before every access). [0x1000041c] (CCM,
+	@ unused before) holds the image's path while it is closed.
+	.thumb_func
+	.global f_open_listing
+	.type f_open_listing, %function
+f_open_listing:
+	push {r0, r1, r2, r4, r5, lr}
+	bl f_open
+	cmp r0, #0x10                           @ FR_LOCKED
+	bne 9f
+	ldr r4, =0x200069b0                     @ M4 folder state
+	ldr r5, [r4, #8]
+	cmp r5, #1                              @ inside an image?
+	bne 9f
+	add.w r0, r4, #0x20c
+	bl f_close                              @ the M4's FIL of the image
+	ldr r1, [sp, #4]
+	mov.w r5, #0x10000000
+	str.w r1, [r5, #0x41c]                  @ reopen it at the listing's close
+	ldmia sp, {r0, r1, r2}
+	bl f_open
+	cbz r0, 9f
+	mov r4, r0                              @ still refused: reopen it now
+	bl image_reopen
+	mov r0, r4
+9:	add sp, #12
+	pop {r4, r5, pc}
+
+	.thumb_func
+	.global f_close_listing
+	.type f_close_listing, %function
+f_close_listing:
+	push {r4, lr}
+	bl f_close
+	mov r4, r0
+	bl image_reopen
+	mov r0, r4
+	pop {r4, pc}
+
+	.thumb_func
+	.type image_reopen, %function
+image_reopen:
+	mov.w r3, #0x10000000
+	ldr.w r1, [r3, #0x41c]
+	cbz r1, 1f
+	movs r2, #0
+	str.w r2, [r3, #0x41c]
+	ldr r0, =0x20006bbc                     @ the M4's FIL of the image
+	movs r2, #3                             @ FA_READ | FA_WRITE
+	b.w f_open
+1:	bx lr
+	.ltorg
