@@ -11858,8 +11858,9 @@ loc_0800ea64:
 	ldrh.w r1, [lr, #0x10]                  @ 0800ea64
 	ands r1, r1, #0x10                      @ 0800ea68
 	cbz r1, loc_0800eaac                    @ 0800ea6c
-	mov.w r1, #0x8000                       @ 0800ea6e
-	str.w r1, [r0, #0x1a]                   @ 0800ea72
+	b.w ctr_hold                            @ 0800ea6e  @ fix: was mov.w r1, #0x8000; str.w r1, [r0, #0x1a], see ctr_hold
+	nop.w                                   @ 0800ea72
+loc_0800ea76:                               @ label added for ctr_hold
 	cpsie i                                 @ 0800ea76
 loc_0800ea78:
 	wfi                                     @ 0800ea78
@@ -11870,8 +11871,9 @@ loc_0800ea78:
 	bne loc_0800ea78                        @ 0800ea8a
 	cpsid i                                 @ 0800ea8c
 	mov.w r2, #0                            @ 0800ea8e
-	mov.w r1, #0x8000                       @ 0800ea92
-	str r1, [r0, #0x18]                     @ 0800ea96
+	b.w ctr_release                         @ 0800ea92  @ fix: was mov.w r1, #0x8000; str r1, [r0, #0x18], see ctr_hold
+	nop                                     @ 0800ea96
+loc_0800ea98:                               @ label added for ctr_release
 	ldr.w r2, [sb, #0x410]                  @ 0800ea98
 	cmp r2, #0                              @ 0800ea9c
 	beq loc_0800eaac                        @ 0800ea9e
@@ -43342,6 +43344,62 @@ m4_fs_restore:
 	add sp, sp, #0x33c
 	pop {r4, r5, pc}
 	.ltorg
+
+	@ Hand patch (docs/internals.md "Firmware bus loop"): the cartridge
+	@ loop's hold, like the normal loop's (see bus_release and the hold
+	@ start at 0x0800e6fe). cpc_bus_loop_ctr held the CPC for an ESP
+	@ message by pulling /BUSRQ (PB15) low and sleeping, without waiting
+	@ for /BUSAK and without driving anything, and let it go by raising
+	@ /BUSRQ: A0-A15 and the control lines floated for the whole hold.
+	@ On the 6128s that damages DRAM rows (the Gate Array keeps running
+	@ its RAM cycles), so a running cartridge crashed during uploads. Now
+	@ the hold waits for /BUSAK (PA2) low, then drives /IORQ, /RD, /WR
+	@ (PB0-2) and /MREQ (PC0) high and A0-A15 with the Z80's last address;
+	@ the release raises /BUSRQ, keeps all that driven until /BUSAK goes
+	@ high and then lets go, A0-A15 first. r0 = GPIOB, lr = GPIOA,
+	@ interrupts off; r1-r3 are free here.
+	.balign 2
+	.global ctr_hold
+	.thumb_func
+ctr_hold:
+	movs r1, #7
+	movt r1, #0x8000
+	str r1, [r0, #0x18]                     @ PB0-2 high (still inputs), /BUSRQ low
+1:	ldrh r1, [lr, #0x10]                    @ until /BUSAK goes low
+	tst.w r1, #4
+	bne 1b
+	ldrh.w r3, [r0, #0xc10]                 @ the Z80's last address
+	ldr r1, [r0]
+	orr r1, r1, #0x15
+	str r1, [r0]                            @ PB0-2 outputs (high)
+	ldr.w r1, [r0, #0x400]
+	orr r1, r1, #1
+	str.w r1, [r0, #0x400]                  @ PC0 output
+	movs r1, #1
+	strh.w r1, [r0, #0x418]                 @ /MREQ high
+	strh.w r3, [r0, #0xc14]                 @ ODR first (the same address) ...
+	mov.w r1, #0x55555555
+	str.w r1, [r0, #0xc00]                  @ ... then A0-A15 outputs
+	b.w loc_0800ea76
+
+	.balign 2
+	.global ctr_release
+	.thumb_func
+ctr_release:
+	ldr r1, [r0]                            @ GPIOB MODER with PB0-2 as inputs
+	bic r1, r1, #0x15
+	ldr.w r3, [r0, #0x400]                  @ GPIOC MODER with PC0 as input
+	bic r3, r3, #1
+	mov.w r2, #0x8000
+	strh r2, [r0, #0x18]                    @ /BUSRQ high, address and controls still driven
+1:	ldrh r2, [lr, #0x10]                    @ until /BUSAK goes high
+	tst.w r2, #4
+	beq 1b
+	movs r2, #0
+	str.w r2, [r0, #0xc00]                  @ release A0-A15
+	str.w r3, [r0, #0x400]                  @ release /MREQ
+	str r1, [r0]                            @ release /IORQ, /RD, /WR
+	b.w loc_0800ea98
 
 	@ Hand patch: Control's "Start Cart" (CCTR) sets [0x10000414] = 1 and
 	@ the bus loop enters cartridge mode at the next ESP hold. The flag was

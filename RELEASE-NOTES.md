@@ -21,10 +21,15 @@ CPC side (`M4FIRM.BIN`):
 * After Control's "Start Cart", an M4 reset no longer goes back into cartridge mode at the next web request (the flag was never cleared and survived the reset).
 * Uploading over the disc image the M4 is in (after `|CD` into it, a web Start, or a restart, which goes back into it) killed the M4: the open image blocked the upload's file, and the M4 then wrote to random memory. Now the M4 leaves the image (to its folder) and the upload works. Any other upload whose file can't be opened shows "Upload failed" instead of crashing, and reads and seeks on a file that couldn't be opened return nothing instead of reading random memory.
 * The web interface couldn't show the contents of the disc image the CPC was in (after `|CD` into it or a Start): the M4's open image blocked the listing. Now it lists it, and the CPC stays in the image.
+* While a cartridge runs, the M4 now holds the CPC the same way as outside cartridge mode: it waits for /BUSAK and keeps the address and control lines driven during the hold (before, they floated). Small uploads no longer restart a running cartridge.
 
 ESP side (`ESPFIRM.BIN`):
 
 * Web interface: Files has a Start button for `.cpr` cartridges. It writes a small BASIC loader `/m4/cart.bas` that runs `|CTRUP` and `|CTR`, so the M4 flashes the cartridge and boots it. The loader's `|CD` needs the new `M4FIRM.BIN`.
+
+### Known issue
+
+A running cartridge is still disturbed by work the STM32 does for the web interface: listings, file reads and uploads can cause graphic errors, false key presses or a restart of the cartridge. Pages the ESP serves alone (such as Settings) don't disturb it. Outside cartridge mode this doesn't happen.
 
 ### Tested
 
